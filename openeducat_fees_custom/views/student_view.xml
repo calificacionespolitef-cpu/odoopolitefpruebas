@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="view_op_student_form_fees_inherit_1" model="ir.ui.view">
+            <field name="name">view.op.student.form.fees.inherit_1</field>
+            <field name="model">op.student</field>
+            <field name="inherit_id" ref="openeducat_core.view_op_student_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field[@name='fees_detail_ids']/tree/field[@name='date']"
+                       position="after">
+                    <field name="invoice_description"/>
+                    <field name="pay_platform"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
