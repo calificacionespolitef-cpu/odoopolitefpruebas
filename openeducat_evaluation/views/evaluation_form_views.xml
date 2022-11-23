@@ -1,0 +1,103 @@
+<odoo>
+    <data>
+        <record id="openeducat_evaluation_view_form" model="ir.ui.view">
+            <field name="name">Evaluation form</field>
+            <field name="model">op.evaluation</field>
+            <field name="arch" type="xml">
+                <form string="Evaluation">
+                    <header groups="base.group_user">
+                        <button name="act_publish" states="draft"
+                                type="object" string="Publish"
+                                class="oe_highlight"
+                                groups="openeducat_core.group_op_faculty"
+                        />
+                        <button name="act_set_to_draft" states="publish"
+                                type="object" string="Set to Draft"
+                                class="oe_highlight"
+                                groups="openeducat_core.group_op_faculty"
+                        />
+                        <button name="act_cancel" states="publish"
+                                type="object" string="Cancel"
+                                groups="openeducat_core.group_op_faculty"
+                        />
+                        <button name="act_load_students"
+                                type="object" string="Load Students"
+                                class="oe_highlight"
+                                attrs="{'invisible':[('state','!=','draft')]}"
+                                groups="openeducat_core.group_op_faculty"
+                        />
+                        <field name="state" widget="statusbar" statusbar_visible="draft,publish,finish"/>
+                    </header>
+                    <sheet>
+                        <div>
+                            <h1>
+                                <field name="name" placeholder="Evaluation Name"
+                                       attrs="{'readonly':[('state','!=','draft')]}"
+                                       style="width: 100%"/>
+                            </h1>
+                        </div>
+                        <group colspan="4" col="4">
+                            <field name="course_id" attrs="{'readonly':[('state','!=','draft')]}"/>
+                            <field name="academic_year_id" attrs="{'readonly':[('state','!=','draft')]}"/>
+                            <field name="faculty_id" attrs="{'readonly':[('state','!=','draft')]}"/>
+                            <field name="batch_id" context="{'course_id': course_id,'get_parent_batch':1}"
+                                   attrs="{'readonly':[('state','!=','draft')]}"/>
+                            <field name="admission_register_id"
+                                   attrs="{'readonly':[('state','!=','draft')]}"/>
+                            <field name="subject_ids" attrs="{'readonly':[('state','!=','draft')]}"
+                                   widget="many2many_tags"/>
+                            <field name="description" attrs="{'readonly':[('state','!=','draft')]}"
+                                   colspan="4"/>
+                        </group>
+                        <notebook colspan="4">
+                            <page name="eval_lines" string="Studen Evaluations">
+                                <field name="eval_lines" colspan="4" nolabel="1">
+                                    <tree string="Evaluations" editable="bottom">
+                                        <field name="course_id"/>
+                                        <field name="student_id"/>
+                                        <field name="course_evaluation"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"
+                               widget="mail_followers" groups="base.group_user"/>
+                        <field name="message_ids" widget="mail_thread"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+        <record model="ir.ui.view" id="openeducat_evaluation.list">
+            <field name="name">openeducat_evaluation list</field>
+            <field name="model">op.evaluation</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="name"/>
+                    <field name="course_id"/>
+                    <field name="batch_id"/>
+                </tree>
+            </field>
+        </record>
+        <record model="ir.actions.act_window" id="openeducat_evaluation.action_window">
+            <field name="name">Evaluations</field>
+            <field name="res_model">op.evaluation</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem id="menu_op_evaluation_root" name="Evaluations" sequence="40"
+                  web_icon="openeducat_evaluation,static/description/icon3.png"
+         groups="openeducat_core.group_op_faculty"
+        />
+
+        <menuitem id="menu_op_evaluation_main" name="Evaluation"
+                  parent="menu_op_evaluation_root" sequence="10"
+                  action="openeducat_evaluation.action_window"
+                   groups="openeducat_core.group_op_faculty"
+        />
+        <menuitem id="menu_op_evaluation_configuration" name="Configuration"
+                  parent="menu_op_evaluation_root" sequence="20"
+        />
+    </data>
+</odoo>

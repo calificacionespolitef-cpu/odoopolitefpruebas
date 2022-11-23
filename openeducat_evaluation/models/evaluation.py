@@ -1,0 +1,104 @@
+# -*- coding: utf-8 -*-
+
+from odoo import models, fields, api, _
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+
+class OpeneducatEevaluation(models.Model):
+    _name = 'op.evaluation'
+    _description = 'openeducat_evaluation.openeducat_evaluation'
+    _inherit = "mail.thread"
+
+    name = fields.Char()
+    course_id = fields.Many2one(
+        comodel_name='op.course',
+        string='Course',
+        required=False)
+    batch_id = fields.Many2one(
+        comodel_name='op.batch',
+        string='Batch',
+        required=False)
+    admission_register_id = fields.Many2one(
+        comodel_name='op.admission.register',
+        string='Admission',
+        required=False)
+    description = fields.Text('Description', required=True)
+    state = fields.Selection([
+        ('draft', 'Draft'), ('publish', 'Published'),
+        ('cancel', 'Cancel'),
+    ], 'State', required=True, default='draft', tracking=True)
+    subject_ids = fields.One2many(
+        comodel_name='op.subject',
+        inverse_name='eval_id',
+        string='Subjects',
+        required=False)
+    faculty_id = fields.Many2one(
+        'op.faculty', 'Faculty', default=lambda self: self.env[
+            'op.faculty'].search([('user_id', '=', self.env.uid)]),
+        required=True)
+    eval_lines = fields.One2many(
+        comodel_name='evaluation.lines',
+        inverse_name='course_id',
+        string='Lines',
+        required=False)
+
+    academic_year_id = fields.Many2one(
+        comodel_name='op.academic.year',
+        string='Academic Year',
+        required=False)
+
+    @api.onchange('course_id')
+    def onchange_course_id(self):
+        self.subject_ids = self.course_id.subject_ids
+
+    def act_load_students(self):
+        if self.eval_lines:
+            raise UserError(_('The students to be evaluated for the selected course have already been loaded'))
+        else:
+            obj_eval_lines = self.env['evaluation.lines']
+            for admission in self.admission_register_id.admission_ids:
+                obj_eval_lines.create({'course_id': self.id, 'student_id': admission.student_id.id})
+
+    def act_publish(self):
+        result = self.state = 'publish'
+        return result and result or False
+
+    def act_finish(self):
+        result = self.state = 'finish'
+        return result and result or False
+
+    def act_cancel(self):
+        self.state = 'cancel'
+
+    def act_set_to_draft(self):
+        self.state = 'draft'
+
+
+class EvaluationLines(models.Model):
+    _name = 'evaluation.lines'
+    _description = 'EvaluationLines'
+
+    course_id = fields.Many2one(
+        comodel_name='op.evaluation',
+        string='Evaluation',
+        required=False)
+    student_id = fields.Many2one(
+        comodel_name='op.student',
+        string='Student',
+        required=False)
+    course_evaluation = fields.Float(
+        string='Course Evaluation',
+        required=False)
+    state = fields.Selection([
+        ('draft', 'Draft'), ('publish', 'Published'),
+        ('cancel', 'Cancel'),
+    ], 'State', required=True, default='draft', tracking=True)
+
+
+class Subject(models.Model):
+    _inherit = 'op.subject'
+
+    eval_id = fields.Many2one(
+        comodel_name='op.evaluation',
+        string='Evaluation',
+        required=False)
