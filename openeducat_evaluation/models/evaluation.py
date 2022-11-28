@@ -18,10 +18,12 @@ class OpeneducatEevaluation(models.Model):
         comodel_name='op.batch',
         string='Batch',
         required=False)
-    admission_register_id = fields.Many2one(
+
+    admission_register_ids = fields.Many2many(
         comodel_name='op.admission.register',
-        string='Admission',
+        string='Admission Register ',
         required=False)
+
     description = fields.Text('Description', required=True)
     state = fields.Selection([
         ('draft', 'Draft'), ('publish', 'Published'),
@@ -56,8 +58,9 @@ class OpeneducatEevaluation(models.Model):
             raise UserError(_('The students to be evaluated for the selected course have already been loaded'))
         else:
             obj_eval_lines = self.env['evaluation.lines']
-            for admission in self.admission_register_id.admission_ids:
-                obj_eval_lines.create({'course_id': self.id, 'student_id': admission.student_id.id})
+            for admissions in self.admission_register_ids:
+                for admission in admissions.admission_ids:
+                    obj_eval_lines.create({'course_id': self.id, 'student_id': admission.student_id.id})
 
     def act_publish(self):
         result = self.state = 'publish'
@@ -82,10 +85,14 @@ class EvaluationLines(models.Model):
         comodel_name='op.evaluation',
         string='Evaluation',
         required=False)
+
     student_id = fields.Many2one(
         comodel_name='op.student',
         string='Student',
         required=False)
+
+    subject_ids = fields.One2many(related='course_id.subject_ids', string="Subjects")
+
     course_evaluation = fields.Float(
         string='Course Evaluation',
         required=False)
