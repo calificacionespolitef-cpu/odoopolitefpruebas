@@ -11,6 +11,11 @@
                     <field name="invoice_description"/>
                     <field name="pay_platform"/>
                 </xpath>
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field[@name='fees_detail_ids']/tree/field[@name='amount']"
+                       position="after">
+                    <field name="paid_out"/>
+                    <field name="remainder_to_pay"/>
+                </xpath>
             </field>
         </record>
     </data>

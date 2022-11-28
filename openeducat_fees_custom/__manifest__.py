@@ -27,7 +27,7 @@
         # 'security/ir.model.access.csv',
         'views/student_view.xml',
         'views/product_view.xml',
-        'views/templates.xml',
+
     ],
     # only loaded in demonstration mode
     'demo': [

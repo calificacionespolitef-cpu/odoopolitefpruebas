@@ -12,6 +12,16 @@ class OpStudentFeesDetails1(models.Model):
         compute='_compute_invoice_description',
         required=False)
 
+    paid_out = fields.Float(
+        string='Paid Out',
+        compute='_compute_paid_out',
+        required=False)
+
+    remainder_to_pay = fields.Float(
+        string='Remainder to pay',
+        compute='_compute_remainder',
+        required=False)
+
     pay_platform = fields.Boolean(
         string='Pay Platform',
         compute='_compute_pay_platform',
@@ -27,6 +37,14 @@ class OpStudentFeesDetails1(models.Model):
                 detail.pay_platform = True
             else:
                 detail.pay_platform = False
+
+    def _compute_paid_out(self):
+        for detail in self:
+            detail.paid_out = detail.invoice_id.amount_total
+
+    def _compute_remainder(self):
+        for detail in self:
+            detail.remainder_to_pay = detail.amount - detail.paid_out
 
     def _compute_invoice_description(self):
         for detail in self:
