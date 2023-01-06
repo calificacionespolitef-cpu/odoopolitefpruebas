@@ -10,19 +10,6 @@
                 </xpath>
             </field>
         </record>
-
-<!--        <record id="" model="ir.ui.view">-->
-<!--            <field name="name"></field>-->
-<!--            <field name="model"></field>-->
-<!--            <field name="inherit_id" ref=""/>-->
-<!--            <field name="arch" type="xml">-->
-
-<!--                <xpath expr="//field[@name='name']" position="">-->
-<!--                    &lt;!&ndash; Add your fields or attributes here &ndash;&gt;-->
-<!--                </xpath>-->
-
-<!--            </field>-->
-<!--        </record>-->
     </data>
 
 </odoo>
