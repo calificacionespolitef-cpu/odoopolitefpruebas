@@ -72,7 +72,7 @@ class OpeneducatEvaluation(models.Model):
                 raise UserError(_('The students to be evaluated for the selected course have already been loaded'))
             else:
                 obj_eval_lines = self.env['evaluation.lines']
-                for admissions in self.admission_register_ids.search():
+                for admissions in self.admission_register_ids:
                     for admission in admissions.admission_ids:
                         obj_eval_lines.create({'course_id': self.id, 'student_id': admission.student_id.id})
         else:
