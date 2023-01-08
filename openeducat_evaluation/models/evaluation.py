@@ -33,6 +33,7 @@ class OpeneducatEvaluation(models.Model):
         comodel_name='op.subject',
         inverse_name='eval_id',
         string='Subjects',
+        readonly=True,
         required=False)
     faculty_id = fields.Many2one(
         'op.faculty', 'Faculty', default=lambda self: self.env[
@@ -71,7 +72,7 @@ class OpeneducatEvaluation(models.Model):
                 raise UserError(_('The students to be evaluated for the selected course have already been loaded'))
             else:
                 obj_eval_lines = self.env['evaluation.lines']
-                for admissions in self.admission_register_ids:
+                for admissions in self.admission_register_ids.search():
                     for admission in admissions.admission_ids:
                         obj_eval_lines.create({'course_id': self.id, 'student_id': admission.student_id.id})
         else:
