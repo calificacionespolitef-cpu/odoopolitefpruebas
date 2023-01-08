@@ -4,7 +4,7 @@ from odoo import models, fields, api, _
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 
-class OpeneducatEevaluation(models.Model):
+class OpeneducatEvaluation(models.Model):
     _name = 'op.evaluation'
     _description = 'openeducat_evaluation.openeducat_evaluation'
     _inherit = "mail.thread"
@@ -44,10 +44,22 @@ class OpeneducatEevaluation(models.Model):
         string='Lines',
         required=False)
 
+    subject_eval_ids = fields.One2many(
+        comodel_name='subject.eval',
+        inverse_name='object_evaluation_id',
+        string='Subject eval',
+        required=False)
+
     academic_year_id = fields.Many2one(
         comodel_name='op.academic.year',
         string='Academic Year',
         required=False)
+    type = fields.Selection(
+        string='Type',
+        selection=[('by_course', 'By Course'),
+                   ('by_subjects', 'By Subjects'), ],
+        default='by_subjects',
+        required=True, )
 
     @api.onchange('course_id')
     def onchange_course_id(self):
@@ -96,6 +108,40 @@ class EvaluationLines(models.Model):
     course_evaluation = fields.Float(
         string='Course Evaluation',
         required=False)
+    state = fields.Selection([
+        ('draft', 'Draft'), ('publish', 'Published'),
+        ('cancel', 'Cancel'),
+    ], 'State', required=True, default='draft', tracking=True)
+
+
+class SubjectEval(models.Model):
+    _name = 'subject.eval'
+    _description = 'SobjectEval'
+
+    course_id = fields.Many2one(
+        comodel_name='op.evaluation',
+        string='Evaluation',
+        required=False)
+
+    student_id = fields.Many2one(
+        comodel_name='op.student',
+        string='Student',
+        required=False)
+
+    subject_id = fields.Many2one(
+        comodel_name='op.subject',
+        string='Subject',
+        required=False)
+
+    eval = fields.Float(
+        string=' Evaluation',
+        required=False)
+
+    object_evaluation_id = fields.Many2one(
+        comodel_name='op.evaluation',
+        string='Oject Evaluation',
+        required=False)
+
     state = fields.Selection([
         ('draft', 'Draft'), ('publish', 'Published'),
         ('cancel', 'Cancel'),

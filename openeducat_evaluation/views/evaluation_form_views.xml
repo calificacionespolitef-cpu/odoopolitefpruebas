@@ -37,6 +37,7 @@
                             </h1>
                         </div>
                         <group colspan="4" col="4">
+                            <field name="type" attrs="{'readonly':[('state','!=','draft')]}"/>
                             <field name="course_id" attrs="{'readonly':[('state','!=','draft')]}"/>
                             <field name="academic_year_id" attrs="{'readonly':[('state','!=','draft')]}"/>
                             <field name="faculty_id" attrs="{'readonly':[('state','!=','draft')]}"/>
@@ -50,13 +51,25 @@
                                    colspan="4"/>
                         </group>
                         <notebook colspan="4">
-                            <page name="eval_lines" string="Studen Evaluations">
+                            <page name="eval_lines" string="Studen Evaluations"
+                                  attrs="{'invisible':[('type','!=','by_course')]}">
                                 <field name="eval_lines" colspan="4" nolabel="1">
                                     <tree string="Evaluations" editable="bottom">
                                         <field name="course_id"/>
                                         <field name="subject_ids" widget="many2many_tags"/>
                                         <field name="student_id"/>
                                         <field name="course_evaluation"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page name="subject_eval_lines" string="Studen Evaluations by Subjects"
+                                  attrs="{'invisible':[('type','!=','by_subjects')]}">
+                                <field name="subject_eval_ids" colspan="4" nolabel="1">
+                                    <tree string="Evaluations by subjects" editable="bottom">
+                                        <field name="course_id"/>
+                                        <field name="student_id"/>
+                                        <field name="subject_id"/>
+                                        <field name="eval"/>
                                     </tree>
                                 </field>
                             </page>
