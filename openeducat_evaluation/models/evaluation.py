@@ -66,13 +66,25 @@ class OpeneducatEvaluation(models.Model):
         self.subject_ids = self.course_id.subject_ids
 
     def act_load_students(self):
-        if self.eval_lines:
-            raise UserError(_('The students to be evaluated for the selected course have already been loaded'))
+        if self.type == 'by_course':
+            if self.eval_lines:
+                raise UserError(_('The students to be evaluated for the selected course have already been loaded'))
+            else:
+                obj_eval_lines = self.env['evaluation.lines']
+                for admissions in self.admission_register_ids:
+                    for admission in admissions.admission_ids:
+                        obj_eval_lines.create({'course_id': self.id, 'student_id': admission.student_id.id})
         else:
-            obj_eval_lines = self.env['evaluation.lines']
-            for admissions in self.admission_register_ids:
-                for admission in admissions.admission_ids:
-                    obj_eval_lines.create({'course_id': self.id, 'student_id': admission.student_id.id})
+            if self.subject_eval_ids:
+                raise UserError(_('The students to be evaluated for the selected course have already been loaded'))
+            else:
+                obj_subject_eval_lines = self.env['subject.eval']
+                for admissions in self.admission_register_ids:
+                    for subject in self.subject_ids:
+                        for admission in admissions.admission_ids:
+                            obj_subject_eval_lines.create(
+                                {'object_evaluation_id': self.id, 'student_id': admission.student_id.id,
+                                 'subject_id': subject.id})
 
     def act_publish(self):
         result = self.state = 'publish'

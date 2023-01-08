@@ -66,7 +66,6 @@
                                   attrs="{'invisible':[('type','!=','by_subjects')]}">
                                 <field name="subject_eval_ids" colspan="4" nolabel="1">
                                     <tree string="Evaluations by subjects" editable="bottom">
-                                        <field name="course_id"/>
                                         <field name="student_id"/>
                                         <field name="subject_id"/>
                                         <field name="eval"/>
