@@ -62,9 +62,11 @@
                         <field name="pending_payment_ids">
                             <tree string="Pending Payments">
                                 <field name="date"/>
+                                <field name="product_id"/>
                                 <field name="amount"/>
                                 <field name="state"/>
                                 <field name="invoice_state"/>
+                                <field name="invoice_payment_state"/>
                             </tree>
                         </field>
                     </page>
@@ -88,6 +90,21 @@
             <field name="arch" type="xml">
                 <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='pay_platform']" position="attributes">
                     <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='discount']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='after_discount_amount']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='paid_out']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='remainder_to_pay']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='invoice_state']" position="after">
+                    <field name="invoice_payment_state"/>
                 </xpath>
 <!--                <xpath expr="//notebook/page[@name='educational']" position="after">-->
 <!--                    <page name="fees_collection_details" string="Histórico de Pagos">-->
