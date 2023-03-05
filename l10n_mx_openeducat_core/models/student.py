@@ -1,0 +1,310 @@
+# -*- coding: utf-8 -*-
+###############################################################################
+#
+#    OpenEduCat Inc
+#    Copyright (C) 2009-TODAY OpenEduCat Inc(<http://www.openeducat.org>).
+#
+#    This program is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU Lesser General Public License as
+#    published by the Free Software Foundation, either version 3 of the
+#    License, or (at your option) any later version.
+#
+#    This program is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU Lesser General Public License for more details.
+#
+#    You should have received a copy of the GNU Lesser General Public License
+#    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+###############################################################################
+
+from odoo import models, fields, api, _
+from odoo.exceptions import ValidationError, UserError
+
+
+class OpStudentCourseAux(models.Model):
+    _name = "op.student.course.aux"
+    # _description = "Student Course Details"
+    # _inherit = "mail.thread"
+    # _rec_name = 'student_id'
+    #
+    name = fields.Many2one('op.course', 'Course')
+    op_student_id = fields.Many2one('op.student')
+
+    # student_id = fields.Many2one('op.student', 'Student', ondelete="cascade", tracking=True)
+    # course_id = fields.Many2one('op.course', 'Course', required=True, tracking=True)
+    # batch_id = fields.Many2one('op.batch', 'Batch', required=True, tracking=True)
+    # roll_number = fields.Char('Roll Number', tracking=True)
+    # subject_ids = fields.Many2many('op.subject', string='Subjects')
+    # academic_years_id = fields.Many2one('op.academic.year', 'Academic Year')
+    # academic_term_id = fields.Many2one('op.academic.term', 'Terms')
+    # state = fields.Selection([('running', 'Running'),
+    #                           ('finished', 'Finished')],
+    #                          string="Status", default="running")
+    #
+    # _sql_constraints = [
+    #     ('unique_name_roll_number_id',
+    #      'unique(roll_number,course_id,batch_id,student_id)',
+    #      'Roll Number & Student must be unique per Batch!'),
+    #     ('unique_name_roll_number_course_id',
+    #      'unique(roll_number,course_id,batch_id)',
+    #      'Roll Number must be unique per Batch!'),
+    #     ('unique_name_roll_number_student_id',
+    #      'unique(student_id,course_id,batch_id)',
+    #      'Student must be unique per Batch!'),
+    # ]
+    #
+    # @api.model
+    # def get_import_templates(self):
+    #     return [{
+    #         'label': _('Import Template for Student Course Details'),
+    #         'template': '/openeducat_core/static/xls/op_student_course.xls'
+    #     }]
+
+
+class AcademicYearAux(models.Model):
+    _name = 'op.academic.year.aux'
+
+    name = fields.Many2one('op.academic.year', 'Academic Year')
+    op_student_id = fields.Many2one('op.student')
+
+
+# class AcademicYear(models.Model):
+#     _inherit = 'op.academic.year'
+#
+#     student_id = fields.Many2one('op.student')
+
+
+class OpStudent(models.Model):
+    _inherit = "op.student"
+
+    # first_name = fields.Char('First Name', size=128, translate=True)
+    # middle_name = fields.Char('Middle Name', size=128, translate=True)
+    # last_name = fields.Char('Last Name', size=128, translate=True)
+    # birth_date = fields.Date('Birth Date')
+    # blood_group = fields.Selection([
+    #     ('A+', 'A+ve'),
+    #     ('B+', 'B+ve'),
+    #     ('O+', 'O+ve'),
+    #     ('AB+', 'AB+ve'),
+    #     ('A-', 'A-ve'),
+    #     ('B-', 'B-ve'),
+    #     ('O-', 'O-ve'),
+    #     ('AB-', 'AB-ve')
+    # ], string='Blood Group')
+    # gender = fields.Selection([
+    #     ('m', 'Male'),
+    #     ('f', 'Female'),
+    #     ('o', 'Other')
+    # ], 'Gender', required=True, default='m')
+    # nationality = fields.Many2one('res.country', 'Nationality')
+    # emergency_contact = fields.Many2one('res.partner', 'Emergency Contact')
+    # visa_info = fields.Char('Visa Info', size=64)
+    # id_number = fields.Char('ID Card Number', size=64)
+    # partner_id = fields.Many2one('res.partner', 'Partner',
+    #                              required=True, ondelete="cascade")
+    # user_id = fields.Many2one('res.users', 'User', ondelete="cascade")
+    # gr_no = fields.Char("GR Number", size=20)
+    # category_id = fields.Many2one('op.category', 'Category')
+    # course_detail_ids = fields.One2many('op.student.course', 'student_id',
+    #                                     'Course Details',
+    #                                     tracking=True)
+    # active = fields.Boolean(default=True)
+    academic_year_ids = fields.One2many('op.academic.year.aux', 'op_student_id',
+                                        string='Academic Year', compute='_compute_academic_year', search='_value_search')
+    # academic_year_ids = fields.One2many('op.academic.year', 'student_id', related='course_detail_ids.academic_years_id')
+    course_ids = fields.One2many('op.student.course.aux', 'op_student_id',
+                                 string='Course', compute='_compute_course_ids', search='_value_search_course')
+    pending_payment_ids = fields.One2many('op.student.fees.details', 'op_student_id', string='Pending Payments', compute='_compute_pending_payments')
+
+    debt = fields.Float(string='Debt', compute='_compute_debt')
+
+    def _compute_academic_year(self):
+        for student in self:
+            # academic_years = [(6, False, [])]
+            # course_id = [(6, 0, [])]
+            ids_academic_years = []
+            if student.course_detail_ids:
+                for course_detail in student.course_detail_ids:
+                    create_id = self.env['op.academic.year.aux'].create({'name': course_detail.academic_years_id.id,
+                                                             'op_student_id': student.id})
+                    ids_academic_years.append(create_id.id)
+                    # course_id.append((0, 0, {'name': course_detail.course_id.id,
+                    #                          'op_student_id': student.id}))
+            # student.write({'academic_year_ids': academic_years,
+            #                'course_ids': course_id})
+            student.academic_year_ids = [(6, False, ids_academic_years)]
+            # student.course_ids = course_id
+
+    def _compute_course_ids(self):
+        for student in self:
+            course_detail_ids = []
+            if student.course_detail_ids:
+                for course_detail in student.course_detail_ids:
+                    create_id = self.env['op.student.course.aux'].create({'name': course_detail.batch_id.course_id.id,
+                                                                        'op_student_id': student.id})
+                    course_detail_ids.append(create_id.id)
+                    # course_id.append((0, 0, {'name': course_detail.course_id.id,
+                    #                          'op_student_id': student.ids}))
+            student.course_ids = [(6, False, course_detail_ids)]
+
+    def _compute_pending_payments(self):
+        for student in self:
+            pending_payments = []
+            if student.fees_detail_ids:
+                for fees_detail in student.fees_detail_ids:
+                    if fees_detail.invoice_id.payment_state == 'not_paid' and fees_detail.invoice_state not in ['draft', 'cancel']:
+                        pending_payments.append(fees_detail.id)
+            student.pending_payment_ids = [(6, False, pending_payments)]
+
+    def _compute_debt(self):
+        for record in self:
+            if record.fees_detail_ids:
+                debt = 0.0
+                for fees in record.fees_detail_ids:
+                    if fees.invoice_id.payment_state == 'not_paid' and fees.invoice_state not in ['draft', 'cancel']:
+                        if fees.invoice_id.invoice_date_due <= fields.Date().today():
+                            debt += fees.invoice_id.amount_total
+                record.debt = debt
+
+    def get_debt(self):
+        action = self.env.ref('openducat_fees.'
+                              'act_op_fees_element_view').read()[0]
+        action['domain'] = [('student_id', 'in', self.ids)]
+        return action
+
+    def _value_search(self, operator, value):
+        recs = self.search([]).filtered(lambda x: x.academic_year_ids)
+        if recs:
+            domain_id_list = []
+            for rec in recs:
+                for academic_year in rec.academic_year_ids:
+                    academic_year_obj = self.env['op.academic.year'].search([('name', 'like', value)])
+                    if academic_year.name.id in academic_year_obj.ids:
+                        domain_id_list.append(rec.id)
+            domain = [('id', 'in', domain_id_list)]
+            return domain
+
+    def _value_search_course(self, operator, value):
+        recs = self.search([]).filtered(lambda x: x.course_ids)
+        if recs:
+            domain_id_list = []
+            for rec in recs:
+                for academic_year in rec.course_ids:
+                    academic_year_obj = self.env['op.course'].search([('name', 'like', value)])
+                    if academic_year.name.id in academic_year_obj.ids:
+                        domain_id_list.append(rec.id)
+            domain = [('id', 'in', domain_id_list)]
+            return domain
+
+
+class OpStudentFeesDetails(models.Model):
+    _inherit = "op.student.fees.details"
+
+    op_student_id = fields.Many2one('op.student')
+    invoice_payment_state = fields.Selection(related="invoice_id.payment_state",
+                                             string='Payment Status',
+                                             readonly=True)
+    x_id = fields.Many2one('wizard.op.student.multi.invoice')
+
+    def get_invoice(self):
+        """ Create invoice for fee payment process of student """
+        inv_obj = self.env['account.move']
+        partner_id = self.student_id.partner_id
+        # student = self.student_id
+        account_id = False
+        product = self.product_id
+        if product.property_account_income_id:
+            account_id = product.property_account_income_id.id
+        if not account_id:
+            account_id = product.categ_id.property_account_income_categ_id.id
+        if not account_id:
+            raise UserError(
+                _('There is no income account defined for this product: "%s".'
+                  'You may have to install a chart of account from Accounting'
+                  ' app, settings menu.') % product.name)
+        if self.amount <= 0.00:
+            raise UserError(
+                _('The value of the deposit amount must be positive.'))
+        else:
+            amount = self.amount
+            name = product.name
+        invoice = inv_obj.create({
+            # 'partner_id': student.name,
+            'move_type': 'out_invoice',
+            'partner_id': partner_id.id,
+
+        })
+        element_id = self.env['op.fees.element'].search([
+            ('fees_terms_line_id', '=', self.fees_line_id.id)])
+        for records in element_id:
+            if records:
+                discount = False
+                if self.fees_line_id.percent_affected:
+                    discount = self.discount
+                line_values = {'name': records.product_id.name,
+                               'account_id': account_id,
+                               'price_unit': records.value * self.amount / 100,
+                               'quantity': 1.0,
+                               'discount': discount,
+                               'product_uom_id': records.product_id.uom_id.id,
+                               'product_id': records.product_id.id, }
+                invoice.write({'invoice_line_ids': [(0, 0, line_values)]})
+
+        if not element_id:
+            discount = False
+            if self.fees_line_id.percent_affected:
+                discount = (self.amount / 100) * self.discount/100
+            line_values = {'name': name,
+                           # 'origin': student.gr_no,
+                           'account_id': account_id,
+                           'price_unit': amount,
+                           'quantity': 1.0,
+                           'discount': self.discount or False,
+                           'product_uom_id': product.uom_id.id,
+                           'product_id': product.id}
+            invoice.write({'invoice_line_ids': [(0, 0, line_values)]})
+
+        invoice._compute_invoice_taxes_by_group()
+        invoice.write({'amount_interest': 0.0})
+        self.state = 'invoice'
+        self.invoice_id = invoice.id
+        return True
+
+
+class OpFeesTerms(models.Model):
+    _inherit = "op.fees.terms"
+
+    percentage_interest = fields.Float('Interest (%)')
+
+
+class OpFeesTermsLine(models.Model):
+    _inherit = "op.fees.terms.line"
+    _description = "Fees Details Line"
+
+    percent_affected = fields.Boolean(string='Percent affected')
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    amount_interest = fields.Monetary(string='Amount Interest')
+    # amount_interest = fields.Monetary(string='Amount Interest', compute='_compute_amount_interest')
+
+    def _compute_amount_interest(self):
+        amount_interest = 0.0
+        if self.invoice_date_due < fields.Date().today():
+            for record in self.line_ids:
+                # Aplicar el interes de demora que tiene el producto especifico del fees terms
+                product_id = record.product_id.id
+                fees_terms = self.env['op.fees.terms'].search([('percentage_interest', '>', 0.0)])
+
+                for term in fees_terms:
+                    for line in term.line_ids:
+                        for fees_line in line.fees_element_line:
+                            if fees_line.product_id.id == product_id:
+                                amount_interest = record.price_subtotal * term.percentage_interest/100
+        self.amount_interest = amount_interest
+        self.amount_total = self.amount_total + amount_interest
+
