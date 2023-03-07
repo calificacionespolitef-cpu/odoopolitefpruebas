@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!--inherit view search for op.student model-->
+        <record id="view_op_student_search_inherit" model="ir.ui.view">
+            <field name="name">op.student.search.inherit</field>
+            <field name="model">op.student</field>
+            <field name="inherit_id" ref="openeducat_core.view_op_student_search"/>
+            <field name="arch" type="xml">
+                <field name="name" position="after">
+                    <field name="academic_year_ids"/>
+                    <field name="course_ids"/>
+                </field>
+            </field>
+        </record>
+
+        <!--inherit view student form for op.student model-->
+        <record id="view_op_student_form_inherit" model="ir.ui.view">
+            <field name="name">op.student.form.inherit</field>
+            <field name="model">op.student</field>
+            <field name="inherit_id" ref="openeducat_core.view_op_student_form"/>
+            <field name="arch" type="xml">
+<!--                <xpath expr="//notebook//page[@name='educational']" position="after">-->
+<!--                    <page name="temporal" string="Temporal">-->
+<!--                        <group>-->
+<!--                            <field name="academic_year_ids"/>-->
+<!--                            <field name="course_ids"/>-->
+<!--                        </group>-->
+<!--                    </page>-->
+<!--                  </xpath>-->
+                <xpath expr="//notebook//page[@name='fees_collection_details']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                  </xpath>
+                <xpath expr="//notebook/page[@name='educational']" position="after">
+                    <page name="fees_collection_details" string="Histórico de Pagos">
+                        <field name="fees_detail_ids" readonly="1">
+                            <tree string="Histórico de Pagos" editable="top">
+                                <field name="fees_line_id" invisible="1"/>
+                                <field name="date"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="discount" invisible="1"/>
+                                <field name="after_discount_amount" invisible="1"/>
+                                <field name="amount" widget="monetary"/>
+                                <field name="fees_factor" invisible="1"/>
+                                <field name="product_id"/>
+                                <field name="invoice_id" invisible="1"/>
+                                <field name="state"/>
+                                <field name="invoice_state"/>
+                                <field name="invoice_payment_state"/>
+<!--                                <field name="invoice_state"/>-->
+                                <button string="Create Invoice"
+                                        states="draft" type="object" name="get_invoice"
+                                        groups="openeducat_core.group_op_back_office"/>
+                                <button string="View Invoice"
+                                        groups="openeducat_core.group_op_back_office"
+                                        states="invoice" type="object"
+                                        name="action_get_invoice"/>
+                            </tree>
+                        </field>
+                    </page>
+                    <page name="pending_payments" string="Pending Payments">
+                        <field name="pending_payment_ids">
+                            <tree string="Pending Payments">
+                                <field name="date"/>
+                                <field name="product_id"/>
+                                <field name="amount"/>
+                                <field name="state"/>
+                                <field name="invoice_state"/>
+                                <field name="invoice_payment_state"/>
+                            </tree>
+                        </field>
+                    </page>
+                </xpath>
+                <xpath expr="//div[@name='smart_button']" position="inside">
+                    <button class="btn oe_stat_button" type="object"
+                                name="get_debt"
+                                style="border-right: 1px solid;"
+                                icon="fa-book">
+                            <field string="Debt" name="debt" widget="statinfo"/>
+                        </button>
+                </xpath>
+            </field>
+        </record>
+
+        <!--inherit view student form for op.student model-->
+        <record id="view_op_student_form_inherit1" model="ir.ui.view">
+            <field name="name">op.student.form.inherit1</field>
+            <field name="model">op.student</field>
+            <field name="inherit_id" ref="openeducat_fees_custom.view_op_student_form_fees_inherit_1"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='pay_platform']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='discount']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='after_discount_amount']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='paid_out']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='remainder_to_pay']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='fees_collection_details']/field/tree/field[@name='invoice_state']" position="after">
+                    <field name="invoice_payment_state"/>
+                </xpath>
+<!--                <xpath expr="//notebook/page[@name='educational']" position="after">-->
+<!--                    <page name="fees_collection_details" string="Histórico de Pagos">-->
+<!--                        <field name="fees_detail_ids" readonly="1">-->
+<!--                            <tree string="Histórico de Pagos" editable="top">-->
+<!--                                <field name="fees_line_id" invisible="1"/>-->
+<!--                                <field name="date"/>-->
+<!--                                <field name="currency_id" invisible="1"/>-->
+<!--                                <field name="discount" invisible="1"/>-->
+<!--                                <field name="after_discount_amount" invisible="1"/>-->
+<!--                                <field name="amount" widget="monetary"/>-->
+<!--                                <field name="fees_factor" invisible="1"/>-->
+<!--                                <field name="product_id"/>-->
+<!--                                <field name="invoice_id" invisible="1"/>-->
+<!--                                <field name="state"/>-->
+<!--                                <field name="invoice_state"/>-->
+<!--                                <field name="invoice_payment_state"/>-->
+<!--&lt;!&ndash;                                <field name="invoice_state"/>&ndash;&gt;-->
+<!--                                <button string="Create Invoice"-->
+<!--                                        states="draft" type="object" name="get_invoice"-->
+<!--                                        groups="openeducat_core.group_op_back_office"/>-->
+<!--                                <button string="View Invoice"-->
+<!--                                        groups="openeducat_core.group_op_back_office"-->
+<!--                                        states="invoice" type="object"-->
+<!--                                        name="action_get_invoice"/>-->
+<!--                            </tree>-->
+<!--                        </field>-->
+<!--                    </page>-->
+<!--                    <page name="pending_payments" string="Pending Payments">-->
+<!--                        <field name="pending_payment_ids">-->
+<!--                            <tree string="Pending Payments">-->
+<!--                                <field name="date"/>-->
+<!--                                <field name="amount"/>-->
+<!--                                <field name="state"/>-->
+<!--                                <field name="invoice_state"/>-->
+<!--                            </tree>-->
+<!--                        </field>-->
+<!--                    </page>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//div[@name='smart_button']" position="inside">-->
+<!--                    <button class="btn oe_stat_button" type="object"-->
+<!--                                name="get_debt"-->
+<!--                                style="border-right: 1px solid;"-->
+<!--                                icon="fa-book">-->
+<!--                            <field string="Debt" name="debt" widget="statinfo"/>-->
+<!--                        </button>-->
+<!--                </xpath>-->
+            </field>
+        </record>
+
+        <!-- inherit fees terms-->
+        <record id="view_fees_terms_form_inherit" model="ir.ui.view">
+            <field name="name">op.fees.terms.form.inherit</field>
+            <field name="model">op.fees.terms</field>
+            <field name="inherit_id" ref="openeducat_fees.view_fees_terms_form"/>
+            <field name="arch" type="xml">
+                <field name="fees_terms" position="after">
+                    <field name="percentage_interest"/>
+                </field>
+                <field name="line_ids" position="replace">
+                    <field name="line_ids">
+                            <tree>
+                                <field name="due_days"
+                                       attrs="{'column_invisible':[('parent.fees_terms','!=','fixed_days')],'required':[('parent.fees_terms','=','fixed_days')]}"/>
+                                <field name="due_date"
+                                       attrs="{'column_invisible':[('parent.fees_terms','!=','fixed_date')],'required':[('parent.fees_terms','=','fixed_date')]}"/>
+                                <field name="value" required="1"/>
+                                <field name="fees_element_line"/>
+                            </tree>
+                            <form string="Fees Term Line">
+                                <group colspan="4">
+                                    <field name="due_days"
+                                           attrs="{'invisible':[('parent.fees_terms','!=','fixed_days')],'required':[('parent.fees_terms','=','fixed_days')]}"/>
+                                    <field name="due_date"
+                                           attrs="{'invisible':[('parent.fees_terms','!=','fixed_date')],'required':[('parent.fees_terms','=','fixed_date')]}"/>
+                                    <field name="value" required="1"/>
+                                    <field name="percent_affected"/>
+                                    <field name="fees_element_line">
+                                        <tree string="Information" editable="top">
+                                            <field name="product_id"/>
+                                            <field name="value"/>
+                                        </tree>
+                                    </field>
+                                </group>
+                            </form>
+                        </field>
+                </field>
+            </field>
+        </record>
+
+        <!-- inherit account move -->
+<!--        <record id="view_move_form_inherit" model="ir.ui.view">-->
+<!--            <field name="name">move.form.inherit</field>-->
+<!--            <field name="model">account.move</field>-->
+<!--            <field name="inherit_id" ref="account.view_move_form"/>-->
+<!--            <field name="arch" type="xml">-->
+<!--                <xpath expr="//field[@name='payment_reference']" position="after">-->
+<!--                    <group>-->
+<!--                        <field name="amount_interest"/>-->
+<!--                    </group>-->
+<!--                </xpath>-->
+<!--&lt;!&ndash;                <field name="amount_total" position="before">&ndash;&gt;-->
+<!--&lt;!&ndash;                    <field name="amount_interest"/>&ndash;&gt;-->
+<!--&lt;!&ndash;                </field>&ndash;&gt;-->
+<!--            </field>-->
+<!--        </record>-->
+
+    </data>
+</odoo>
