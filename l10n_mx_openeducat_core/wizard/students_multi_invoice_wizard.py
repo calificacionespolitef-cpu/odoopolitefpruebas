@@ -51,7 +51,6 @@ class WizardOpStudentMultiInvoice(models.Model):
                                   string="Currency", help='Utility field to express amount currency')
     company_id = fields.Many2one('res.company', string='Company', related='student_id.company_id', store=True)
 
-
     @api.onchange('start_date', 'end_date')
     def _onchange_start_end_date(self):
         if self.start_date and self.end_date:
