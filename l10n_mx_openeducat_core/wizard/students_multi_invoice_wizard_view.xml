@@ -43,7 +43,7 @@
         <record model="ir.actions.act_window" id="student_multi_invoice_view_act">
             <field name="name">Multi Invoice</field>
             <field name="res_model">wizard.op.student.multi.invoice</field>
-            <field name="binding_view_types">list,form</field>
+            <field name="binding_view_types">form</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>
             <field name="binding_model_id" ref="model_op_student"/>

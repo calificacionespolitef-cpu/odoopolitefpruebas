@@ -267,7 +267,7 @@ class OpStudentFeesDetails(models.Model):
             invoice.write({'invoice_line_ids': [(0, 0, line_values)]})
 
         invoice._compute_invoice_taxes_by_group()
-        invoice.write({'amount_interest': 0.0})
+        # invoice.write({'amount_interest': 0.0})
         self.state = 'invoice'
         self.invoice_id = invoice.id
         return True
@@ -286,25 +286,58 @@ class OpFeesTermsLine(models.Model):
     percent_affected = fields.Boolean(string='Percent affected')
 
 
+class AccountEdiDocument(models.Model):
+    _inherit = 'account.edi.document'
+
+    def action_export_xml(self):
+        return
+
+
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
-    amount_interest = fields.Monetary(string='Amount Interest')
-    # amount_interest = fields.Monetary(string='Amount Interest', compute='_compute_amount_interest')
+    interest = fields.Boolean('Interest', compute='_compute_interest', default=False)
+    interest_store = fields.Boolean('Interest Store', default=False)
 
-    def _compute_amount_interest(self):
-        amount_interest = 0.0
-        if self.invoice_date_due < fields.Date().today():
-            for record in self.line_ids:
-                # Aplicar el interes de demora que tiene el producto especifico del fees terms
-                product_id = record.product_id.id
-                fees_terms = self.env['op.fees.terms'].search([('percentage_interest', '>', 0.0)])
+    def _compute_interest(self):
+        if self.invoice_date_due:
+            if self.invoice_date_due < fields.Date().today() and self.payment_state != 'paid' and not self.interest_store:
+                amount_interest = 0.0
+                for invoice_line in self.invoice_line_ids:
+                    product_id = invoice_line.product_id.id
+                    fees_terms = self.env['op.fees.terms'].search([('percentage_interest', '>', 0.0)])
+                    for term in fees_terms:
+                        for line in term.line_ids:
+                            for fees_line in line.fees_element_line:
+                                if fees_line.product_id.id == product_id:
+                                    amount_interest = invoice_line.price_unit * term.percentage_interest/100
+                # Create an invoice line with the required product Interes de demora
+                product = self.env['product.product'].search([('name', '=', 'Interes de demora')])
+                account_id = False
+                if product.property_account_income_id:
+                    account_id = product.property_account_income_id.id
+                if not account_id:
+                    account_id = product.categ_id.property_account_income_categ_id.id
+                if not account_id:
+                    raise UserError(
+                        _('There is no income account defined for this product: "%s".'
+                          'You may have to install a chart of account from Accounting'
+                          ' app, settings menu.') % product.name)
+                line_values = {'name': product.name,
+                               # 'origin': student.gr_no,
+                               'account_id': account_id,
+                               'price_unit': amount_interest,
+                               'quantity': 1.0,
+                               'discount': False,
+                               'product_uom_id': product.uom_id.id,
+                               'product_id': product.id}
+                self.write({'invoice_line_ids': [(0, 0, line_values)]})
+                self.interest = True
+                self.interest_store = True
+            elif self.interest_store:
+                self.interest = True
+            else:
+                self.interest = False
 
-                for term in fees_terms:
-                    for line in term.line_ids:
-                        for fees_line in line.fees_element_line:
-                            if fees_line.product_id.id == product_id:
-                                amount_interest = record.price_subtotal * term.percentage_interest/100
-        self.amount_interest = amount_interest
-        self.amount_total = self.amount_total + amount_interest
+
 

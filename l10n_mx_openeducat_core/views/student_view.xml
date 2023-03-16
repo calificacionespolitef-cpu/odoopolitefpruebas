@@ -196,21 +196,25 @@
         </record>
 
         <!-- inherit account move -->
-<!--        <record id="view_move_form_inherit" model="ir.ui.view">-->
-<!--            <field name="name">move.form.inherit</field>-->
-<!--            <field name="model">account.move</field>-->
-<!--            <field name="inherit_id" ref="account.view_move_form"/>-->
-<!--            <field name="arch" type="xml">-->
-<!--                <xpath expr="//field[@name='payment_reference']" position="after">-->
-<!--                    <group>-->
-<!--                        <field name="amount_interest"/>-->
-<!--                    </group>-->
+        <record id="view_move_form_inherit" model="ir.ui.view">
+            <field name="name">move.form.inherit</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <field name="payment_reference" position="after">
+                    <field name="interest" invisible="1"/>
+                    <field name="interest_store" invisible="1"/>
+                </field>
+<!--                <xpath expr="//notebook/page[@id='invoice_tab']/field[@name='invoice_line_ids']/tree/field[@name='discount']" position="after">-->
+<!--                    <field name="amount_interest_store"/>-->
+<!--                    <field name="amount_interest" invisible="1"/>-->
+<!--                    <field name="verified" invisible="1"/>-->
 <!--                </xpath>-->
-<!--&lt;!&ndash;                <field name="amount_total" position="before">&ndash;&gt;-->
-<!--&lt;!&ndash;                    <field name="amount_interest"/>&ndash;&gt;-->
-<!--&lt;!&ndash;                </field>&ndash;&gt;-->
-<!--            </field>-->
-<!--        </record>-->
+<!--                <xpath expr="//notebook/page[@id='invoice_tab']/field[@name='invoice_line_ids']/tree/field[@name='price_subtotal']" position="after">-->
+<!--                    <field name="verified"/>-->
+<!--                </xpath>-->
+            </field>
+        </record>
 
     </data>
 </odoo>
