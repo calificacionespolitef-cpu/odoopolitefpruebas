@@ -38,7 +38,7 @@
                                 <field name="fees_line_id" invisible="1"/>
                                 <field name="date"/>
                                 <field name="currency_id" invisible="1"/>
-                                <field name="discount" invisible="1"/>
+                                <field name="discount"/>
                                 <field name="after_discount_amount" invisible="1"/>
                                 <field name="amount" widget="monetary"/>
                                 <field name="fees_factor" invisible="1"/>
@@ -64,9 +64,17 @@
                                 <field name="date"/>
                                 <field name="product_id"/>
                                 <field name="amount"/>
+                                <field name="discount"/>
                                 <field name="state"/>
                                 <field name="invoice_state"/>
                                 <field name="invoice_payment_state"/>
+                                <button string="Create Invoice"
+                                        states="draft" type="object" name="get_invoice"
+                                        groups="openeducat_core.group_op_back_office"/>
+                                <button string="View Invoice"
+                                        groups="openeducat_core.group_op_back_office"
+                                        states="invoice" type="object"
+                                        name="action_get_invoice"/>
                             </tree>
                         </field>
                     </page>

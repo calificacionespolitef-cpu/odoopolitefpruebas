@@ -18,6 +18,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 ###############################################################################
+from dateutil.relativedelta import relativedelta
 
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError, UserError
@@ -269,6 +270,10 @@ class OpStudentFeesDetails(models.Model):
         invoice._compute_invoice_taxes_by_group()
         # invoice.write({'amount_interest': 0.0})
         self.state = 'invoice'
+        date = fields.Date().from_string(self.date) - relativedelta(days=15)
+        invoice.write({'invoice_date': fields.Date().to_string(date)})
+        invoice.write({'invoice_date_due': self.date})
+        invoice.write({'state': 'posted'})
         self.invoice_id = invoice.id
         return True
 
@@ -323,15 +328,25 @@ class AccountMove(models.Model):
                         _('There is no income account defined for this product: "%s".'
                           'You may have to install a chart of account from Accounting'
                           ' app, settings menu.') % product.name)
-                line_values = {'name': product.name,
-                               # 'origin': student.gr_no,
-                               'account_id': account_id,
-                               'price_unit': amount_interest,
-                               'quantity': 1.0,
-                               'discount': False,
-                               'product_uom_id': product.uom_id.id,
-                               'product_id': product.id}
-                self.write({'invoice_line_ids': [(0, 0, line_values)]})
+                # Add one line per month late
+                invoice_date_due = fields.Date().from_string(self.invoice_date_due)
+                today = fields.Date().from_string(fields.Date().today())
+                diff_months = today - invoice_date_due
+                if diff_months.days/30 >= 1:
+                    x = int(diff_months.days/30)
+                    line_elements = []
+                    while x >= 1:
+                        line_values = {'name': product.name,
+                                       # 'origin': student.gr_no,
+                                       'account_id': account_id,
+                                       'price_unit': amount_interest,
+                                       'quantity': 1.0,
+                                       'discount': False,
+                                       'product_uom_id': product.uom_id.id,
+                                       'product_id': product.id}
+                        line_elements.append((0, 0, line_values))
+                        x = x - 1
+                    self.write({'invoice_line_ids': line_elements})
                 self.interest = True
                 self.interest_store = True
             elif self.interest_store:
