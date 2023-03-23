@@ -37,9 +37,15 @@ class WizardOpStudentMultiInvoice(models.Model):
             return self.env.context.get('active_id')
         return []
 
+    # def _get_fees_details(self):
+    #     if self.env.context and self.env.context.get('active_id'):
+    #         # return self.env.context.get('active_id')
+    #         return self.student_id.pending_payment_ids
+    #     return []
+
     student_id = fields.Many2one('op.student', default=_get_students, string='Students')
-    start_date = fields.Date(string='Start Date', required=True)
-    end_date = fields.Date(string='End Date', required=True)
+    # start_date = fields.Date(string='Start Date', required=True)
+    # end_date = fields.Date(string='End Date', required=True)
     fees_detail_ids = fields.One2many('op.student.fees.details', 'x_id',
                                       string='Pending Payments', required=True)
     journal_id = fields.Many2one('account.journal', string='Journal', required=True)
@@ -51,9 +57,13 @@ class WizardOpStudentMultiInvoice(models.Model):
                                   string="Currency", help='Utility field to express amount currency')
     company_id = fields.Many2one('res.company', string='Company', related='student_id.company_id', store=True)
 
-    @api.onchange('start_date', 'end_date')
-    def _onchange_start_end_date(self):
-        if self.start_date and self.end_date:
+    # @api.onchange('start_date', 'end_date')
+    # def _onchange_start_end_date(self):
+    #     if self.start_date and self.end_date:
+    #         self.fees_detail_ids = self.student_id.pending_payment_ids
+    @api.onchange('student_id')
+    def _onchange_student_id(self):
+        if self.student_id:
             self.fees_detail_ids = self.student_id.pending_payment_ids
 
     @api.onchange('fees_detail_ids')
@@ -61,28 +71,30 @@ class WizardOpStudentMultiInvoice(models.Model):
         amount = 0.00
         if self.fees_detail_ids:
             for fee in self.fees_detail_ids:
-                amount += fee.amount
-                # self.line_ids += fee.invoice_id.line_ids
+                if fee.do_pay:
+                    amount += fee.amount
+                    # self.line_ids += fee.invoice_id.line_ids
         self.amount = amount
 
     def do_payments(self):
         if self.fees_detail_ids:
             for fee in self.fees_detail_ids:
-                vals = {
-                    'amount': fee.amount,
-                    'currency_id': self.currency_id.id,
-                    'journal_id': self.journal_id.id,
-                    'company_id': self.company_id.id,
-                    'date': self.payment_date,
-                    'ref': fee.invoice_id.payment_reference,
-                    'partner_id': self.student_id.partner_id.id,
-                }
-                payment = self.env['account.payment'].create(vals)
-                if payment:
-                    payment.action_post()
-                    for line in fee.invoice_id.line_ids:
-                        line.write({'payment_id': payment.id})
-                    fee.invoice_id.write({'payment_state': 'paid'})
+                if fee.do_pay:
+                    vals = {
+                        'amount': fee.amount,
+                        'currency_id': self.currency_id.id,
+                        'journal_id': self.journal_id.id,
+                        'company_id': self.company_id.id,
+                        'date': self.payment_date,
+                        'ref': fee.invoice_id.payment_reference,
+                        'partner_id': self.student_id.partner_id.id,
+                    }
+                    payment = self.env['account.payment'].create(vals)
+                    if payment:
+                        payment.action_post()
+                        for line in fee.invoice_id.line_ids:
+                            line.write({'payment_id': payment.id})
+                        fee.invoice_id.write({'payment_state': 'paid'})
 
     def _get_company_currency(self):
         for partner in self:
@@ -90,4 +102,10 @@ class WizardOpStudentMultiInvoice(models.Model):
                 partner.currency_id = partner.sudo().company_id.currency_id
             else:
                 partner.currency_id = self.env.company.currency_id
+
+
+class OpStudentFeesDetails(models.Model):
+    _inherit = 'op.student.fees.details'
+
+    do_pay = fields.Boolean(string='Payable', default=True)
 

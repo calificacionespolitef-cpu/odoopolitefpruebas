@@ -9,17 +9,20 @@
                     <separator string="Student" colspan="4"/>
                     <field name="student_id" readonly="1"/>
                     <separator string="Other data" colspan="4"/>
-                    <group>
-                        <field name="start_date"/>
-                        <field name="end_date"/>
-                    </group>
+<!--                    <group>-->
+<!--                        <field name="start_date"/>-->
+<!--                        <field name="end_date"/>-->
+<!--                    </group>-->
                     <group>
                         <field name="fees_detail_ids">
-                            <tree string="Pending Payments">
+                            <tree string="Pending Payments" editable="bottom">
+                                <field name="do_pay"/>
                                 <field name="date"/>
+                                <field name="product_id"/>
                                 <field name="amount"/>
-                                <field name="state"/>
-                                <field name="invoice_state"/>
+                                <field name="after_discount_amount"/>
+<!--                                <field name="state"/>-->
+<!--                                <field name="invoice_state"/>-->
                             </tree>
                         </field>
                     </group>
