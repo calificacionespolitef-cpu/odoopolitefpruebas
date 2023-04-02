@@ -38,9 +38,9 @@
                                 <field name="fees_line_id" invisible="1"/>
                                 <field name="date"/>
                                 <field name="currency_id" invisible="1"/>
-                                <field name="discount"/>
                                 <field name="after_discount_amount" invisible="1"/>
                                 <field name="amount" widget="monetary"/>
+                                <field name="discount"/>
                                 <field name="fees_factor" invisible="1"/>
                                 <field name="product_id"/>
                                 <field name="invoice_id" invisible="1"/>
@@ -62,7 +62,7 @@
                         <field name="pending_payment_ids">
                             <tree string="Pending Payments">
                                 <field name="date"/>
-                                <field name="product_id"/>
+                                <field name="invoice_description"/>
                                 <field name="amount"/>
                                 <field name="discount"/>
                                 <field name="state"/>

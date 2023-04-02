@@ -168,6 +168,8 @@ class OpStudent(models.Model):
                         if fees.invoice_id.invoice_date_due <= fields.Date().today():
                             debt += fees.invoice_id.amount_total
                 record.debt = debt
+            else:
+                record.debt = 0.0
 
     def get_debt(self):
         action = self.env.ref('openducat_fees.'
@@ -216,6 +218,7 @@ class OpStudentFeesDetails(models.Model):
         # student = self.student_id
         account_id = False
         product = self.product_id
+        date = fields.Date().from_string(self.date) - relativedelta(days=15)
         if product.property_account_income_id:
             account_id = product.property_account_income_id.id
         if not account_id:
@@ -242,6 +245,7 @@ class OpStudentFeesDetails(models.Model):
         for records in element_id:
             if records:
                 discount = False
+                date = records.fees_terms_line_id.due_date
                 if self.fees_line_id.percent_affected:
                     discount = self.discount
                 line_values = {'name': records.product_id.name,
@@ -270,8 +274,7 @@ class OpStudentFeesDetails(models.Model):
         invoice._compute_invoice_taxes_by_group()
         # invoice.write({'amount_interest': 0.0})
         self.state = 'invoice'
-        date = fields.Date().from_string(self.date) - relativedelta(days=15)
-        invoice.write({'invoice_date': fields.Date().to_string(date)})
+        invoice.write({'invoice_date': self.date})
         invoice.write({'invoice_date_due': self.date})
         invoice.write({'state': 'posted'})
         self.invoice_id = invoice.id
