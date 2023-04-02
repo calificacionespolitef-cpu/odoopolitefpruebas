@@ -27,6 +27,7 @@
 # from . import department
 # from . import res_company
 from . import student
+from . import admission
 # from . import subject
 # from . import subject_registration
 # from . import res_config_setting
