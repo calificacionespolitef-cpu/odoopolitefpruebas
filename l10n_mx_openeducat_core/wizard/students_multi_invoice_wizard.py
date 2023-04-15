@@ -64,6 +64,9 @@ class WizardOpStudentMultiInvoice(models.Model):
     @api.onchange('student_id')
     def _onchange_student_id(self):
         if self.student_id:
+            # Recorrer los pending payments y buscar los compute de cada uno
+            for pending in self.student_id.pending_payment_ids:
+                pending.invoice_id._compute_interest()
             self.fees_detail_ids = self.student_id.pending_payment_ids
 
     @api.onchange('fees_detail_ids')

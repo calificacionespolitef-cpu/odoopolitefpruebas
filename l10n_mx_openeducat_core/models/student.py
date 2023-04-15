@@ -280,6 +280,31 @@ class OpStudentFeesDetails(models.Model):
         self.invoice_id = invoice.id
         return True
 
+    # def update_late_interest_openeducat(self):
+    #     # Buscar todas los fees details que tengan factura hecha y esten como no pagados, correspondiente las
+    #     # facturas a la fecha de vencimiento menor que el dia anterior a la fecha que se ejecuta el cron.
+    #     fees = self.search([('invoice_payment_state', '=', 'not_paid',
+    #                          ('date', '<', fields.Date().today()),
+    #                          ('invoice_state', 'not in', ['draft', 'cancel']))])
+    #     # Recorrer los fees y verificar las facturas de cada uno, si ya tiene los intereses de demora
+    #     # correspondientes al mes en curso
+    #     for fee in fees:
+    #         if fee.invoice_id:
+    #             # Calcular tiempo en meses que hace desde la fecha de vencimiento.
+    #             since_today = fields.Date().from_string(fields.Date().today())
+    #             since_late = fields.Date().from_string(self.date)
+    #             diff_days = since_today - since_late
+    #             months = diff_days.days/30
+    #
+    #             # Contar las lineas de producto de la factura que se corresponden al interes de demora.
+    #             count_lines_interest = 0
+    #             for line in fee.invoice_id.invoice_line_ids:
+    #                 if line.product_id.name == 'Interes de demora':
+    #                     count_lines_interest += 1
+    #             if int(months) > count_lines_interest:
+
+
+
 
 class OpFeesTerms(models.Model):
     _inherit = "op.fees.terms"
@@ -335,8 +360,10 @@ class AccountMove(models.Model):
                 invoice_date_due = fields.Date().from_string(self.invoice_date_due)
                 today = fields.Date().from_string(fields.Date().today())
                 diff_months = today - invoice_date_due
-                if diff_months.days/30 >= 1:
-                    x = int(diff_months.days/30)
+                if diff_months.days/30 > 0.0:
+                    x = int(diff_months.days / 30)
+                    if diff_months.days/30 > 0.0:
+                        x = int((diff_months.days/30) + 1)
                     line_elements = []
                     while x >= 1:
                         line_values = {'name': product.name,
@@ -354,6 +381,56 @@ class AccountMove(models.Model):
                 self.interest_store = True
             elif self.interest_store:
                 self.interest = True
+                # Buscar la diferencia entre los productos ya puestos y el tiempo que hace del vencimiento
+                # para incorporar los nuevos productos INTERES DE DEMORA.
+                if self.invoice_date_due < fields.Date().today() and self.payment_state != 'paid':
+                    amount_interest = 0.0
+                    count_invoice_line = 0
+                    for invoice_line in self.invoice_line_ids:
+                        product_id = invoice_line.product_id.id
+                        fees_terms = self.env['op.fees.terms'].search([('percentage_interest', '>', 0.0)])
+                        for term in fees_terms:
+                            for line in term.line_ids:
+                                for fees_line in line.fees_element_line:
+                                    if fees_line.product_id.id == product_id:
+                                        amount_interest = invoice_line.price_unit * term.percentage_interest / 100
+
+                        if invoice_line.product_id.name == 'Interes de demora':
+                            count_invoice_line += 1
+                    # Create an invoice line with the required product Interes de demora
+                    product = self.env['product.product'].search([('name', '=', 'Interes de demora')])
+                    account_id = False
+                    if product.property_account_income_id:
+                        account_id = product.property_account_income_id.id
+                    if not account_id:
+                        account_id = product.categ_id.property_account_income_categ_id.id
+                    if not account_id:
+                        raise UserError(
+                            _('There is no income account defined for this product: "%s".'
+                              'You may have to install a chart of account from Accounting'
+                              ' app, settings menu.') % product.name)
+
+                    invoice_date_due = fields.Date().from_string(self.invoice_date_due)
+                    today = fields.Date().from_string(fields.Date().today())
+                    diff_months = today - invoice_date_due
+
+                    if (diff_months.days/30) - count_invoice_line > 0:
+                        x = int(diff_months.days / 30) - count_invoice_line
+                        if (float(diff_months.days/30) - count_invoice_line) > 0.0:
+                            x = x + 1
+                        line_elements = []
+                        while x >= 1:
+                            line_values = {'name': product.name,
+                                           # 'origin': student.gr_no,
+                                           'account_id': account_id,
+                                           'price_unit': amount_interest,
+                                           'quantity': 1.0,
+                                           'discount': False,
+                                           'product_uom_id': product.uom_id.id,
+                                           'product_id': product.id}
+                            line_elements.append((0, 0, line_values))
+                            x = x - 1
+                        self.write({'invoice_line_ids': line_elements})
             else:
                 self.interest = False
 
