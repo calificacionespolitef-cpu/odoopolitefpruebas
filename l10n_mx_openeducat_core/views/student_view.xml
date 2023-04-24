@@ -20,14 +20,15 @@
             <field name="model">op.student</field>
             <field name="inherit_id" ref="openeducat_core.view_op_student_form"/>
             <field name="arch" type="xml">
-<!--                <xpath expr="//notebook//page[@name='educational']" position="after">-->
-<!--                    <page name="temporal" string="Temporal">-->
-<!--                        <group>-->
-<!--                            <field name="academic_year_ids"/>-->
-<!--                            <field name="course_ids"/>-->
-<!--                        </group>-->
-<!--                    </page>-->
-<!--                  </xpath>-->
+                <field name="title" position="after">
+                    <field name="state"/>
+                    <widget name="web_ribbon" title="Baja Temporal" bg_color="bg-warning"
+                                attrs="{'invisible': ['|', ('state', '=', 'Al corriente'), ('state', '=', 'Baja definitiva')]}"/>
+                    <widget name="web_ribbon" title="Baja Definitiva" bg_color="bg-danger"
+                                attrs="{'invisible': ['|', ('state', '=', 'Al corriente'), ('state', '=', 'Baja temporal')]}"/>
+                    <widget name="web_ribbon" title="Al corriente"
+                                attrs="{'invisible': [('state', '!=', 'Al corriente')]}"/>
+                </field>
                 <xpath expr="//notebook//page[@name='fees_collection_details']" position="attributes">
                     <attribute name="invisible">1</attribute>
                   </xpath>
@@ -160,6 +161,139 @@
 <!--                            <field string="Debt" name="debt" widget="statinfo"/>-->
 <!--                        </button>-->
 <!--                </xpath>-->
+            </field>
+        </record>
+
+        <!--inherit view student kanban for op.student model-->
+        <record id="kanban_view_student_inherit" model="ir.ui.view">
+            <field name="name">Student Kanban Inherit</field>
+            <field name="model">op.student</field>
+            <field name="inherit_id" ref="openeducat_core.kanban_view_student"/>
+            <field name="arch" type="xml">
+                <field name="id" position="before">
+<!--                         t-if="record.state.raw_value == 'Al corriente'">-->
+                        <!-- Employee is present/connected and it is normal according to his work schedule  -->
+<!--                        <span class="fa fa-circle text-success" role="img" aria-label="Al corriente"-->
+<!--                              title="Al corriente" name="state">-->
+<!--                        </span>-->
+                        <field name="state" invisible="1"/>
+                </field>
+                <xpath expr="//kanban/templates" position="replace">
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div t-attf-class="oe_kanban_global_click o_res_partner_kanban">
+                                <div class="o_kanban_image">
+                                    <t t-if="record.image_1920.value">
+                                        <img t-att-src="kanban_image('op.student', 'image_1920', record.id.raw_value)"
+                                             alt="Student"/>
+                                    </t>
+                                    <t t-if="!record.image_1920.value">
+                                        <img t-att-src='_s + "/base/static/img/avatar.png"' alt="Student"/>
+                                    </t>
+                                </div>
+                                <div class="oe_kanban_details">
+                                    <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <div class="float-right"
+                                                 t-if="record.state.raw_value == 'Al corriente'">
+                                                <!-- Employee is present/connected and it is normal according to his work schedule  -->
+                                                <span class="fa fa-circle text-success" role="img" aria-label="Al corriente"
+                                                      title="Al corriente" name="Al corriente">
+                                                </span>
+                                            </div>
+                                            <div class="float-right"
+                                                 t-if="record.state.raw_value == 'Baja definitiva'">
+                                                <!-- Employee is absent and it is normal according to his work schedule  -->
+                                                <span class="fa fa-circle color-red trust partner" role="img" aria-label="Baja definitiva"
+                                                      title="Baja definitiva" name="Baja definitiva">
+                                                </span>
+                                            </div>
+                                            <div class="float-right"
+                                                 t-if="record.state.raw_value == 'Baja temporal'">
+                                                <!-- Employee is connected but according to his work schedule, he should not work for now  -->
+                                                <span class="fa fa-circle o_mail_user_status o_user_idle" role="img"
+                                                      aria-label="Baja temporal"
+                                                      title="Baja temporal" name="Baja temporal">
+                                                </span>
+                                            </div>
+                                        </strong>
+                                    </div>
+                                </div>
+                                    <h4>
+                                        <a type="open">
+                                            <field name="name"/>
+                                        </a>
+                                    </h4>
+                                    <ul>
+                                        <li t-if="record.contact_address.raw_value">
+                                            <field name="contact_address"/>
+                                        </li>
+                                        <li t-if="record.phone.raw_value">
+                                            <field name="phone"/>
+                                        </li>
+                                        <li t-if="record.mobile.raw_value">
+                                            <field name="mobile"/>
+                                        </li>
+                                        <li t-if="record.email.raw_value">
+                                            <a t-attf-href="mailto:#{record.email.value}">
+                                                <field name="email"/>
+                                            </a>
+                                        </li>
+                                        <li t-if="record.lang.raw_value">
+                                            <field name="lang"/>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </xpath>
+<!--                <kanban class="o_res_partner_kanban">-->
+<!--                    <field name="id"/>-->
+<!--                    <field name="image_1920"/>-->
+<!--                    <templates>-->
+<!--                        <t t-name="kanban-box">-->
+<!--                            <div t-attf-class="oe_kanban_global_click o_res_partner_kanban">-->
+<!--                                <div class="o_kanban_image">-->
+<!--                                    <t t-if="record.image_1920.value">-->
+<!--                                        <img t-att-src="kanban_image('op.student', 'image_1920', record.id.raw_value)"-->
+<!--                                             alt="Student"/>-->
+<!--                                    </t>-->
+<!--                                    <t t-if="!record.image_1920.value">-->
+<!--                                        <img t-att-src='_s + "/base/static/img/avatar.png"' alt="Student"/>-->
+<!--                                    </t>-->
+<!--                                </div>-->
+<!--                                <div class="oe_kanban_details">-->
+<!--                                    <h4>-->
+<!--                                        <a type="open">-->
+<!--                                            <field name="name"/>-->
+<!--                                        </a>-->
+<!--                                    </h4>-->
+<!--                                    <ul>-->
+<!--                                        <li t-if="record.contact_address.raw_value">-->
+<!--                                            <field name="contact_address"/>-->
+<!--                                        </li>-->
+<!--                                        <li t-if="record.phone.raw_value">-->
+<!--                                            <field name="phone"/>-->
+<!--                                        </li>-->
+<!--                                        <li t-if="record.mobile.raw_value">-->
+<!--                                            <field name="mobile"/>-->
+<!--                                        </li>-->
+<!--                                        <li t-if="record.email.raw_value">-->
+<!--                                            <a t-attf-href="mailto:#{record.email.value}">-->
+<!--                                                <field name="email"/>-->
+<!--                                            </a>-->
+<!--                                        </li>-->
+<!--                                        <li t-if="record.lang.raw_value">-->
+<!--                                            <field name="lang"/>-->
+<!--                                        </li>-->
+<!--                                    </ul>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </t>-->
+<!--                    </templates>-->
+<!--                </kanban>-->
             </field>
         </record>
 

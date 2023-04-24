@@ -1,0 +1,38 @@
+<odoo>
+    <data>
+        <record id="income_openeducat_report_view" model="ir.ui.view">
+            <field name="name">wizard.income.openeducat.report.form</field>
+            <field name="model">wizard.income.openeducat.report</field>
+            <field name="arch" type="xml">
+                <form string="Students Debts Report">
+                    <p class="oe_grey">Please select the according Data to generate the Income Company Report</p>
+                    <group>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                        <field name="user_id"/>
+                        <field name="payment_form"/>
+                    </group>
+                    <footer>
+                        <button string="Generate PDF" name="generate_pdf" type="object" default_focus="1"
+                                class="oe_highlight"/>
+                        or
+                        <button string="Generate EXCEL" name="generate_excel" type="object"/>
+                        or
+                        <button string="Cancel" class="oe_link" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="income_openeducat_report_view_act">
+            <field name="name">Incomes</field>
+            <field name="res_model">wizard.income.openeducat.report</field>
+            <field name="binding_view_types">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="l10n_mx_openeducat_core_reports_income_openeducat_menu" name="Incomes" action="income_openeducat_report_view_act" parent="openeducat_core.menu_op_report_main" sequence="22"/>
+
+    </data>
+</odoo>
