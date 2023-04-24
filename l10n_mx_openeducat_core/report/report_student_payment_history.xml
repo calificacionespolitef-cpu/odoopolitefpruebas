@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="report_student_payment_history">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <table width="100%">
+                                <tr>
+                                    <td align="center">HISTORICO DE PAGOS</td>
+                                </tr>
+                            </table>
+                            <br></br>
+                            <br></br>
+                            <table width="100%">
+                                <tr>
+                                    <td width="50%" align="left"><span t-field='o.name'/></td>
+                                    <td width="50%" align="left">Adeudo: <span t-field="o.debt"/></td>
+                                </tr>
+                                <tr>
+<!--                                    <td align="left"><span>Curso(s) Actual: </span></td>-->
+                                    <td width="100%" colspan="2" align="left">
+                                        <strong>Curso(s) Actual(es): </strong>
+                                        <t t-foreach="o.course_detail_ids" t-as="cd">
+                                            <span t-field="cd.course_id.name"/>.
+                                        </t>
+                                    </td>
+                                </tr>
+                            </table>
+                            <br></br>
+                            <br></br>
+                            <br></br>
+                            <table width="100%" style="border: 1px solid black;">
+                                <thead>
+                                    <tr style="border: 1px solid black;">
+                                        <td width="10%" align="center" style="border: 1px solid black;"><strong>Año Academico</strong></td>
+                                        <td width="35%" align="center" style="border: 1px solid black;"><strong>Curso/Admision</strong></td>
+                                        <td width="10%" align="center" style="border: 1px solid black;"><strong>Fecha Vencimiento</strong></td>
+                                        <td width="10%" align="center" style="border: 1px solid black;"><strong>Estatus</strong></td>
+                                        <td width="35%" align="center" style="border: 1px solid black;"><strong>Concepto</strong></td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                        <t t-foreach="o.fees_detail_ids" t-as="pp">
+                                            <t t-if="pp.state != 'cancel'">
+                                                <tr style="border: 1px solid black;">
+                                                    <td width="10%" style="border: 1px solid black;" align="center"><span t-esc="pp.date.year"/></td>
+                                                    <td width="35%" style="border: 1px solid black;" align="left"><span t-field="pp.product_id.name"/></td>
+                                                    <td width="10%" style="border: 1px solid black;" align="center"><span t-field="pp.date"/></td>
+                                                    <td width="10%" style="border: 1px solid black;" align="center"><span t-field="pp.invoice_payment_state"/></td>
+                                                    <td width="35%" style="border: 1px solid black;" align="left"><span t-field="pp.invoice_description"/></td>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                </tbody>
+                            </table>
+<!--                            <br/><br/>-->
+<!--                            <br/><br/>-->
+<!--                            <br/><br/>-->
+<!--                            <div style="max-height: 229px; width: 400px; border: 1px solid black;">-->
+<!--                                <table width="100%">-->
+<!--                                    <tbody>-->
+<!--                                        <tr style="float:left">-->
+<!--                                            <td>-->
+<!--                                                <img class="image" alt="Student IDCard"-->
+<!--                                                     t-att-src="'data:image/png;base64,%s' % to_text(res_company.logo)"-->
+<!--                                                     style="max-width:2.5cm; margin:10px;"/>-->
+<!--                                            </td>-->
+<!--                                            <td>-->
+<!--                                                <p style="font-size:16px; font-weight: 600; margin: 10px 10px 0;">-->
+<!--                                                    Student ID Card-->
+<!--                                                </p>-->
+<!--                                                <p style="color: #3087c3;font-weight: 600;font-size: 14px;margin: 0px 10px 10px;"-->
+<!--                                                   t-raw="'%s' % res_company.partner_id.name if res_company.partner_id.name else ''"/>-->
+<!--                                            </td>-->
+<!--                                        </tr>-->
+<!--                                        <tr style="float: left;height: 2px;width: 100%;background-color: #2d4383;">-->
+<!--                                        </tr>-->
+<!--                                        <tr style="float:left; margin:10px 0;">-->
+<!--                                            <td>-->
+<!--                                                <img class="image"-->
+<!--                                                     t-att-src="'data:image/png;base64,%s' % to_text(o.image_1920)"-->
+<!--                                                     style="max-height:2.5cm; max-width:4cm; margin-left: 10px; margin-right: 10px; margin-bottom: 3px; border: 1px solid #ccc;"/>-->
+<!--                                            </td>-->
+<!--                                            <td style="vertical-align: top;">-->
+<!--                                                <div style="margin-left: 10px; margin-right: 10px; margin-bottom: 3px; font-size: 12px;">-->
+<!--                                                    <span style="font-weight:600">-->
+<!--                                                        Name :-->
+<!--                                                    </span>-->
+<!--                                                    <span t-field='o.name'/>-->
+<!--                                                    <br></br>-->
+<!--                                                    <span style="font-weight:600">-->
+<!--                                                        Blood Group :-->
+<!--                                                    </span>-->
+<!--                                                    <span t-field='o.blood_group'/>-->
+<!--                                                    <br></br>-->
+<!--                                                    <span style="font-weight:600">-->
+<!--                                                        BirthDate :-->
+<!--                                                    </span>-->
+<!--                                                    <span t-field='o.birth_date' t-options="{'widget':'date'}"/>-->
+<!--                                                    <br></br>-->
+<!--                                                    <span style="font-weight:600">-->
+<!--                                                        Course :-->
+<!--                                                    </span>-->
+<!--                                                    <span class="student" t-field='o.course_detail_ids[0].course_id.name'/>-->
+<!--                                                </div>-->
+<!--                                            </td>-->
+<!--                                        </tr>-->
+<!--                                        <tr style="float: left;height: 15px;width: 100%;background-color: #2d4383;">-->
+<!--                                        </tr>-->
+<!--                                    </tbody>-->
+<!--                                </table>-->
+<!--                            </div>-->
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

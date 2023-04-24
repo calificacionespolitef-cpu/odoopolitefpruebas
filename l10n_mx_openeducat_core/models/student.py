@@ -121,6 +121,10 @@ class OpStudent(models.Model):
 
     debt = fields.Float(string='Debt', compute='_compute_debt')
 
+    state = fields.Selection([('Al corriente', 'Al corriente'),
+                              ('Baja temporal', 'Baja temporal'),
+                              ('Baja definitiva', 'Baja definitiva')], string='State', default='Al corriente')
+
     def _compute_academic_year(self):
         for student in self:
             # academic_years = [(6, False, [])]

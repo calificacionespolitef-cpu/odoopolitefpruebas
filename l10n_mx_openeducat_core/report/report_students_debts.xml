@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_studentsdebts">
+        <t t-call="web.html_container">
+            <t t-set="data_report_margin_top" t-value="12"/>
+            <t t-set="data_report_header_spacing" t-value="9"/>
+            <t t-set="data_report_dpi" t-value="110"/>
+            <t t-call="web.internal_layout">
+                <div class="page">
+                    <h2>Grupo: <span t-esc="docs[0]['admission']"/> - Reporte de Adeudo</h2>
+
+                    <table width="100%" style="border: 1px solid black;">
+                                <thead>
+                                    <tr style="border: 1px solid black;">
+                                        <td width="25%" align="center" style="border: 1px solid black;"><strong>Nombre completo</strong></td>
+                                        <td width="7%" align="center" style="border: 1px solid black;"><strong>Mat.</strong></td>
+                                        <td width="25%" align="center" style="border: 1px solid black;"><strong>Curso/Admisión</strong></td>
+                                        <td width="8%" align="center" style="border: 1px solid black;"><strong>Adeudo</strong></td>
+                                        <td width="10%" align="center" style="border: 1px solid black;"><strong>Teléfono Celular</strong></td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                        <t t-foreach="docs_students" t-as="o">
+                                                <tr style="border: 1px solid black;">
+                                                    <td width="25%" style="border: 1px solid black;" align="center"><span t-esc="o['name']"/></td>
+                                                    <td width="7%" style="border: 1px solid black;" align="center"><span t-esc="o['matricula']"/></td>
+                                                    <td width="25%" style="border: 1px solid black;" align="left"><span t-esc="o['curso_admission']"/></td>
+                                                    <td width="8%" style="border: 1px solid black;" align="center"><span t-esc="o['adeudo']"/></td>
+                                                    <td width="10%" style="border: 1px solid black;" align="center"><span t-esc="o['telefono_celular']"/></td>
+                                                </tr>
+                                        </t>
+                                </tbody>
+                            </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

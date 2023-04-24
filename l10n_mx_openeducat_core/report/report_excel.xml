@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <report 
+        id="report_students_list_xls"
+        model="wizard.op.students.list"
+        string="Students List Report"
+        report_type="xlsx"
+        name="l10n_mx_openeducat_core.report_students_list_xls"
+        file="Students List Report"
+    />
+
+    <report
+        id="report_students_debts_xls"
+        model="wizard.op.students.debts.report"
+        string="Students Debts Report"
+        report_type="xlsx"
+        name="l10n_mx_openeducat_core.report_students_debts_xls"
+        file="Students Debts Report"
+    />
+
+    <report
+        id="report_income_openeducat_xls"
+        model="wizard.income.openeducat.report"
+        string="Income Openeducat Report"
+        report_type="xlsx"
+        name="l10n_mx_openeducat_core.report_income_openeducat_xls"
+        file="Income Openeducat Report"
+    />
+
+</odoo>
