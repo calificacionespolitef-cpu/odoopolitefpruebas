@@ -35,9 +35,9 @@ class ReportStudentsListReporttView(models.AbstractModel):
                                               'border': True})
 
         logo = self.env['res.company'].search([('id', '=', self.env.context.get('allowed_company_ids')[0])])
-        sheet.merge_range(0, 1, 0, 4, 'INSTITUTO POLITECNICO DE LA FRONTERA', header_row_style)
+        sheet.merge_range(0, 1, 0, 14, 'INSTITUTO POLITECNICO DE LA FRONTERA', header_row_style)
         # sheet.write(0, 4, logo.logo)
-        sheet.merge_range(2, 1, 2, 4, report_name, header_row_style)
+        sheet.merge_range(2, 1, 2, 14, report_name, header_row_style)
         # sheet.write(2, 0, 'MES', header_row_style)
         # sheet.write(2, 1, data.get('date_month'), header_row_style)
         # sheet.merge_range(4,6,4,24,'RETENCION DE IMPUESTOS', header_row_style)
@@ -45,9 +45,20 @@ class ReportStudentsListReporttView(models.AbstractModel):
         col = 1
         # #Header
         sheet.set_column(0, 5, 18)
+        sheet.set_column(5, 15, 5)
         sheet.write(row, col, 'Num.', header_row_style)
         sheet.write(row, col+1, 'Matricula', header_row_style)
         sheet.merge_range(row, col+2, row, col+3, 'Nombre y Apellidos', header_row_style)
+        sheet.write(row, col+4, ' ', header_row_style)
+        sheet.write(row, col+5, ' ', header_row_style)
+        sheet.write(row, col+6, ' ', header_row_style)
+        sheet.write(row, col+7, ' ', header_row_style)
+        sheet.write(row, col+8, ' ', header_row_style)
+        sheet.write(row, col+9, ' ', header_row_style)
+        sheet.write(row, col+10, ' ', header_row_style)
+        sheet.write(row, col+11, ' ', header_row_style)
+        sheet.write(row, col+12, ' ', header_row_style)
+        sheet.write(row, col+13, ' ', header_row_style)
 
         row += 1
 
@@ -59,6 +70,16 @@ class ReportStudentsListReporttView(models.AbstractModel):
                 sheet.write(row, col, no, data_row_style)
                 sheet.write(row, col+1, admission.application_number, data_row_style)
                 sheet.merge_range(row, col+2, row, col+3, student_obj.name, data_row_style)
+                sheet.write(row, col + 4, ' ', data_row_style)
+                sheet.write(row, col + 5, ' ', data_row_style)
+                sheet.write(row, col + 6, ' ', data_row_style)
+                sheet.write(row, col + 7, ' ', data_row_style)
+                sheet.write(row, col + 8, ' ', data_row_style)
+                sheet.write(row, col + 9, ' ', data_row_style)
+                sheet.write(row, col + 10, ' ', data_row_style)
+                sheet.write(row, col + 11, ' ', data_row_style)
+                sheet.write(row, col + 12, ' ', data_row_style)
+                sheet.write(row, col + 13, ' ', data_row_style)
 
                 no = no + 1
                 row = row + 1
