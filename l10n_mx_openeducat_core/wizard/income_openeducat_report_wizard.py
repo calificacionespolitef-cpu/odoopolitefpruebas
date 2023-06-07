@@ -28,7 +28,7 @@ class WizardIncomeOpeneducatReport(models.TransientModel):
 
     start_date = fields.Date(string='Start Date')
     end_date = fields.Date(string='End Date')
-    user_id = fields.Many2one('res.users', string='User payment register', check_company=True)
+    user_id = fields.Many2one('res.users', string='User payment register')
     # payment_form = fields.Many2one('payment.acquirer', string='Payment Form', domain="[('state', '=', 'enabled')]")
     payment_form_id = fields.Many2one('account.journal', string='Payment Form',
                                       domain="[('type', 'in', ['bank', 'cash'])]")
