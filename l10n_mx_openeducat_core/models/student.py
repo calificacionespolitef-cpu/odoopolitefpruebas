@@ -121,7 +121,7 @@ class OpStudent(models.Model):
 
     debt = fields.Float(string='Debt', compute='_compute_debt')
 
-    state = fields.Selection([('Al corriente', 'Al corriente'),
+    state = fields.Selection([('Al corriente', 'Activo'),
                               ('Baja temporal', 'Baja temporal'),
                               ('Baja definitiva', 'Baja definitiva')], string='State', default='Al corriente')
 

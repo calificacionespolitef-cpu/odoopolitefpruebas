@@ -15,7 +15,8 @@
                     <table width="100%" style="border: 1px solid black;">
                                 <thead>
                                     <tr style="border: 1px solid black;">
-                                        <td width="20%" align="center" style="border: 1px solid black;"><strong>Nombre - Matr.</strong></td>
+                                        <td width="15%" align="center" style="border: 1px solid black;"><strong>Nombre</strong></td>
+                                        <td width="5%" align="center" style="border: 1px solid black;"><strong>Matr.</strong></td>
                                         <td width="30%" align="center" style="border: 1px solid black;"><strong>Cuenta/Diario Cont.</strong></td>
                                         <td width="5%" align="center" style="border: 1px solid black;"><strong>Año</strong></td>
                                         <td width="5%" align="center" style="border: 1px solid black;"><strong>Mes</strong></td>
@@ -29,7 +30,8 @@
                                 <tbody>
                                         <t t-foreach="docs_lista" t-as="o">
                                                 <tr style="border: 1px solid black;">
-                                                    <td width="20%" style="border: 1px solid black;" align="left"><span t-esc="o['nombre_matricula']"/></td>
+                                                    <td width="15%" style="border: 1px solid black;" align="left"><span t-esc="o['nombre_matricula']"/></td>
+                                                    <td width="5%" style="border: 1px solid black;" align="left"><span t-esc="o['gr_no']"/></td>
                                                     <td width="30%" style="border: 1px solid black;" align="left"><span t-esc="o['cuenta_diario']"/></td>
                                                     <td width="5%" style="border: 1px solid black;" align="center"><span t-esc="o['anno']"/></td>
                                                     <td width="5%" style="border: 1px solid black;" align="center"><span t-esc="o['mes']"/></td>

@@ -19,11 +19,13 @@ class ReportIncomeOpeneducat(models.AbstractModel):
 
         # total = []
         model = self.env.context.get('active_model')
+        company = self.env.context.get('allowed_company_ids')
+
         # docs = self.env[model].browse(self.env.context.get('active_id'))
         start_date = fields.Date().from_string(data['start_date'])
         end_date = fields.Date().from_string(data['end_date'])
         user = self.env['res.users'].search([('id', '=', data['user_id'])])
-        payment_form = self.env['payment.acquirer'].search([('id', '=', data['payment_form'])])
+        payment_form = self.env['account.journal'].search([('id', '=', data['payment_form'])])
 
         docs = [{'start_date': str(start_date.day) + '/' + str(start_date.month) + '/' + str(start_date.year),
                  'end_date': str(end_date.day) + '/' + str(end_date.month) + '/' + str(end_date.year),
@@ -35,27 +37,29 @@ class ReportIncomeOpeneducat(models.AbstractModel):
         lista_valores = []
         for student in students:
             for fees in student.fees_detail_ids:
-                if fees.invoice_payment_state == 'paid':
-                    # Buscar el pago correspondiente
-                    pago = self.env['account.payment'].search([('ref', '=', fees.invoice_id.payment_reference),
-                                                               ('create_uid', '=', user.id)], order='id DESC', limit=1)
-                    if len(user) == 0:
-                        pago = self.env['account.payment'].search([('ref', '=', fees.invoice_id.payment_reference)],
-                                                                  order='id DESC', limit=1)
-                    if len(pago) > 0:
-                        if start_date <= fields.Date().from_string(pago.date) <= end_date:
-                            student_mat = 'No GR.'
-                            if student.gr_no:
-                                student_mat = student.gr_no
-                            dict_lista = {'nombre_matricula': student.name + ' - ' + student_mat,
-                                          'cuenta_diario': pago.destination_account_id.name + '/' + fees.invoice_id.journal_id.name,
-                                          'anno': fields.Date().from_string(pago.date).year,
-                                          'mes': fields.Date().from_string(pago.date).month,
-                                          'dia': fields.Date().from_string(pago.date).day,
-                                          'num_fact': fees.invoice_id.name,
-                                          'concepto': fees.invoice_description,
-                                          'precio_cantidad': pago.amount}
-                            lista_valores.append(dict_lista)
+                if fees.invoice_payment_state == 'paid' and fees.company_id in company:
+                        # Buscar el pago correspondiente
+                        pago = self.env['account.payment'].search([('ref', '=', fees.invoice_id.payment_reference),
+                                                                   ('create_uid', '=', user.id)], order='id DESC', limit=1)
+                        if len(user) == 0:
+                            pago = self.env['account.payment'].search([('ref', '=', fees.invoice_id.payment_reference)],
+                                                                      order='id DESC', limit=1)
+                        if len(pago) > 0:
+                            if pago.journal_id.id == payment_form.journal_id.id:
+                                if start_date <= fields.Date().from_string(pago.date) <= end_date:
+                                    student_mat = 'No GR.'
+                                    if student.gr_no:
+                                        student_mat = student.gr_no
+                                    dict_lista = {'nombre_matricula': student.name,
+                                                  'gr_no': student_mat,
+                                                  'cuenta_diario': pago.destination_account_id.name + '/' + fees.invoice_id.journal_id.name,
+                                                  'anno': fields.Date().from_string(pago.date).year,
+                                                  'mes': fields.Date().from_string(pago.date).month,
+                                                  'dia': fields.Date().from_string(pago.date).day,
+                                                  'num_fact': fees.invoice_id.name,
+                                                  'concepto': fees.invoice_description,
+                                                  'precio_cantidad': pago.amount}
+                                    lista_valores.append(dict_lista)
 
         return {
             'doc_ids': self.ids,
