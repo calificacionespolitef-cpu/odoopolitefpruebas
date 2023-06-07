@@ -28,14 +28,16 @@ class WizardIncomeOpeneducatReport(models.TransientModel):
 
     start_date = fields.Date(string='Start Date')
     end_date = fields.Date(string='End Date')
-    user_id = fields.Many2one('res.users', string='User payment register')
-    payment_form = fields.Many2one('payment.acquirer', string='Payment Form', domain="[('state', '=', 'enabled')]")
+    user_id = fields.Many2one('res.users', string='User payment register', check_company=True)
+    # payment_form = fields.Many2one('payment.acquirer', string='Payment Form', domain="[('state', '=', 'enabled')]")
+    payment_form_id = fields.Many2one('account.journal', string='Payment Form',
+                                      domain="[('type', 'in', ['bank', 'cash'])]")
 
     def generate_pdf(self):
         data = {'start_date': self.start_date,
                 'end_date': self.end_date,
                 'user_id': self.user_id.id,
-                'payment_form': self.payment_form.id}
+                'payment_form': self.payment_form_id.id}
         # if self.admission_register_id:
         #     data['form'] = self.read(['admission_register_id'])[0]
 

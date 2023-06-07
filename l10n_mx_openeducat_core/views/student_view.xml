@@ -26,7 +26,7 @@
                                 attrs="{'invisible': ['|', ('state', '=', 'Al corriente'), ('state', '=', 'Baja definitiva')]}"/>
                     <widget name="web_ribbon" title="Baja Definitiva" bg_color="bg-danger"
                                 attrs="{'invisible': ['|', ('state', '=', 'Al corriente'), ('state', '=', 'Baja temporal')]}"/>
-                    <widget name="web_ribbon" title="Al corriente"
+                    <widget name="web_ribbon" title="Activo"
                                 attrs="{'invisible': [('state', '!=', 'Al corriente')]}"/>
                 </field>
                 <xpath expr="//notebook//page[@name='fees_collection_details']" position="attributes">
@@ -198,8 +198,8 @@
                                             <div class="float-right"
                                                  t-if="record.state.raw_value == 'Al corriente'">
                                                 <!-- Employee is present/connected and it is normal according to his work schedule  -->
-                                                <span class="fa fa-circle text-success" role="img" aria-label="Al corriente"
-                                                      title="Al corriente" name="Al corriente">
+                                                <span class="fa fa-circle text-success" role="img" aria-label="Activo"
+                                                      title="Activo" name="Activo">
                                                 </span>
                                             </div>
                                             <div class="float-right"

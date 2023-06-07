@@ -22,25 +22,38 @@ class ReportStudentsDebts(models.AbstractModel):
         # docs = self.env[model].browse(self.env.context.get('active_id'))
 
         academic_year = self.env['op.academic.year'].search([('id', '=', data['academic_year_id'])])
-        admission_register = self.env['op.admission.register'].search([('id', '=', data['admission_id'])])
+        # admission_register = self.env['op.admission.register'].search([('id', '=', data['admission_id'])])
+        admission_register = self.env['op.admission.register'].search([('id', 'in', data['admission_id'])])
 
-        docs = [{'admission': admission_register.name}]
+        admission_name = ''
+        for adm_name in admission_register:
+            admission_name += adm_name.name + '/'
+        docs = [{'admission': admission_name}]
+        states_list = []
+        if data['state_active']:
+            states_list.append('Al corriente')
+        if data['state_baja_temporal']:
+            states_list.append('Baja temporal')
+        if data['state_baja_definitiva']:
+            states_list.append('Baja definitiva')
 
         students_list = []
-        for ar in admission_register.admission_ids:
-            student = self.env['op.student'].search([('state', '=', data['state']),
-                                                     ('id', '=', ar.student_id.id)])
-            if len(student) > 0 and (student.course_detail_ids._ids in data['parent_course_ids'] or len(data['parent_course_ids']) == 0):
-                if len(student.pending_payment_ids) > 0:
-                    adeudo = 0.00
-                    for pending in student.pending_payment_ids:
-                        if pending.product_id.id == admission_register.product_id.id:
-                            adeudo += pending.invoice_id.amount_total
-                    students_list.append({'name': student.name,
-                                          'matricula': ar.application_number,
-                                          'curso_admission': admission_register.name,
-                                          'adeudo': adeudo,
-                                          'telefono_celular': student.mobile})
+        for adm_reg in admission_register:
+            for ar in adm_reg.admission_ids:
+                student = self.env['op.student'].search([('state', 'in', states_list),
+                                                         ('id', '=', ar.student_id.id)])
+                if len(student) > 0 and (student.course_detail_ids._ids in data['parent_course_ids'] or len(data['parent_course_ids']) == 0):
+                    if len(student.pending_payment_ids) > 0:
+                        adeudo = 0.00
+                        for pending in student.pending_payment_ids:
+                            if pending.product_id.id == adm_reg.product_id.id:
+                                adeudo += pending.invoice_id.amount_total
+                        students_list.append({'name': student.name,
+                                              # 'matricula': ar.application_number,
+                                              'matricula': student.gr_no,
+                                              'curso_admission': adm_reg.name,
+                                              'adeudo': adeudo,
+                                              'telefono_celular': student.mobile})
 
         return {
             'doc_ids': self.ids,

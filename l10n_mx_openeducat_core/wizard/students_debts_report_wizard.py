@@ -26,27 +26,55 @@ class WizardOpStudentsDebtsReport(models.Model):
     _name = 'wizard.op.students.debts.report'
     _description = "Students Debts Report"
 
-    state = fields.Selection([('Al corriente', 'Al corriente'),
-                              ('Baja temporal', 'Baja temporal'),
-                              ('Baja definitiva', 'Baja definitiva')], string='State', required=True)
+    state_active = fields.Boolean(string='Activo', default=True)
+    state_baja_temporal = fields.Boolean(string='Baja Temporal', default=True)
+    state_baja_definitiva = fields.Boolean(string='Baja Definitiva', default=True)
     academic_year_id = fields.Many2one('op.academic.year', string='Academic Year', required=True)
     parent_course_ids = fields.One2many('op.course', 'students_debt_report_id', string='Course')
-    admission_id = fields.Many2one('op.admission.register', string='Admission', required=True, domain=[('state', '=', 'done')])
+    # admission_id = fields.Many2one('op.admission.register', string='Admission', required=True,
+    # domain=[('state', '=', 'done')])
+    # admission_ids = fields.Many2many('op.admission.register', 'student_debt_report_admission_register_lst',
+    #                                  string='Admission', required=True,
+    #                                  domain=[('state', '=', 'done')])
+    admission_register_ids = fields.One2many('op.admission.register', 'students_debt_report_id', string='Admission',
+                                             check_company=True)
 
-    @api.onchange('admission_id')
-    def _onchange_admission_id(self):
-        if self.admission_id:
-            courses = self.env['op.course'].search([('id', '=', self.admission_id.course_id.id)])
+    @api.onchange('academic_year_id')
+    def _onchange_academic_year_id(self):
+        if self.academic_year_id:
+            admission_register_lst = []
+            admissions = self.env['op.admission.register'].search([('academic_years_id', '=', self.academic_year_id.id)])
+            self.admission_register_ids = admissions._ids
+
+    @api.onchange('admission_register_ids')
+    def _onchange_admission_ids(self):
+        if self.admission_register_ids:
+            courses_lst = []
+            for admission_id in self.admission_register_ids:
+                courses_lst.append(admission_id.course_id.id)
+            courses = self.env['op.course'].search([('id', 'in', courses_lst)])
             self.parent_course_ids = courses._ids
+
+    # @api.onchange('admission_id')
+    # def _onchange_admission_id(self):
+    #     if self.admission_id:
+    #         courses = self.env['op.course'].search([('id', '=', self.admission_id.course_id.id)])
+    #         self.parent_course_ids = courses._ids
 
     def generate_pdf(self):
         parent_course_ids = []
-        for pci in parent_course_ids:
+        for pci in self.parent_course_ids:
             parent_course_ids.append(pci.id)
+
+        admission_ids_array = []
+        for adm_id in self.admission_register_ids:
+            admission_ids_array.append(adm_id.id)
         data = {
-            'state': self.state,
+            'state_active': self.state_active,
+            'state_baja_temporal': self.state_baja_temporal,
+            'state_baja_definitiva': self.state_baja_definitiva,
             'academic_year_id': self.academic_year_id.id,
-            'admission_id': self.admission_id.id,
+            'admission_id': admission_ids_array,
             'parent_course_ids': parent_course_ids
         }
 
@@ -55,12 +83,19 @@ class WizardOpStudentsDebtsReport(models.Model):
 
     def generate_excel(self):
         parent_course_ids = []
-        for pci in parent_course_ids:
+        for pci in self.parent_course_ids:
             parent_course_ids.append(pci.id)
+
+        admission_ids = []
+        for adm_id in self.admission_register_ids:
+            admission_ids.append(adm_id.id)
+
         data = {
-            'state': self.state,
+            'state_active': self.state_active,
+            'state_baja_temporal': self.state_baja_temporal,
+            'state_baja_definitiva': self.state_baja_definitiva,
             'academic_year_id': self.academic_year_id.id,
-            'admission_id': self.admission_id.id,
+            'admission_id': admission_ids,
             'parent_course_ids': parent_course_ids
         }
 
@@ -69,5 +104,11 @@ class WizardOpStudentsDebtsReport(models.Model):
 
 class OpCourse(models.Model):
     _inherit = 'op.course'
+
+    students_debt_report_id = fields.Many2one('wizard.op.students.debts.report')
+
+
+class OpAdmissionRegister(models.Model):
+    _inherit = 'op.admission.register'
 
     students_debt_report_id = fields.Many2one('wizard.op.students.debts.report')
