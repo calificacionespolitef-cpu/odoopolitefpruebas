@@ -93,7 +93,7 @@ class ReportIncomeOpeneducatReporttView(models.AbstractModel):
         lista_valores = []
         for student in students:
             for fees in student.fees_detail_ids:
-                if fees.invoice_payment_state == 'paid' and fees.company_id in company:
+                if fees.invoice_payment_state == 'paid' and fees.company_id.id in company:
                         # Buscar el pago correspondiente
                         pago = self.env['account.payment'].search([('ref', '=', fees.invoice_id.payment_reference)],
                                                                   order='id DESC', limit=1)
@@ -102,7 +102,7 @@ class ReportIncomeOpeneducatReporttView(models.AbstractModel):
                                                                        ('create_uid', '=', user.id)], order='id DESC',
                                                                       limit=1)
                         if len(pago) > 0:
-                            if pago.journal_id.id == payment_form.journal_id.id:
+                            if pago.journal_id.id == payment_form.id:
                                 if start_date <= fields.Date().from_string(pago.date) <= end_date:
                                     student_mat = 'No GR.'
                                     if student.gr_no:
