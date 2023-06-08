@@ -47,6 +47,7 @@
         'wizard/generate_students_list_wizard_view.xml',
         'wizard/students_debts_report_wizard_view.xml',
         'wizard/income_openeducat_report_wizard_view.xml',
+        'wizard/students_generate_grno_wizard_view.xml',
         # 'views/department_view.xml',
         # 'views/res_company_view.xml',
         'views/student_view.xml',

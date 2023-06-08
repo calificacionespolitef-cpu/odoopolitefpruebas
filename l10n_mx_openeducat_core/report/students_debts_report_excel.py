@@ -63,7 +63,7 @@ class ReportStudentsDebtsReporttView(models.AbstractModel):
                             if pending.product_id.id == adm_obj.product_id.id:
                                 adeudo += pending.invoice_id.amount_total
                         sheet.write(row, col, student.name, data_row_style)
-                        sheet.write(row, col+1, ar.application_number, data_row_style)
+                        sheet.write(row, col+1, student.gr_no, data_row_style)
                         sheet.write(row, col+2, adm_obj.name, data_row_style)
                         sheet.write(row, col+3, adeudo, data_row_style)
                         sheet.write(row, col+4, student.mobile, data_row_style)

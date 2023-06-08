@@ -1,0 +1,31 @@
+<odoo>
+    <data>
+        <record id="op_student_generate_grno_view" model="ir.ui.view">
+            <field name="name">wizard.op.student.generate.grno.form</field>
+            <field name="model">wizard.op.student.generate.grno</field>
+            <field name="arch" type="xml">
+                <form string="Generate Gr. No">
+                    <p class="oe_grey">Create Gr. No. for Student(s) in Admission Register</p>
+                    <separator string="Admission Register" colspan="4"/>
+                    <field name="admission_register_id" readonly="1"/>
+                    <footer>
+                        <button string="Generate" name="generate_gr_no_for_applicants" type="object" default_focus="1"
+                                class="oe_highlight"/>
+                        or
+                        <button string="Cancel" class="oe_link" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="student_generate_grno_view_act">
+            <field name="name">Generate Gr. No.</field>
+            <field name="res_model">wizard.op.student.generate.grno</field>
+            <field name="binding_view_types">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="binding_model_id" ref="model_op_admission_register"/>
+        </record>
+
+    </data>
+</odoo>

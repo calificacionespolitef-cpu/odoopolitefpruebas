@@ -68,7 +68,7 @@ class ReportStudentsListReporttView(models.AbstractModel):
                 student_obj = self.env['op.student'].search([('id', '=', admission.student_id.id)])
 
                 sheet.write(row, col, no, data_row_style)
-                sheet.write(row, col+1, admission.application_number, data_row_style)
+                sheet.write(row, col+1, student_obj.gr_no, data_row_style)
                 sheet.merge_range(row, col+2, row, col+3, student_obj.name, data_row_style)
                 sheet.write(row, col + 4, ' ', data_row_style)
                 sheet.write(row, col + 5, ' ', data_row_style)
