@@ -55,16 +55,31 @@ class ReportStudentsDebtsReporttView(models.AbstractModel):
             for ar in adm_obj.admission_ids:
                 student = self.env['op.student'].search([('state', 'in', states_list),
                                                          ('id', '=', ar.student_id.id)])
-                if len(student) > 0 and (
-                        student.course_detail_ids._ids in data['parent_course_ids'] or len(data['parent_course_ids']) == 0):
-                    if len(student.pending_payment_ids) > 0:
-                        adeudo = 0.00
-                        for pending in student.pending_payment_ids:
-                            if pending.product_id.id == adm_obj.product_id.id:
-                                adeudo += pending.invoice_id.amount_total
-                        sheet.write(row, col, student.name, data_row_style)
-                        sheet.write(row, col+1, student.gr_no, data_row_style)
-                        sheet.write(row, col+2, adm_obj.name, data_row_style)
-                        sheet.write(row, col+3, adeudo, data_row_style)
-                        sheet.write(row, col+4, student.mobile, data_row_style)
-                        row += 1
+                if len(student) > 0:
+                    for student_course in student.course_detail_ids:
+                        if student_course.course_id.id in data['parent_course_ids']:
+                            if len(student.pending_payment_ids) > 0:
+                                adeudo = 0.00
+                                for pending in student.pending_payment_ids:
+                                    if pending.product_id.id == adm_obj.product_id.id:
+                                        adeudo += pending.invoice_id.amount_total
+                                if adeudo > 0.0:
+                                    sheet.write(row, col, student.name, data_row_style)
+                                    sheet.write(row, col+1, student.gr_no, data_row_style)
+                                    sheet.write(row, col+2, adm_obj.name, data_row_style)
+                                    sheet.write(row, col+3, adeudo, data_row_style)
+                                    sheet.write(row, col+4, student.mobile, data_row_style)
+                                    row += 1
+                        elif len(data['parent_course_ids']) == 0:
+                            if len(student.pending_payment_ids) > 0:
+                                adeudo = 0.00
+                                for pending in student.pending_payment_ids:
+                                    if pending.product_id.id == adm_obj.product_id.id:
+                                        adeudo += pending.invoice_id.amount_total
+                                if adeudo > 0.0:
+                                    sheet.write(row, col, student.name, data_row_style)
+                                    sheet.write(row, col+1, student.gr_no, data_row_style)
+                                    sheet.write(row, col+2, adm_obj.name, data_row_style)
+                                    sheet.write(row, col+3, adeudo, data_row_style)
+                                    sheet.write(row, col+4, student.mobile, data_row_style)
+                                    row += 1

@@ -56,31 +56,6 @@
             <field name="report_name">l10n_mx_openeducat_core.report_studentsdebts</field>
             <field name="report_file">l10n_mx_openeducat_core.report_studentsdebts</field>
         </record>
-        <!--Students List -->
-<!--        <record id="action_report_students_list" model="ir.actions.report">-->
-<!--            <field name="name">Generate Students List</field>-->
-<!--&lt;!&ndash;            <field name="model">wizard.op.students.list</field>&ndash;&gt;-->
-<!--            <field name="res_model">wizard.op.students.list</field>-->
-<!--            <field name="view_mode">form</field>-->
-<!--            <field name="target">new</field>-->
-<!--            <field name="view_id" ref="op_students_list_view"/>-->
-<!--&lt;!&ndash;            <field name="report_type">qweb-pdf</field>&ndash;&gt;-->
-<!--&lt;!&ndash;            <field name="report_name">l10n_mx_openeducat_core.students_list_report</field>&ndash;&gt;-->
-<!--&lt;!&ndash;            <field name="report_file">l10n_mx_openeducat_core.students_list_report</field>&ndash;&gt;-->
-<!--        </record>-->
 
-<!--        <menuitem id="l10n_mx_openeducat_core_reports_students_list_menu" name="Generate Students List" action="action_report_students_list" parent="openeducat_core.menu_op_report_main" sequence="20" groups="openeducat_core.group_op_back_office_admin"/>-->
-
-
-<!--        <record id="action_report_student_bonafide" model="ir.actions.report">-->
-<!--            <field name="name">Bonafide Certificate</field>-->
-<!--            <field name="model">op.student</field>-->
-<!--            <field name="report_type">qweb-pdf</field>-->
-<!--            <field name="report_name">openeducat_core.report_student_bonafide</field>-->
-<!--            <field name="report_file">openeducat_core.report_student_bonafide</field>-->
-<!--            <field name="print_report_name">'Bonafide Certificate - %s' % (object.name)</field>-->
-<!--            <field name="binding_model_id" ref="openeducat_core.model_op_student"/>-->
-<!--            <field name="binding_type">report</field>-->
-<!--        </record>-->
     </data>
 </odoo>

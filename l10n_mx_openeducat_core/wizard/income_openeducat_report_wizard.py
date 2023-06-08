@@ -49,7 +49,7 @@ class WizardIncomeOpeneducatReport(models.TransientModel):
             'start_date': self.start_date,
             'end_date': self.end_date,
             'user_id': self.user_id.id,
-            'payment_form': self.payment_form.id
+            'payment_form': self.payment_form_id.id
         }
 
         return self.env.ref('l10n_mx_openeducat_core.report_income_openeducat_xls').report_action(self, data=data)
