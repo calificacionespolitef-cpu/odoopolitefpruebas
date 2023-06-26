@@ -124,6 +124,8 @@ class OpStudent(models.Model):
     state = fields.Selection([('Al corriente', 'Activo'),
                               ('Baja temporal', 'Baja temporal'),
                               ('Baja definitiva', 'Baja definitiva')], string='State', default='Al corriente')
+    payments_ids = fields.One2many('account.payment', 'op_student_id', string='Payments', compute='_compute_payments')
+    view_payments = fields.Boolean('View Payments', default=True)
 
     def _compute_academic_year(self):
         for student in self:
@@ -162,6 +164,16 @@ class OpStudent(models.Model):
                     if fees_detail.invoice_id.payment_state == 'not_paid' and fees_detail.invoice_state not in ['draft', 'cancel']:
                         pending_payments.append(fees_detail.id)
             student.pending_payment_ids = [(6, False, pending_payments)]
+
+    def _compute_payments(self):
+        for student in self:
+            payments = []
+            payments_move = self.env['account.payment'].search([('partner_id', '=', student.partner_id.id),
+                                                                ('state', '=', 'posted')],
+                                                               order='date DESC')
+            for pay in payments_move:
+                payments.append(pay.id)
+            student.payments_ids = [(6, False, payments)]
 
     def _compute_debt(self):
         for record in self:
@@ -204,6 +216,39 @@ class OpStudent(models.Model):
                         domain_id_list.append(rec.id)
             domain = [('id', 'in', domain_id_list)]
             return domain
+
+
+class AccountPayment(models.Model):
+    _inherit = 'account.payment'
+
+    op_student_id = fields.Many2one('op.student')
+
+    def action_get_payment(self):
+        value = True
+        if self.id:
+            form_view = self.env.ref('account.view_account_payment_form')
+            tree_view = self.env.ref('account.view_account_payment_tree')
+            value = {
+                'domain': str([('id', '=', self.id)]),
+                'view_type': 'form',
+                'view_mode': 'form',
+                'res_model': 'account.payment',
+                'view_id': False,
+                'views': [(form_view and form_view.id or False, 'form'),
+                          (tree_view and tree_view.id or False, 'tree')],
+                'type': 'ir.actions.act_window',
+                'res_id': self.id,
+                'target': 'current',
+                'nodestroy': True
+            }
+        return value
+
+    def action_get_report_template(self):
+        return self.env.ref('account.action_report_payment_receipt').with_context(
+            landscape=True).report_action(self)
+        # template = self.env.ref('account.action_report_payment_receipt', raise_if_not_found=False)
+        #
+        # return template.id if template else False
 
 
 class OpStudentFeesDetails(models.Model):
@@ -284,30 +329,9 @@ class OpStudentFeesDetails(models.Model):
         self.invoice_id = invoice.id
         return True
 
-    # def update_late_interest_openeducat(self):
-    #     # Buscar todas los fees details que tengan factura hecha y esten como no pagados, correspondiente las
-    #     # facturas a la fecha de vencimiento menor que el dia anterior a la fecha que se ejecuta el cron.
-    #     fees = self.search([('invoice_payment_state', '=', 'not_paid',
-    #                          ('date', '<', fields.Date().today()),
-    #                          ('invoice_state', 'not in', ['draft', 'cancel']))])
-    #     # Recorrer los fees y verificar las facturas de cada uno, si ya tiene los intereses de demora
-    #     # correspondientes al mes en curso
-    #     for fee in fees:
-    #         if fee.invoice_id:
-    #             # Calcular tiempo en meses que hace desde la fecha de vencimiento.
-    #             since_today = fields.Date().from_string(fields.Date().today())
-    #             since_late = fields.Date().from_string(self.date)
-    #             diff_days = since_today - since_late
-    #             months = diff_days.days/30
-    #
-    #             # Contar las lineas de producto de la factura que se corresponden al interes de demora.
-    #             count_lines_interest = 0
-    #             for line in fee.invoice_id.invoice_line_ids:
-    #                 if line.product_id.name == 'Interes de demora':
-    #                     count_lines_interest += 1
-    #             if int(months) > count_lines_interest:
-
-
+    def action_invoice_sent(self):
+        return self.env.ref('account.account_invoices').with_context(
+            landscape=True).report_action(self.invoice_id)
 
 
 class OpFeesTerms(models.Model):
