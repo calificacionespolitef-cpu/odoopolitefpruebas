@@ -56,6 +56,10 @@
                                         groups="openeducat_core.group_op_back_office"
                                         states="invoice" type="object"
                                         name="action_get_invoice"/>
+                                <button string="Print"
+                                        groups="openeducat_core.group_op_back_office"
+                                        states="invoice" type="object"
+                                        name="action_invoice_sent"/>
                             </tree>
                         </field>
                     </page>
@@ -67,7 +71,7 @@
                                 <field name="amount"/>
                                 <field name="discount"/>
                                 <field name="state"/>
-                                <field name="invoice_state"/>
+<!--                                <field name="invoice_state"/>-->
                                 <field name="invoice_payment_state"/>
                                 <button string="Create Invoice"
                                         states="draft" type="object" name="get_invoice"
@@ -76,6 +80,29 @@
                                         groups="openeducat_core.group_op_back_office"
                                         states="invoice" type="object"
                                         name="action_get_invoice"/>
+                                <button string="Print"
+                                        groups="openeducat_core.group_op_back_office"
+                                        states="invoice" type="object"
+                                        name="action_invoice_sent"/>
+                            </tree>
+                        </field>
+                    </page>
+                    <page name="payments" string="Payments" attrs="{'invisible': [('view_payments', '=', False)]}">
+                        <field name="payments_ids">
+                            <tree string="Pending Payments">
+                                <field name="date"/>
+                                <field name="journal_id"/>
+                                <field name="payment_method_id"/>
+                                <field name="amount"/>
+                                <field name="state"/>
+                                <button string="View Payment"
+                                        groups="openeducat_core.group_op_back_office"
+                                        states="posted" type="object"
+                                        name="action_get_payment"/>
+                                <button string="Print Receipt"
+                                        groups="openeducat_core.group_op_back_office"
+                                        states="posted" type="object"
+                                        name="action_get_report_template"/>
                             </tree>
                         </field>
                     </page>
@@ -87,6 +114,11 @@
                                 icon="fa-book">
                             <field string="Debt" name="debt" widget="statinfo"/>
                         </button>
+                </xpath>
+                <xpath expr="//notebook" position="after">
+                    <group>
+                        <field name="view_payments"/>
+                    </group>
                 </xpath>
             </field>
         </record>
