@@ -56,11 +56,12 @@ class WizardOpStudentMultiInvoice(models.Model):
     currency_id = fields.Many2one('res.currency', compute='_get_company_currency', readonly=True,
                                   string="Currency", help='Utility field to express amount currency')
     company_id = fields.Many2one('res.company', string='Company', related='student_id.company_id', store=True)
-
+    bank_ids = fields.One2many('res.partner.bank', 'op_student_multi_invoice_id')
     # @api.onchange('start_date', 'end_date')
     # def _onchange_start_end_date(self):
     #     if self.start_date and self.end_date:
     #         self.fees_detail_ids = self.student_id.pending_payment_ids
+
     @api.onchange('student_id')
     def _onchange_student_id(self):
         if self.student_id:
@@ -68,16 +69,20 @@ class WizardOpStudentMultiInvoice(models.Model):
             for pending in self.student_id.pending_payment_ids:
                 pending.invoice_id._compute_interest()
             self.fees_detail_ids = self.student_id.pending_payment_ids
+            self.bank_ids = self.student_id.partner_id.bank_ids
 
     @api.onchange('fees_detail_ids')
     def _onchange_fees_details_ids(self):
         amount = 0.00
+        journal_id = False
         if self.fees_detail_ids:
             for fee in self.fees_detail_ids:
                 if fee.do_pay:
                     amount += fee.amount
+                    journal_id = fee.invoice_id.journal_id
                     # self.line_ids += fee.invoice_id.line_ids
         self.amount = amount
+        self.journal_id = journal_id
 
     def do_payments(self):
         if self.fees_detail_ids:
@@ -111,4 +116,10 @@ class OpStudentFeesDetails(models.Model):
     _inherit = 'op.student.fees.details'
 
     do_pay = fields.Boolean(string='Payable', default=True)
+
+
+class ResPartnerBank(models.Model):
+    _inherit = 'res.partner.bank'
+
+    op_student_multi_invoice_id = fields.Many2one('wizard.op.student.multi.invoice')
 
