@@ -27,8 +27,9 @@
                         </field>
                     </group>
                     <group>
+                        <field name="bank_ids" invisible="1"/>
                         <field name="journal_id"/>
-                        <field name="partner_bank_id"/>
+                        <field name="partner_bank_id" domain="[('id','in',bank_ids)]"/>
                         <field name="amount"/>
                         <field name="payment_date"/>
 <!--                        <field name="communication"/>-->
