@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="view_op_admission_register_inherit_form" model="ir.ui.view">
+            <field name="name">op.admission.register.inherit.form</field>
+            <field name="model">op.admission.register</field>
+            <field name="inherit_id" ref="openeducat_admission.view_op_admission_register_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='course_id']" position="after">
+                    <field name="fees_term_id" required="1"/>
+                </xpath>
+                <xpath expr="//sheet/group" position="after">
+                    <group string="Subject and Faculties">
+                        <field name="faculties_subject_assignment_ids" nolabel="1">
+                            <tree editable="bottom">
+                                <field name="subject_id"/>
+                                <field name="faculty_id"/>
+                            </tree>
+                        </field>
+                    </group>
+
+                </xpath>
+<!--                <xpath expr="//field[@name='admission_ids']" position="before">-->
+<!--                    <group string="Subject and Faculties">-->
+<!--                        <field name="faculties_subject_assignment_ids" nolabel="1">-->
+<!--                            <tree editable="bottom">-->
+<!--                                <field name="subject_id"/>-->
+<!--                                <field name="faculty_id"/>-->
+<!--                            </tree>-->
+<!--                        </field>-->
+<!--                    </group>-->
+
+<!--                </xpath>-->
+            </field>
+        </record>
+    </data>
+</odoo>
