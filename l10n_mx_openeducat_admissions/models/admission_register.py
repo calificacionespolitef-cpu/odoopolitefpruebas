@@ -28,14 +28,23 @@ class OpAdmissionRegister(models.Model):
     _inherit = "op.admission.register"
 
     fees_term_id = fields.Many2one('op.fees.terms', 'Fees Term')
-    faculties_subject_assignment_ids = fields.One2many('op.faculties.subject.assignment', 'admission_register_id',
+    # faculties_subject_assignment_ids = fields.One2many('op.faculties.subject.assignment', 'admission_register_id',
+    #                                                    string='Subject and Faculties')
+
+
+class RegistryFacultiesSubjects(models.Model):
+    _name = 'op.registry.faculties.subjects'
+
+    op_admission_register_id = fields.Many2one('op.admission.register', 'Admission', required=True)
+    faculties_subject_assignment_ids = fields.One2many('op.faculties.subject.assignment',
+                                                       'registry_faculties_subject_id',
                                                        string='Subject and Faculties')
 
-    @api.onchange('course_id')
-    def _onchange_course_id(self):
+    @api.onchange('op_admission_register_id')
+    def _onchange_admission_register(self):
         faculties_subject_ids = [(6, 0, False)]
-        if self.course_id:
-            for subject in self.course_id.subject_ids:
+        if self.op_admission_register_id:
+            for subject in self.op_admission_register_id.course_id.subject_ids:
                 faculties_subject_ids.append((0, 0, {'subject_id': subject.id,
                                                      'faculty_id': False}))
         self.faculties_subject_assignment_ids = faculties_subject_ids
@@ -46,4 +55,7 @@ class OpFacultiesSubjectAssignment(models.Model):
 
     subject_id = fields.Many2one('op.subject', string='Subject', required=True)
     faculty_id = fields.Many2one('op.faculty', string='Faculty')
-    admission_register_id = fields.Many2one('op.admission.register')
+    # admission_register_id = fields.Many2one('op.admission.register')
+    registry_faculties_subject_id = fields.Many2one('op.registry.faculties.subjects')
+
+
