@@ -43,6 +43,7 @@
         # 'wizard/students_generate_grno_wizard_view.xml',
         'views/course_view.xml',
         'views/admission_register_view.xml',
+        'views/op_menu.xml',
     ],
     'demo': [],
     'installable': True,

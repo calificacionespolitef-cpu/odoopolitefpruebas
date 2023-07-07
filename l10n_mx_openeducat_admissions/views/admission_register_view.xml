@@ -9,17 +9,17 @@
                 <xpath expr="//field[@name='course_id']" position="after">
                     <field name="fees_term_id" required="1"/>
                 </xpath>
-                <xpath expr="//sheet/group" position="after">
-                    <group string="Subject and Faculties">
-                        <field name="faculties_subject_assignment_ids" nolabel="1">
-                            <tree editable="bottom">
-                                <field name="subject_id"/>
-                                <field name="faculty_id"/>
-                            </tree>
-                        </field>
-                    </group>
+<!--                <xpath expr="//sheet/group" position="after">-->
+<!--                    <group string="Subject and Faculties">-->
+<!--                        <field name="faculties_subject_assignment_ids" nolabel="1">-->
+<!--                            <tree editable="bottom">-->
+<!--                                <field name="subject_id"/>-->
+<!--                                <field name="faculty_id"/>-->
+<!--                            </tree>-->
+<!--                        </field>-->
+<!--                    </group>-->
 
-                </xpath>
+<!--                </xpath>-->
 <!--                <xpath expr="//field[@name='admission_ids']" position="before">-->
 <!--                    <group string="Subject and Faculties">-->
 <!--                        <field name="faculties_subject_assignment_ids" nolabel="1">-->
@@ -32,6 +32,63 @@
 
 <!--                </xpath>-->
             </field>
+        </record>
+
+        <record id="view_op_registry_faculties_subjects_tree" model="ir.ui.view">
+            <field name="name">op.registry.faculties.subjects.tree</field>
+            <field name="model">op.registry.faculties.subjects</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <tree string="Registry of Subject/Faculties">
+                    <field name="op_admission_register_id"/>
+                    <field name="faculties_subject_assignment_ids"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_op_registry_faculties_subjects_form" model="ir.ui.view">
+            <field name="name">op.registry.faculties.subjects.form</field>
+            <field name="model">op.registry.faculties.subjects</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Registry of Subject/Faculties">
+                    <sheet>
+                        <group>
+                            <field name="op_admission_register_id"/>
+                            <field name="faculties_subject_assignment_ids">
+                                <tree editable="bottom">
+                                    <field name="subject_id"/>
+                                    <field name="faculty_id"/>
+                                </tree>
+                            </field>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_op_registry_faculties_subjects_search" model="ir.ui.view">
+            <field name="name">op.registry.faculties.subjects.search</field>
+            <field name="model">op.registry.faculties.subjects</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <search string="Registry of Subject/Faculties">
+                    <field name="op_admission_register_id"/>
+                    <newline/>
+                    <group expand="0" string="Group By...">
+                        <filter string="Admission" name="group_by_admission_register_id"
+                                domain="[]" context="{'group_by':'op_admission_register_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="act_open_op_registry_faculties_subjects_view">
+            <field name="name">Subject/Faculties</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">op.registry.faculties.subjects</field>
+            <field name="view_mode">tree,form,pivot,graph</field>
+            <field name="view_id" ref="view_op_registry_faculties_subjects_tree"/>
         </record>
     </data>
 </odoo>
