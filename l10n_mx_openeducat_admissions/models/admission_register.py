@@ -1,0 +1,49 @@
+# -*- coding: utf-8 -*-
+##############################################################################
+#
+#    OpenEduCat Inc
+#    Copyright (C) 2009-TODAY OpenEduCat Inc(<http://www.openeducat.org>).
+#
+#    This program is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU Lesser General Public License as
+#    published by the Free Software Foundation, either version 3 of the
+#    License, or (at your option) any later version.
+#
+#    This program is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU Lesser General Public License for more details.
+#
+#    You should have received a copy of the GNU Lesser General Public License
+#    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+##############################################################################
+
+from dateutil.relativedelta import relativedelta
+from odoo import models, fields, api, _
+from odoo.exceptions import ValidationError
+
+
+class OpAdmissionRegister(models.Model):
+    _inherit = "op.admission.register"
+
+    fees_term_id = fields.Many2one('op.fees.terms', 'Fees Term')
+    faculties_subject_assignment_ids = fields.One2many('op.faculties.subject.assignment', 'admission_register_id',
+                                                       string='Subject and Faculties')
+
+    @api.onchange('course_id')
+    def _onchange_course_id(self):
+        faculties_subject_ids = [(6, 0, False)]
+        if self.course_id:
+            for subject in self.course_id.subject_ids:
+                faculties_subject_ids.append((0, 0, {'subject_id': subject.id,
+                                                     'faculty_id': False}))
+        self.faculties_subject_assignment_ids = faculties_subject_ids
+
+
+class OpFacultiesSubjectAssignment(models.Model):
+    _name = 'op.faculties.subject.assignment'
+
+    subject_id = fields.Many2one('op.subject', string='Subject', required=True)
+    faculty_id = fields.Many2one('op.faculty', string='Faculty')
+    admission_register_id = fields.Many2one('op.admission.register')
