@@ -24,7 +24,12 @@
         <menuitem id="menu_subject_faculties" name="Subjects/Faculties"
                   groups="openeducat_core.group_op_back_office,openeducat_core.group_op_back_office_admin"
                   sequence="21"
-                  parent="openeducat_admission.menu_op_admission_root"
+                  parent="openeducat_admission.menu_op_admission_root"/>
+
+        <menuitem id="menu_subject_faculties_list" name="Subjects/Faculties"
+                  groups="openeducat_core.group_op_back_office,openeducat_core.group_op_back_office_admin"
+                  sequence="5"
+                  parent="menu_subject_faculties"
                   action="act_open_op_registry_faculties_subjects_view"/>
 
 <!--        <menuitem id="menu_admission_report_root" name="Reports"-->
