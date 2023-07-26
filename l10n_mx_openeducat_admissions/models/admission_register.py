@@ -47,7 +47,7 @@ class RegistryFacultiesSubjects(models.Model):
             for subject in self.op_admission_register_id.course_id.subject_ids:
                 faculties_subject_ids.append((0, 0, {'subject_id': subject.id,
                                                      'faculty_id': False}))
-        self.faculties_subject_assignment_ids = faculties_subject_ids
+            self.faculties_subject_assignment_ids = faculties_subject_ids
 
 
 class OpFacultiesSubjectAssignment(models.Model):
