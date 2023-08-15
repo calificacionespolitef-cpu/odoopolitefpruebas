@@ -19,11 +19,9 @@
 #
 ##############################################################################
 
-# from . import faculty_create_employee_wizard
-# from . import faculty_create_user_wizard
-# from . import students_create_user_wizard
 from . import students_multi_invoice_wizard
 from . import generate_students_list_wizard
 from . import students_debts_report_wizard
 from . import income_openeducat_report_wizard
 from . import students_generate_grno_wizard
+from . import migrate_multi_students_wizard
