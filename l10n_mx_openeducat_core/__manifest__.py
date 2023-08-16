@@ -45,6 +45,7 @@
         'wizard/income_openeducat_report_wizard_view.xml',
         'wizard/students_generate_grno_wizard_view.xml',
         'wizard/migrate_multi_students_wizard_view.xml',
+        'wizard/migrate_one_student_wizard_view.xml',
         'views/student_view.xml',
     ],
     'demo': [],

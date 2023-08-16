@@ -25,3 +25,4 @@ from . import students_debts_report_wizard
 from . import income_openeducat_report_wizard
 from . import students_generate_grno_wizard
 from . import migrate_multi_students_wizard
+from . import migrate_one_student_wizard
