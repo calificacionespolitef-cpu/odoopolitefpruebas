@@ -37,12 +37,6 @@ class WizardOpStudentMultiInvoice(models.Model):
             return self.env.context.get('active_id')
         return []
 
-    # def _get_fees_details(self):
-    #     if self.env.context and self.env.context.get('active_id'):
-    #         # return self.env.context.get('active_id')
-    #         return self.student_id.pending_payment_ids
-    #     return []
-
     student_id = fields.Many2one('op.student', default=_get_students, string='Students')
     # start_date = fields.Date(string='Start Date', required=True)
     # end_date = fields.Date(string='End Date', required=True)
