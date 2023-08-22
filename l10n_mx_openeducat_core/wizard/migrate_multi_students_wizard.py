@@ -62,38 +62,41 @@ class WizardMigrateMultiStudents(models.Model):
                     ('learning_levels_id', '=', adm.until_learning_levels_id.id),
                     ('academic_years_id', '=', self.until_academic_year_id.id),
                     ('name', '=', name)])
-                # Crear un Lote para lo nuevo
-                batch = self.env['op.batch'].search([('name', '=', name)], limit=1)
-                if len(batch) == 0:
-                    batch = self.env['op.batch'].create({'name': name,
-                                                     'start_date': until_admission_register.start_date,
-                                                     'end_date': until_admission_register.end_date,
-                                                     'code': name_since_admission[0][1] + name_since_admission[1][1] + name_since_admission[2][1] + self.until_academic_year_id.name[0:3],
-                                                     'course_id': until_admission_register.course_id.id})
-                for apl in admis.admission_ids:
-                    admission_apl = self.env['op.admission'].create({'register_id': until_admission_register.id,
-                                                                     'application_date': until_admission_register.start_date,
-                                                                     'admission_date': self.inscription_date,
-                                                                     'course_id': until_admission_register.course_id.id,
-                                                                     'student_id': apl.student_id.id,
-                                                                     'batch_id': batch.id,
-                                                                     'is_student': True,
-                                                                     'first_name': apl.student_id.first_name,
-                                                                     'middle_name': apl.student_id.middle_name,
-                                                                     'last_name': apl.student_id.last_name,
-                                                                     'fees_term_id': until_admission_register.fees_term_id.id,
-                                                                     # 'application_number': False,
-                                                                     'birth_date': apl.student_id.birth_date,
-                                                                     'email': apl.student_id.email,
-                                                                     'gender': apl.student_id.gender,
-                                                                     'name': apl.student_id.name,
-                                                                     'fees': until_admission_register.product_id.lst_price,
-                                                                     'mobile': apl.student_id.mobile,
-                                                                     'phone': apl.student_id.mobile
-                                                                     })
+                if len(until_admission_register) > 0:
+                    # Crear un Lote para lo nuevo
+                    batch = self.env['op.batch'].search([('name', '=', name)], limit=1)
+                    if len(batch) == 0:
+                        batch = self.env['op.batch'].create({'name': name,
+                                                         'start_date': until_admission_register.start_date,
+                                                         'end_date': until_admission_register.end_date,
+                                                         'code': name_since_admission[0][1] + name_since_admission[1][1] + name_since_admission[2][1] + self.until_academic_year_id.name[0:3],
+                                                         'course_id': until_admission_register.course_id.id})
+                    for apl in admis.admission_ids:
+                        admission_apl = self.env['op.admission'].create({'register_id': until_admission_register.id,
+                                                                         'application_date': until_admission_register.start_date,
+                                                                         'admission_date': self.inscription_date,
+                                                                         'course_id': until_admission_register.course_id.id,
+                                                                         'student_id': apl.student_id.id,
+                                                                         'batch_id': batch.id,
+                                                                         'is_student': True,
+                                                                         'first_name': apl.student_id.first_name,
+                                                                         'middle_name': apl.student_id.middle_name,
+                                                                         'last_name': apl.student_id.last_name,
+                                                                         'fees_term_id': until_admission_register.fees_term_id.id,
+                                                                         # 'application_number': False,
+                                                                         'birth_date': apl.student_id.birth_date,
+                                                                         'email': apl.student_id.email,
+                                                                         'gender': apl.student_id.gender,
+                                                                         'name': apl.student_id.name,
+                                                                         'fees': until_admission_register.product_id.lst_price,
+                                                                         'mobile': apl.student_id.mobile,
+                                                                         'phone': apl.student_id.mobile
+                                                                         })
 
-                    admission_apl.write({'state': 'admission'})
-                    admission_apl.enroll_student()
+                        admission_apl.write({'state': 'admission'})
+                        admission_apl.enroll_student()
+                else:
+                    raise UserError(_('No existen registros de admision analogos para el grado especifico que desea migrar'))
 
         return True
 
