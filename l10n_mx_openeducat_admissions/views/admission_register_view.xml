@@ -8,6 +8,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='course_id']" position="after">
                     <field name="fees_term_id" required="1"/>
+                    <field name="learning_levels_id"/>
                 </xpath>
 <!--                <xpath expr="//sheet/group" position="after">-->
 <!--                    <group string="Subject and Faculties">-->
@@ -89,6 +90,54 @@
             <field name="res_model">op.registry.faculties.subjects</field>
             <field name="view_mode">tree,form,pivot,graph</field>
             <field name="view_id" ref="view_op_registry_faculties_subjects_tree"/>
+        </record>
+
+        <!--Learning Levels-->
+        <record id="view_op_learning_levels_tree" model="ir.ui.view">
+            <field name="name">op.learning.levels.tree</field>
+            <field name="model">op.learning.levels</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <tree string="Learning Levels">
+                    <field name="name"/>
+                    <field name="order"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_op_learning_levels_form" model="ir.ui.view">
+            <field name="name">op.learning.levels.form</field>
+            <field name="model">op.learning.levels</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Learning Levels">
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                            <field name="order"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_op_learning_levels_search" model="ir.ui.view">
+            <field name="name">op.learning.levels.search</field>
+            <field name="model">op.learning.levels</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <search string="Learning Levels">
+                    <field name="name"/>
+                </search>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="act_open_op_learning_levels_view">
+            <field name="name">Learning Levels</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">op.learning.levels</field>
+            <field name="view_mode">tree,form</field>
+            <field name="view_id" ref="view_op_learning_levels_tree"/>
         </record>
     </data>
 </odoo>

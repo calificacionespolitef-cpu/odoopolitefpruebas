@@ -28,8 +28,7 @@ class OpAdmissionRegister(models.Model):
     _inherit = "op.admission.register"
 
     fees_term_id = fields.Many2one('op.fees.terms', 'Fees Term')
-    # faculties_subject_assignment_ids = fields.One2many('op.faculties.subject.assignment', 'admission_register_id',
-    #                                                    string='Subject and Faculties')
+    learning_levels_id = fields.Many2one('op.learning.levels', string='Learning Level', required=True)
 
 
 class RegistryFacultiesSubjects(models.Model):
@@ -58,4 +57,10 @@ class OpFacultiesSubjectAssignment(models.Model):
     # admission_register_id = fields.Many2one('op.admission.register')
     registry_faculties_subject_id = fields.Many2one('op.registry.faculties.subjects')
 
+
+class OpLearningLevels(models.Model):
+    _name = 'op.learning.levels'
+
+    name = fields.Char('Learning Level', required=True)
+    order = fields.Integer(string='Order', required=True)
 

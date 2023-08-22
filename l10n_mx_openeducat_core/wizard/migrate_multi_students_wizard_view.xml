@@ -16,8 +16,8 @@
                     <group>
                         <field name="multi_students_migrate_ids">
                             <tree string="Admissions Information" editable="bottom">
-                                <field name="since_admission_register_id"/>
-                                <field name="until_admission_register_id"/>
+                                <field name="since_learning_levels_id"/>
+                                <field name="until_learning_levels_id"/>
                             </tree>
                         </field>
                     </group>
