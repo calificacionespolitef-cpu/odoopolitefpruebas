@@ -39,7 +39,7 @@ class WizardGenerateMultiAdmissions(models.Model):
             # Here we put the charge to one2many field depending no of grades quantity
             arreglo_carga = []
             for i in range(0, self.no_of_grades):
-                arreglo_carga.append((0, 0, {'name': ' ',
+                arreglo_carga.append((0, 0, {'name': False,
                                              'since_letter': 'A',
                                              'until_letter': 'A',
                                              'op_course_id': False,
@@ -60,13 +60,14 @@ class WizardGenerateMultiAdmissions(models.Model):
                 begin_letter = chr(ord(begin_letter)+1)
             begin_letter = adm.since_letter
             for i in range(0, contador):
-                object_register = self.env['op.admission.register'].create({'name': adm.name + ' - ' + begin_letter + ' - ' + adm.op_course_id.name + ' / ' + self.academic_year_id.name,
+                object_register = self.env['op.admission.register'].create({'name': adm.name.name + ' - ' + begin_letter + ' - ' + adm.op_course_id.name + ' / ' + self.academic_year_id.name,
                                                                             'fees_term_id': adm.fees_term_id.id,
                                                                             'course_id': adm.op_course_id.id,
                                                                             'start_date': self.start_date,
                                                                             'end_date': self.end_date,
                                                                             'product_id': adm.product_id.id,
-                                                                            'academic_years_id': self.academic_year_id.id})
+                                                                            'academic_years_id': self.academic_year_id.id,
+                                                                            'learning_levels_id': adm.name.id})
                 object_register.confirm_register()
                 object_register.start_application()
                 object_register.start_admission()
@@ -78,7 +79,8 @@ class WizardGenerateMultiAdmissions(models.Model):
 class OpMultiGradeAdmission(models.Model):
     _name = 'op.multi.grade.admission'
 
-    name = fields.Char(string='Grado')
+    # name = fields.Char(string='Grado')
+    name = fields.Many2one('op.learning.levels', string='Grado')
     since_letter = fields.Selection([('A', 'A'), ('B', 'B'), ('C', 'C'),
                                      ('D', 'D'), ('E', 'E'), ('F', 'F'),
                                      ('G', 'G'), ('H', 'H'), ('I', 'I')], string='Since', required=True)

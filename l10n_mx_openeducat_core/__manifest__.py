@@ -29,7 +29,7 @@
     'complexity': "easy",
     'author': 'Hd Corp',
     'depends': ['openeducat_core', 'openeducat_fees', 'account', 'account_payment',
-                'openeducat_fees_custom', 'account_edi', 'openeducat_admission', 'report_xlsx'],
+                'openeducat_fees_custom', 'account_edi', 'report_xlsx', 'l10n_mx_openeducat_admissions'],
     'data': [
         # 'security/op_security.xml',
         # 'security/ir.model.access.csv',

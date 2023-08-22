@@ -28,7 +28,7 @@
     'summary': 'Manage Admissions, Applications and Courses personalization for Mexico',
     'complexity': "easy",
     'author': 'Hd Corp',
-    'depends': ['openeducat_admission', 'l10n_mx_openeducat_core'],
+    'depends': ['openeducat_admission'],
     'data': [
         'views/course_view.xml',
         'views/admission_register_view.xml',

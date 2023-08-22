@@ -33,67 +33,78 @@ class WizardMigrateMultiStudents(models.Model):
     multi_students_migrate_ids = fields.One2many('multi.students.migrate', 'migrate_multi_students_id',
                                                  string='Details', required=True)
 
-    @api.onchange('since_academic_year_id')
-    def _onchange_since_academic_year_id(self):
-        if self.since_academic_year_id:
-            # Here we put the charge to one2many field depending no of grades quantity
-            arreglo_carga = []
-            # Buscar admisiones del academic year since
-            admissions_since = self.env['op.admission.register'].search([
-                ('academic_years_id', '=', self.since_academic_year_id.id)])
-            for adm in admissions_since:
-                arreglo_carga.append((0, 0, {'since_admission_register_id': adm.id,
-                                             'until_admission_register_id': False
-                                             }))
-            self.multi_students_migrate_ids = arreglo_carga
+    # @api.onchange('since_academic_year_id')
+    # def _onchange_since_academic_year_id(self):
+    #     if self.since_academic_year_id:
+    #         # Here we put the charge to one2many field depending no of grades quantity
+    #         arreglo_carga = []
+    #         # Buscar admisiones del academic year since
+    #         admissions_since = self.env['op.admission.register'].search([
+    #             ('academic_years_id', '=', self.since_academic_year_id.id)])
+    #         for adm in admissions_since:
+    #             arreglo_carga.append((0, 0, {'since_admission_register_id': adm.id,
+    #                                          'until_admission_register_id': False
+    #                                          }))
+    #         self.multi_students_migrate_ids = arreglo_carga
 
     def migrate_students_admissions(self):
         # Here we put the function that create different admissions by criteria in wizard
         for adm in self.multi_students_migrate_ids:
             cargar_en_admision = []
-            for apl in adm.since_admission_register_id.admission_ids:
-                admission_apl = self.env['op.admission'].create({'register_id': adm.until_admission_register_id.id,
-                                                                 'application_date': adm.until_admission_register_id.start_date,
-                                                                 'admission_date': self.inscription_date,
-                                                                 'course_id': adm.until_admission_register_id.course_id.id,
-                                                                 'student_id': apl.student_id.id,
-                                                                 'is_student': True,
-                                                                 'first_name': apl.student_id.first_name,
-                                                                 'middle_name': apl.student_id.middle_name,
-                                                                 'last_name': apl.student_id.last_name,
-                                                                 'fees_term_id': adm.until_admission_register_id.fees_term_id.id,
-                                                                 # 'application_number': False,
-                                                                 'birth_date': apl.student_id.birth_date,
-                                                                 'email': apl.student_id.email,
-                                                                 'gender': apl.student_id.gender,
-                                                                 'name': apl.student_id.name
-                                                                 })
+            # Buscar las admisiones correspondientes al academic_year_since y que a la vez sean del learning_level_since
+            since_admission_register = self.env['op.admission.register'].search([
+                ('learning_levels_id', '=', adm.since_learning_levels_id.id),
+                ('academic_years_id', '=', self.since_academic_year_id.id)])
+            for admis in since_admission_register:
+                name_since_admission = admis.name.split('-')
+                name = adm.until_learning_levels_id.name + ' -' + name_since_admission[1] + '- ' + admis.course_id.name + ' / ' + self.until_academic_year_id.name
+                until_admission_register = self.env['op.admission.register'].search([
+                    ('learning_levels_id', '=', adm.until_learning_levels_id.id),
+                    ('academic_years_id', '=', self.until_academic_year_id.id),
+                    ('name', '=', name)])
+                # Crear un Lote para lo nuevo
+                batch = self.env['op.batch'].search([('name', '=', name)], limit=1)
+                if len(batch) == 0:
+                    batch = self.env['op.batch'].create({'name': name,
+                                                     'start_date': until_admission_register.start_date,
+                                                     'end_date': until_admission_register.end_date,
+                                                     'code': name_since_admission[0][1] + name_since_admission[1][1] + name_since_admission[2][1] + self.until_academic_year_id.name[0:3],
+                                                     'course_id': until_admission_register.course_id.id})
+                for apl in admis.admission_ids:
+                    admission_apl = self.env['op.admission'].create({'register_id': until_admission_register.id,
+                                                                     'application_date': until_admission_register.start_date,
+                                                                     'admission_date': self.inscription_date,
+                                                                     'course_id': until_admission_register.course_id.id,
+                                                                     'student_id': apl.student_id.id,
+                                                                     'batch_id': batch.id,
+                                                                     'is_student': True,
+                                                                     'first_name': apl.student_id.first_name,
+                                                                     'middle_name': apl.student_id.middle_name,
+                                                                     'last_name': apl.student_id.last_name,
+                                                                     'fees_term_id': until_admission_register.fees_term_id.id,
+                                                                     # 'application_number': False,
+                                                                     'birth_date': apl.student_id.birth_date,
+                                                                     'email': apl.student_id.email,
+                                                                     'gender': apl.student_id.gender,
+                                                                     'name': apl.student_id.name,
+                                                                     'fees': until_admission_register.product_id.lst_price,
+                                                                     'mobile': apl.student_id.mobile,
+                                                                     'phone': apl.student_id.mobile
+                                                                     })
 
-                admission_apl.write({'state': 'done'})
-                # cargar_en_admision.append(admission_apl.id)
-                # cargar_en_admision.append((0, 0, {'register_id': adm.until_admission_register_id.id,
-                #                                   'application_date': adm.until_admission_register_id.start_date,
-                #                                   'admission_date': self.inscription_date,
-                #                                   'course_id': adm.until_admission_register_id.course_id.id,
-                #                                   'student_id': apl.student_id.id,
-                #                                   'is_student': True
-                #                                   }))
+                    admission_apl.write({'state': 'admission'})
+                    admission_apl.enroll_student()
 
-            # adm.until_admission_register_id.admission_ids = [(6, False, cargar_en_admision)]
         return True
 
 
 class MultiStudentsMigrate(models.Model):
     _name = 'multi.students.migrate'
 
-    since_admission_register_id = fields.Many2one('op.admission.register', string='Since Group')
-    until_admission_register_id = fields.Many2one('op.admission.register', string='Until Group')
+    # since_admission_register_id = fields.Many2one('op.admission.register', string='Since Group')
+    # until_admission_register_id = fields.Many2one('op.admission.register', string='Until Group')
+    since_learning_levels_id = fields.Many2one('op.learning.levels', string='Since Learning Level')
+    until_learning_levels_id = fields.Many2one('op.learning.levels', string='Until Learning Level')
     migrate_multi_students_id = fields.Many2one('wizard.migrate.multi.students')
 
-    @api.onchange('until_admission_register_id')
-    def _onchange_until_admission_register_id(self):
-        if self.until_admission_register_id:
-            if self.migrate_multi_students_id.until_academic_year_id.id != self.until_admission_register_id.academic_years_id.id:
-                if len(self.until_admission_register_id.academic_years_id) > 0:
-                    raise UserError(_('You were selected an admission not corresponding with the academic year in until configuration'))
 
