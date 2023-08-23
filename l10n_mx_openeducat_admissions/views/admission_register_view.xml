@@ -35,6 +35,17 @@
             </field>
         </record>
 
+        <record id="view_op_admission_register_inherit_tree" model="ir.ui.view">
+            <field name="name">op.admission.register.inherit.tree</field>
+            <field name="model">op.admission.register</field>
+            <field name="inherit_id" ref="openeducat_admission.view_op_admission_register_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='name']" position="before">
+                    <field name="academic_years_id"/>
+                </xpath>
+            </field>
+        </record>
+
         <record id="view_op_registry_faculties_subjects_tree" model="ir.ui.view">
             <field name="name">op.registry.faculties.subjects.tree</field>
             <field name="model">op.registry.faculties.subjects</field>
