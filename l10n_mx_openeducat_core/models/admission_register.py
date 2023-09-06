@@ -119,3 +119,9 @@ class OpAdmissionRegister(models.Model):
     #
     # def close_register(self):
     #     self.state = 'done'
+
+
+class OpFeesTermsLine(models.Model):
+    _inherit = "op.fees.terms.line"
+
+    value = fields.Float('Value (%)', digits='Valor(%)')
