@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!--Paper Formats-->
+<!--    <record id="paperformat_individual_payment_history" model="report.paperformat">-->
+<!--            <field name="name">Student Payment History</field>-->
+<!--            <field name="default" eval="True"/>-->
+<!--            <field name="format">custom</field>-->
+<!--            <field name="page_height">297</field>-->
+<!--            <field name="page_width">210</field>-->
+<!--            <field name="orientation">Portrait</field>-->
+<!--            <field name="margin_top">30</field>-->
+<!--            <field name="margin_bottom">23</field>-->
+<!--            <field name="margin_left">5</field>-->
+<!--            <field name="margin_right">5</field>-->
+<!--            <field name="header_line" eval="False"/>-->
+<!--            <field name="header_spacing">20</field>-->
+<!--            <field name="dpi">90</field>-->
+<!--        </record>-->
+    <data>
+        <!--Student Payment History-->
+        <record id="action_report_student_payment_history" model="ir.actions.report">
+            <field name="name">Payment History</field>
+            <field name="model">op.student</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">l10n_mx_openeducat_core.report_student_payment_history</field>
+            <field name="report_file">l10n_mx_openeducat_core.report_student_payment_history</field>
+            <field name="print_report_name">'Student Payment History - %s' % (object.name)</field>
+            <field name="binding_model_id" ref="l10n_mx_openeducat_core.model_op_student"/>
+            <field name="paperformat_id" ref="paperformat_individual_payment_history"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <record id="action_report_students_list" model="ir.actions.report">
+            <field name="name">Students List</field>
+            <field name="model">wizard.op.students.list</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="paperformat_id" ref="paperformat_individual_payment_history"/>
+            <field name="report_name">l10n_mx_openeducat_core.report_studentslist</field>
+            <field name="report_file">l10n_mx_openeducat_core.report_studentslist</field>
+        </record>
+
+        <record id="action_report_income_openeducat" model="ir.actions.report">
+            <field name="name">Income Openeducat</field>
+            <field name="model">wizard.income.openeducat.report</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="paperformat_id" ref="paperformat_individual_payment_history"/>
+            <field name="report_name">l10n_mx_openeducat_core.report_incomeopeneducat</field>
+            <field name="report_file">l10n_mx_openeducat_core.report_incomeopeneducat</field>
+        </record>
+
+        <record id="action_report_students_debts" model="ir.actions.report">
+            <field name="name">Students Debts</field>
+            <field name="model">wizard.op.students.debts.report</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="paperformat_id" ref="paperformat_individual_payment_history"/>
+            <field name="report_name">l10n_mx_openeducat_core.report_studentsdebts</field>
+            <field name="report_file">l10n_mx_openeducat_core.report_studentsdebts</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,31 @@
+# -*- coding: utf-8 -*-
+{
+    'name': "Mexico Personalization Openeducat Evaluation",
+    'summary': """
+        Personalization for Openeducat Evaluation Module to Mexico""",
+
+    'description': """
+        Long description of module's purpose
+    """,
+    'author': "Hd Corp",
+    'website': "http://www.yourcompany.com",
+    'category': 'Openeducat',
+    'version': '0.1',
+    'depends': ['openeducat_evaluation', 'l10n_mx_openeducat_core', 'l10n_mx_openeducat_admissions'],
+    'data': [
+        # 'security/ir.model.access.csv',
+        'views/student_inherit_forms_view.xml',
+        'views/evaluation_form_views.xml',
+        'wizard/generate_evaluation_schedule_wizard_view.xml',
+        'wizard/capture_masive_evaluation_wizard_view.xml',
+        'report/report_excel.xml',
+        'wizard/template_evaluation_openeducat_report_wizard_view.xml',
+    ],
+
+    'demo': [
+
+    ],
+    'installable': True,
+    'auto_install': False,
+    'application': True,
+}

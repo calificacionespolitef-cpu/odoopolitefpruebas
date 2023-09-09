@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_openeducat_evaluation_openeducat_evaluation,openeducat_evaluation.openeducat_evaluation,model_op_evaluation,base.group_user,1,1,1,1
+access_openeducat_evaluation_openeducat_evaluation_lines,openeducat_evaluation.openeducat_evaluation_lines,model_evaluation_lines,base.group_user,1,1,1,1
+access_openeducat_evaluation_openeducat_evaluation_Subject_lines,openeducat_evaluation.openeducat_evaluation_subject_lines,model_subject_eval,base.group_user,1,1,1,1

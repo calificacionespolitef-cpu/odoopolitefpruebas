@@ -1,0 +1,44 @@
+<odoo>
+    <data>
+        <record id="template_evaluation_report_view" model="ir.ui.view">
+            <field name="name">wizard.tmpl.evaluation.report.form</field>
+            <field name="model">wizard.tmpl.evaluation.report</field>
+            <field name="arch" type="xml">
+                <form string="Template Evaluation Report">
+                    <p class="oe_grey">Please select the according Data to generate the Template for Evaluation</p>
+                    <group>
+                        <field name="academic_year_id"/>
+                        <field name="learning_level_id"/>
+                        <field name="subject_id"/>
+                        <field name="evaluation_id"
+                               domain="[('academic_year_id','=',academic_year_id),('learning_level_id','=',learning_level_id),('subject_id','=',subject_id)]"/>
+                        <field name="admissions_list_ids"
+                               domain="[('academic_years_id','=',academic_year_id),('learning_levels_id','=',learning_level_id)]"/>
+<!--                            <tree>-->
+<!--                                <field name="name"/>-->
+<!--                                <field name="course_id"/>-->
+<!--                                <field name="start_date"/>-->
+<!--                            </tree>-->
+<!--                        </field>-->
+                    </group>
+                    <footer>
+                        <button string="Generate EXCEL" name="generate_excel" type="object"/>
+                        or
+                        <button string="Cancel" class="oe_link" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="template_evaluation_report_view_act">
+            <field name="name">Download Templates Evaluation</field>
+            <field name="res_model">wizard.tmpl.evaluation.report</field>
+            <field name="binding_view_types">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="l10n_mx_openeducat_evaluation_reports_tmpl_eval_menu" name="Download Templates Evaluation" action="template_evaluation_report_view_act" parent="l10n_mx_openeducat_evaluation_capture_eval_menu" sequence="22"/>
+
+    </data>
+</odoo>

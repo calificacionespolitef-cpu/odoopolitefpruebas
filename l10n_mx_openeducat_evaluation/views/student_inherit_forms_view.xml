@@ -1,0 +1,27 @@
+<odoo>
+    <data>
+        <record id="student_inherits_form_inherited" model="ir.ui.view">
+            <field name="name">student.inherits.form.inherited</field>
+            <field name="model">op.student</field>
+            <field name="inherit_id" ref="openeducat_evaluation.student_inherits_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook/page[@name='evaluation']" position="replace">
+                    <page name="evaluation_last" string="Evaluations">
+                        <group>
+                            <group colspan="3">
+                                <field name="op_evaluation_ids" nolabel="1">
+                                    <tree string="Evaluations Details">
+                                        <field name="name"/>
+                                        <field name="academic_year_id"/>
+                                        <field name="course_id"/>
+                                        <field name="op_subject_evaluation_ids"/>
+                                    </tree>
+                                </field>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
