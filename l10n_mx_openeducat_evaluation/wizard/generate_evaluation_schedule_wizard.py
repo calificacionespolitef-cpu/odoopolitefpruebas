@@ -78,6 +78,7 @@ class WizardGenerateEvalSchedule(models.Model):
                         # Buscar en la configuracion si se entra valor o se promedia
                         object_exist = self.env['op.evaluation.schedule'].search([
                                     ('name', '=', config.name + '/' + subject.name),
+                                    ('evaluation_type_id', '=', self.evaluation_type_id.id),
                                     ('academic_year_id', '=', self.academic_year_id.id),
                                     ('learning_level_id', '=', self.learning_level_id.id),
                                     ('course_id', '=', adm.course_id.id),
@@ -88,6 +89,7 @@ class WizardGenerateEvalSchedule(models.Model):
                         for co in self.auxiliar_generate_schedule_ids:
                             if co.evaluation_configuration_id.id == config.id:
                                 dict_create = {'name': config.name + '/' + subject.name,
+                                               'evaluation_type_id': self.evaluation_type_id.id,
                                                'academic_year_id': self.academic_year_id.id,
                                                'learning_level_id': self.learning_level_id.id,
                                                'course_id': adm.course_id.id,

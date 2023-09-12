@@ -34,16 +34,18 @@ class OpenducatEvaluationSchedule(models.Model):
     subject_id = fields.Many2one('op.subject', string='Subject')
     test_date = fields.Date(string='Test date')
     correction_date = fields.Date(string='Correction date')
+    evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Evaluation type', required=True)
     extra_date = fields.Date(string='Extra date')
 
 
 class OpeneducatSubjectEvaluations(models.Model):
     _name = 'op.subject.evaluation'
 
-    subject_id = fields.Many2one('op.subject', string='Subject')
+    subject_id = fields.Many2one('op.subject', string='Subject', required=True)
     evaluation = fields.Float(string='Evaluation')
     extra = fields.Boolean(string='Extraordinary')
     op_evaluation_id = fields.Many2one('op.evaluation')
+    evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Tipo')
 
 
 class OpeneducatEvaluation(models.Model):

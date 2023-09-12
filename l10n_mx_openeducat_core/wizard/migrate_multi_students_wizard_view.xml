@@ -10,7 +10,7 @@
                     <group>
                         <field name="inscription_date"/>
                         <field name="since_academic_year_id"/>
-                        <field name="until_academic_year_id" domain="[('id', 'not in', [since_academic_year_id])]"/>
+                        <field name="until_academic_year_id"/>
                     </group>
                     <separator string="Specific Admissions Information" colspan="4"/>
                     <group>
