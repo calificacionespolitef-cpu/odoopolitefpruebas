@@ -271,11 +271,6 @@
             <field name="arch" type="xml">
                 <search string="Evaluation Type">
                     <field name="name"/>
-<!--                    <newline/>-->
-<!--                    <group expand="0" string="Group By...">-->
-<!--                        <filter string="Evaluation Type" name="group_by_evaluation_type"-->
-<!--                                domain="[]" context="{'group_by':'get_evaluation_type'}"/>-->
-<!--                    </group>-->
                 </search>
             </field>
         </record>
@@ -299,6 +294,7 @@
             <field name="arch" type="xml">
                 <tree string="Evaluation Schedule" editable="bottom">
                     <field name="name"/>
+                    <field name="evaluation_type_id"/>
                     <field name="academic_year_id"/>
                     <field name="learning_level_id"/>
 <!--                    <field name="admission_register_id"/>-->
@@ -383,6 +379,7 @@
         <menuitem id="menu_op_evaluation_schedule" name="Evaluation Schedule"
                   parent="openeducat_evaluation.menu_op_evaluation_root" sequence="10"
         />
+
         <menuitem id="menu_op_evaluation_schedule_access" name="Evaluation Schedule"
                   parent="menu_op_evaluation_schedule" sequence="10"
                   action="op_evaluation_schedule_action_window"

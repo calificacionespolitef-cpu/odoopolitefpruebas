@@ -13,7 +13,7 @@
                         <field name="evaluation_schedule_id"
                         domain="[('academic_year_id','=',academic_year_id),('learning_level_id','=',learning_level_id)]"/>
                         <field name="auxiliar_capture_evaluation_ids">
-                            <tree>
+                            <tree editable="bottom">
                                 <field name="admission_id"/>
                                 <field name="file"/>
                             </tree>

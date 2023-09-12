@@ -52,7 +52,7 @@ from odoo import api, fields, models, _
 from odoo.tests import Form
 from odoo.tools.translate import _
 from odoo.tools.mimetypes import guess_mimetype
-from odoo.tools import config, DEFAULT_SERVER_DATE_FORMAT, DEFAULT_SERVER_DATETIME_FORMAT, pycompat
+from odoo.tools import config, DEFAULT_SERVER_DATE_FORMAT, DEFAULT_SERVER_DATETIME_FORMAT, pycompat, UserError
 
 BOM_MAP = {
     'utf-16le': codecs.BOM_UTF16_LE,
@@ -97,8 +97,7 @@ class WizardCaptureMasiveEvaluation(models.Model):
     evaluation_schedule_id = fields.Many2one('op.evaluation.schedule', string='Evaluation name')
     auxiliar_capture_evaluation_ids = fields.One2many('auxiliar.capture.evaluation', 'capture_masive_evaluation_id',
                                                       string='Admissions data')
-
-    # file = fields.Binary(string='File')
+    visible = fields.Boolean(string='Visibility', compute='_compute_visibility')
 
     @api.onchange('academic_year_id', 'learning_level_id', 'evaluation_schedule_id')
     def _onchange_academic_year_learning_eval(self):
@@ -133,83 +132,131 @@ class WizardCaptureMasiveEvaluation(models.Model):
         self.auxiliar_capture_evaluation_ids = valores
 
     def capture_masive_evaluation(self):
-        for dat in self.auxiliar_capture_evaluation_ids:
-            file_data = base64.b64decode(dat.file)
-            workbook = xlrd.open_workbook(file_contents=file_data)
-            list_of_sheetindex = workbook.sheet_names()
-            rows = []
-            for item in list_of_sheetindex:
-                sheet = workbook.sheet_by_name(item)
-                # for rowx, row in enumerate(map(sheet.row, range(sheet.nrows)), 1):
-                for row in range(3, sheet.nrows):
-                    values = []
-                    for colx in range(0, 2):
-                        if colx == 0:
-                            values.append(str(sheet.cell_value(row, colx)))
-                        if colx == 1:
-                            values.append(str(sheet.cell_value(row, colx)))
-                    rows.append(values)
+        if self.visible:
+            user_admin = False
+            if self.env.user.has_group('openeducat_core.group_op_back_office_admin'):
+                user_admin = True
+            name_exam = ''
+            for dat in self.auxiliar_capture_evaluation_ids:
+                file_data = base64.b64decode(dat.file)
+                workbook = xlrd.open_workbook(file_contents=file_data)
+                list_of_sheetindex = workbook.sheet_names()
+                rows = []
+                for item in list_of_sheetindex:
+                    sheet = workbook.sheet_by_name(item)
+                    name_exam = str(sheet.cell_value(0, 1))
+                    # for rowx, row in enumerate(map(sheet.row, range(sheet.nrows)), 1):
+                    for row in range(3, sheet.nrows):
+                        values = []
+                        for colx in range(0, 2):
+                            if colx == 0:
+                                values.append(str(sheet.cell_value(row, colx)))
+                            if colx == 1:
+                                values.append(str(sheet.cell_value(row, colx)))
+                        rows.append(values)
 
-            # Read the rows array to add in model
+                # Read the rows array to add in model
 
-            for r in rows:
-                student_name = r[0]
-                student_eval = r[1]
-            #     if r[0] != '':
-            #         if admission == '':
-            #             admission = self.env['op.admission.register'].search([('name', '=', r[0])])
-            #         else:
-            #             # Agregar un modelo y continuar
-            #             self.env['op.registry.faculties.subjects'].create({'op_admission_register_id': admission.id,
-            #                                                                'faculties_subject_assignment_ids': line_ids})
-            #             line_ids = []
-            #             admission = self.env['op.admission.register'].search([('name', '=', r[0])])
-            #             subject = self.env['op.subject'].search([('name', '=', r[1]),
-            #                                                      ('id', 'in', admission.course_id.subject_ids.ids)])
-            #             faculty = self.env['op.faculty'].search([('name', '=', r[2])])
-            #             line_ids.append([0, 0, {
-            #                 'subject_id': subject.id,
-            #                 'faculty_id': faculty.id,
-            #             }])
-            #             admission_name_change = r[0]
-            #
-            #     if admission_name_change == '' and admission_name != '':
-            #         admission_name_change = r[0]
-            #         subject = self.env['op.subject'].search([('name', '=', r[1]),
-            #                                                  ('id', 'in', admission.course_id.subject_ids.ids)])
-            #         faculty = self.env['op.faculty'].search([('name', '=', r[2])])
-            #         line_ids.append([0, 0, {
-            #             'subject_id': subject.id,
-            #             'faculty_id': faculty.id,
-            #         }])
-            #     elif admission_name != admission_name_change and admission_name == '':
-            #         subject = self.env['op.subject'].search([('name', '=', r[1]),
-            #                                                  ('id', 'in', admission.course_id.subject_ids.ids)])
-            #         faculty = self.env['op.faculty'].search([('name', '=', r[2])])
-            #         line_ids.append([0, 0, {
-            #             'subject_id': subject.id,
-            #             'faculty_id': faculty.id,
-            #         }])
-            #     elif admission_name != admission_name_change and admission_name != '':
-            #         # Agregar un modelo y continuar
-            #         self.env['op.registry.faculties.subjects'].create({'op_admission_register_id': admission.id,
-            #                                                            'faculties_subject_assignment_ids': line_ids})
-            #         line_ids = []
-            #         subject = self.env['op.subject'].search([('name', '=', r[1]),
-            #                                                  ('id', 'in', admission.course_id.subject_ids.ids)])
-            #         faculty = self.env['op.faculty'].search([('name', '=', r[2])])
-            #         line_ids.append([0, 0, {
-            #             'subject_id': subject.id,
-            #             'faculty_id': faculty.id,
-            #         }])
-            #         admission_name_change = r[0]
-            #
-            #     if contador == len(rows):
-            #         # Agregar un modelo y continuar
-            #         self.env['op.registry.faculties.subjects'].create({'op_admission_register_id': admission.id,
-            #                                                            'faculties_subject_assignment_ids': line_ids})
+                for r in rows:
+                    for adm in dat.admission_id.admission_ids:
+                        student_name = r[0]
+                        student_eval = r[1]
+                        student_object = self.env['op.student'].search([('name', '=', student_name)])
+                        if len(student_object) > 0:
+                            if adm.student_id.id == student_object.id:
+                                name_schedule = self.evaluation_schedule_id.name
+                                eval_name = ''
+                                for config_obj in self.evaluation_schedule_id.evaluation_type_id.evaluation_configuration_ids:
+                                    if config_obj.name == name_schedule.split('/')[0]:
+                                        eval_name += config_obj.name
+                                if student_object.gr_no:
+                                    eval_name += '/' + student_object.gr_no
+                                else:
+                                    eval_name += '/' + student_object.name
+                                existe_eval = self.env['op.evaluation'].search([('name', '=', eval_name),
+                                                                                     ('academic_year_id', '=', self.academic_year_id.id),
+                                                                                     ('course_id', '=', self.evaluation_schedule_id.course_id.id)])
+                                if len(existe_eval) == 0:
+                                    # Buscar quien es el profesor de la asignatura
+                                    profesor_asignacion = self.env['op.registry.faculties.subjects'].search([('op_admission_register_id', '=', dat.admission_id.id)])
+                                    profe = ''
+                                    profe_data = ''
+                                    for prof in profesor_asignacion.faculties_subject_assignment_ids:
+                                        if prof.subject_id.id == self.evaluation_schedule_id.subject_id.id:
+                                            profe = prof.faculty_id.emp_id.user_id.id
+                                            profe_data = prof.faculty_id.id
+                                    if profe != '' or user_admin:
+                                        if self.env.user.id == profe or user_admin:
+                                            # Crear los objetos de evaluacion para agregar
+                                            dict_op_subject_evaluation = {'subject_id': self.evaluation_schedule_id.subject_id.id,
+                                                                          'evaluation': float(student_eval),
+                                                                          'extra': False,
+                                                                          'evaluation_type_id': self.evaluation_schedule_id.evaluation_type_id.id}
+                                            object_op_subject_evaluation = self.env['op.subject.evaluation'].create(dict_op_subject_evaluation)
+                                            dict_create = {'name': eval_name,
+                                                           'student_id': student_object.id,
+                                                           'course_id': self.evaluation_schedule_id.course_id.id,
+                                                           'academic_year_id': self.evaluation_schedule_id.academic_year_id.id,
+                                                           'faculty_id': profe_data,
+                                                           'admission_register_ids': [(6, False, [dat.admission_id.id])],
+                                                           'op_subject_evaluation_ids': [(6, False, object_op_subject_evaluation.id)],
+                                                           'description': 'Autogenerada'}
+                                            self.env['op.evaluation'].create(dict_create)
+                                        else:
+                                            raise UserError(_('You are not faculty for these evaluation schedule subject'))
+                                    else:
+                                        raise UserError(_('You do not have permissions for capture evaluation on these evaluation schedule'))
+                                else:
+                                    # Buscar quien es el profesor de la asignatura
+                                    profesor_asignacion = self.env['op.registry.faculties.subjects'].search(
+                                        [('op_admission_register_id', '=', dat.admission_id.id)])
+                                    profe = ''
+                                    profe_data = ''
+                                    for prof in profesor_asignacion.faculties_subject_assignment_ids:
+                                        if prof.subject_id.id == self.evaluation_schedule_id.subject_id.id:
+                                            profe = prof.faculty_id.emp_id.user_id.id
+                                            profe_data = prof.faculty_id.id
+                                    if profe != '' or user_admin:
+                                        if self.env.user.id == profe or user_admin:
+                                            # Crear los objetos de evaluacion para agregar
+                                            dict_op_subject_evaluation = {
+                                                'subject_id': self.evaluation_schedule_id.subject_id.id,
+                                                'evaluation': float(student_eval),
+                                                'extra': False,
+                                                'evaluation_type_id': self.evaluation_schedule_id.evaluation_type_id.id,
+                                                'op_evaluation_id': existe_eval.id}
+                                            self.env['op.subject.evaluation'].create(dict_op_subject_evaluation)
+                                            # dict_create = {'name': eval_name,
+                                            #                'student_id': student_object.id,
+                                            #                'course_id': self.evaluation_schedule_id.course_id.id,
+                                            #                'academic_year_id': self.evaluation_schedule_id.academic_year_id.id,
+                                            #                'faculty_id': profe_data,
+                                            #                'admission_register_ids': [(6, False, [dat.admission_id.id])],
+                                            #                'op_subject_evaluation_ids': [
+                                            #                    (6, False, object_op_subject_evaluation.id)],
+                                            #                'description': 'Autogenerada'}
+                                            # self.env['op.evaluation'].create(dict_create)
+                                        else:
+                                            raise UserError(_('You are not faculty for these evaluation schedule subject'))
+                                    else:
+                                        raise UserError(_(
+                                            'You do not have permissions for capture evaluation on these evaluation schedule'))
+                        else:
+                            raise UserError(_('You have students at excel file there is not in your admission register'))
+        else:
+            raise UserError(_('you can not capture evaluation data out of test date in schedule.'))
 
         return True
+
+    @api.depends('evaluation_schedule_id')
+    def _compute_visibility(self):
+        for val in self:
+            visible = False
+            today_date = fields.Date().from_string(fields.Date().today())
+            autorized_date = fields.Date().from_string(self.evaluation_schedule_id.test_date)
+            if today_date == autorized_date:
+                visible = True
+            val.visible = visible
 
 
 class AuxiliarCaptureEvaluation(models.Model):
