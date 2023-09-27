@@ -11,8 +11,8 @@
                         <field name="evaluation_type_id"/>
                         <field name="evaluation_type_name" invisible="1"/>
                         <field name="course_id"
-                               attrs="{'invisible': [('evaluation_type_name', 'in', ['SEMESTRAL', 'TETRAMESTRAL'])]}"/>
-                        <field name="learning_level_id"/>
+                               attrs="{'invisible': [('evaluation_type_name', 'not in', ['DIPLOMADOS'])]}"/>
+<!--                        <field name="learning_level_id"/>-->
                         <field name="academic_year_id"/>
                         <field name="auxiliar_generate_schedule_ids" attrs="{'invisible': [('evaluation_type_name', 'not in', ['SEMESTRAL', 'TETRAMESTRAL'])]}">
                             <tree editable="bottom">
@@ -22,7 +22,7 @@
                                 <field name="extra_date"/>
                             </tree>
                         </field>
-                        <field name="auxiliar_subject_generate_schedule_ids" attrs="{'invisible': [('evaluation_type_name', 'in', ['SEMESTRAL', 'TETRAMESTRAL'])]}">
+                        <field name="auxiliar_subject_generate_schedule_ids" attrs="{'invisible': [('evaluation_type_name', 'not in', ['DIPLOMADOS'])]}">
                             <tree editable="bottom">
                                 <field name="subject_id"/>
                                 <field name="test_date"/>
@@ -30,7 +30,6 @@
                                 <field name="extra_date"/>
                             </tree>
                         </field>
-
                     </group>
                     <footer>
                         <button string="Generate Schedule" name="do_eval_schedule" type="object" default_focus="1"

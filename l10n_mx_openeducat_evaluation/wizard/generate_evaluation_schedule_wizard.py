@@ -29,7 +29,7 @@ class WizardGenerateEvalSchedule(models.Model):
     evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Evaluation type', required=True)
     evaluation_type_name = fields.Char(string='Evaluation type name')
     course_id = fields.Many2one('op.course', string='Course')
-    learning_level_id = fields.Many2one('op.learning.levels', string='Learning level', required=True)
+    # learning_level_id = fields.Many2one('op.learning.levels', string='Learning level', required=True)
     academic_year_id = fields.Many2one('op.academic.year', string='Academic year', required=True)
     auxiliar_generate_schedule_ids = fields.One2many('auxiliar.generate.schedule', 'wizard_generate_eval_schedule_id',
                                                      string='Configurations')
@@ -39,11 +39,11 @@ class WizardGenerateEvalSchedule(models.Model):
     # correction_date = fields.Date(string='Correction Date', required=True)
     # extra_date = fields.Date(string='Extra Date', required=True)
 
-    @api.onchange('evaluation_type_id', 'learning_level_id', 'academic_year_id')
+    @api.onchange('evaluation_type_id', 'academic_year_id')
     def _onchange_evaluation_type_id(self):
         evals = []
         mod = False
-        if self.evaluation_type_id and self.learning_level_id and self.academic_year_id:
+        if self.evaluation_type_id and self.academic_year_id:
             for config in self.evaluation_type_id.evaluation_configuration_ids:
                 if config.get_evaluation_type != 'Modular':
                     evals.append((0, False, {'evaluation_configuration_id': config.id,
@@ -70,63 +70,64 @@ class WizardGenerateEvalSchedule(models.Model):
         for config in self.evaluation_type_id.evaluation_configuration_ids:
             if config.get_evaluation_type != 'Modular':
                 admissions = self.env['op.admission.register'].search([
-                    ('academic_years_id', '=', self.academic_year_id.id),
-                    ('learning_levels_id', '=', self.learning_level_id.id)], limit=1)
+                    ('academic_years_id', '=', self.academic_year_id.id)])
                 for adm in admissions:
-                    # Buscar las asignaturas del curso correspondiente a la admision
-                    for subject in adm.course_id.subject_ids:
-                        # Buscar en la configuracion si se entra valor o se promedia
-                        object_exist = self.env['op.evaluation.schedule'].search([
-                                    ('name', '=', config.name + '/' + subject.name),
-                                    ('evaluation_type_id', '=', self.evaluation_type_id.id),
-                                    ('academic_year_id', '=', self.academic_year_id.id),
-                                    ('learning_level_id', '=', self.learning_level_id.id),
-                                    ('course_id', '=', adm.course_id.id),
-                                    ('subject_id', '=', subject.id)])
-                        if len(object_exist) > 0:
-                            for obj in object_exist:
-                                obj.unlink()
-                        for co in self.auxiliar_generate_schedule_ids:
-                            if co.evaluation_configuration_id.id == config.id:
-                                dict_create = {'name': config.name + '/' + subject.name,
-                                               'evaluation_type_id': self.evaluation_type_id.id,
-                                               'academic_year_id': self.academic_year_id.id,
-                                               'learning_level_id': self.learning_level_id.id,
-                                               'course_id': adm.course_id.id,
-                                               'subject_id': subject.id,
-                                               'test_date': co.test_date,
-                                               'correction_date': co.correction_date,
-                                               'extra_date': co.extra_date}
-                                self.env['op.evaluation.schedule'].create(dict_create)
+                    if adm.learning_levels_id.evaluation_type_id.id == self.evaluation_type_id.id:                  # Buscar las asignaturas del curso correspondiente a la admision
+                        for subject in adm.course_id.subject_ids:
+                            # Buscar en la configuracion si se entra valor o se promedia
+                            object_exist = self.env['op.evaluation.schedule'].search([
+                                        ('name', '=', config.name + '/' + subject.name),
+                                        ('evaluation_type_id', '=', self.evaluation_type_id.id),
+                                        ('academic_year_id', '=', self.academic_year_id.id),
+                                        ('learning_level_id', '=', adm.learning_levels_id.id),
+                                        ('course_id', '=', adm.course_id.id),
+                                        ('subject_id', '=', subject.id)])
+                            if len(object_exist) > 0:
+                                for obj in object_exist:
+                                    obj.unlink()
+                            for co in self.auxiliar_generate_schedule_ids:
+                                if co.evaluation_configuration_id.id == config.id:
+                                    dict_create = {'name': config.name + '/' + subject.name,
+                                                   'evaluation_type_id': self.evaluation_type_id.id,
+                                                   'academic_year_id': self.academic_year_id.id,
+                                                   'learning_level_id': adm.learning_levels_id.id,
+                                                   'course_id': adm.course_id.id,
+                                                   'subject_id': subject.id,
+                                                   'test_date': co.test_date,
+                                                   'correction_date': co.correction_date,
+                                                   'extra_date': co.extra_date}
+                                    self.env['op.evaluation.schedule'].create(dict_create)
             else:
                 admissions = self.env['op.admission.register'].search([
                     ('academic_years_id', '=', self.academic_year_id.id),
-                    ('learning_levels_id', '=', self.learning_level_id.id),
-                    ('course_id', '=', self.course_id.id)], limit=1)
+                    # ('learning_levels_id', '=', self.learning_level_id.id),
+                    ('course_id', '=', self.course_id.id)])
                 for adm in admissions:
-                    # Buscar las asignaturas del curso correspondiente a la admision
-                    for subject in adm.course_id.subject_ids:
-                        # Buscar en la configuracion si se entra valor o se promedia
-                        object_exist = self.env['op.evaluation.schedule'].search([
-                            ('name', '=', config.name + '/' + subject.name),
-                            ('academic_year_id', '=', self.academic_year_id.id),
-                            ('learning_level_id', '=', self.learning_level_id.id),
-                            ('course_id', '=', adm.course_id.id),
-                            ('subject_id', '=', subject.id)])
-                        if len(object_exist) > 0:
-                            for obj in object_exist:
-                                obj.unlink()
-                        for co in self.auxiliar_subject_generate_schedule_ids:
-                            if co.subject_id.id == subject.id:
-                                dict_create = {'name': config.name + '/' + subject.name + '/' + adm.name,
-                                               'academic_year_id': self.academic_year_id.id,
-                                               'learning_level_id': self.learning_level_id.id,
-                                               'course_id': adm.course_id.id,
-                                               'subject_id': subject.id,
-                                               'test_date': co.test_date,
-                                               'correction_date': co.correction_date,
-                                               'extra_date': co.extra_date}
-                                self.env['op.evaluation.schedule'].create(dict_create)
+                    if adm.learning_levels_id.evaluation_type_id.id == self.evaluation_type_id.id:
+                        # Buscar las asignaturas del curso correspondiente a la admision
+                        for subject in adm.course_id.subject_ids:
+                            # Buscar en la configuracion si se entra valor o se promedia
+                            object_exist = self.env['op.evaluation.schedule'].search([
+                                ('name', '=', config.name + '/' + subject.name),
+                                ('academic_year_id', '=', self.academic_year_id.id),
+                                ('learning_level_id', '=', adm.learning_levels_id.id),
+                                ('course_id', '=', adm.course_id.id),
+                                ('subject_id', '=', subject.id)])
+                            if len(object_exist) > 0:
+                                for obj in object_exist:
+                                    obj.unlink()
+                            for co in self.auxiliar_subject_generate_schedule_ids:
+                                if co.subject_id.id == subject.id:
+                                    dict_create = {'name': config.name + '/' + subject.name + '/' + adm.name,
+                                                   'academic_year_id': self.academic_year_id.id,
+                                                   'evaluation_type_id': self.evaluation_type_id.id,
+                                                   'learning_level_id': adm.learning_levels_id.id,
+                                                   'course_id': adm.course_id.id,
+                                                   'subject_id': subject.id,
+                                                   'test_date': co.test_date,
+                                                   'correction_date': co.correction_date,
+                                                   'extra_date': co.extra_date}
+                                    self.env['op.evaluation.schedule'].create(dict_create)
 
         return True
 

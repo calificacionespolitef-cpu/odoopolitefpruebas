@@ -110,8 +110,9 @@
             <field name="priority" eval="8"/>
             <field name="arch" type="xml">
                 <tree string="Learning Levels">
-                    <field name="name"/>
                     <field name="order"/>
+                    <field name="name"/>
+<!--                    <field name="evaluation_type_id"/>-->
                 </tree>
             </field>
         </record>
@@ -124,8 +125,9 @@
                 <form string="Learning Levels">
                     <sheet>
                         <group>
-                            <field name="name"/>
                             <field name="order"/>
+                            <field name="name"/>
+<!--                            <field name="evaluation_type_id"/>-->
                         </group>
                     </sheet>
                 </form>
@@ -139,6 +141,7 @@
             <field name="arch" type="xml">
                 <search string="Learning Levels">
                     <field name="name"/>
+<!--                    <field name="evaluation_type_id"/>-->
                 </search>
             </field>
         </record>

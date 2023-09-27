@@ -23,5 +23,27 @@
                 </xpath>
             </field>
         </record>
+
+        <record id="view_op_learning_levels_tree_inherited" model="ir.ui.view">
+            <field name="name">view.op.learning.levels.tree.inherited</field>
+            <field name="model">op.learning.levels</field>
+            <field name="inherit_id" ref="l10n_mx_openeducat_admissions.view_op_learning_levels_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//tree/field[@name='order']" position="after">
+                    <field name="evaluation_type_id"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_op_learning_levels_form_inherited" model="ir.ui.view">
+            <field name="name">view.op.learning.levels.form.inherited</field>
+            <field name="model">op.learning.levels</field>
+            <field name="inherit_id" ref="l10n_mx_openeducat_admissions.view_op_learning_levels_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='order']" position="after">
+                    <field name="evaluation_type_id"/>
+                </xpath>
+            </field>
+        </record>
     </data>
 </odoo>
