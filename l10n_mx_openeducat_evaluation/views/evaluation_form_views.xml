@@ -409,6 +409,11 @@
             <field name="arch" type="xml">
                 <form string="Evaluation">
                     <sheet>
+                        <field name="state" invisible="1"/>
+                        <widget name="web_ribbon" title="Fuera Fecha" bg_color="bg-danger"
+                                    attrs="{'invisible': [('state', '=', 'En Fecha')]}"/>
+                        <widget name="web_ribbon" title="En Fecha"
+                                    attrs="{'invisible': [('state', '!=', 'En Fecha')]}"/>
                         <group>
                             <field name="faculty_id"/>
                             <field name="academic_year_id"/>
@@ -417,8 +422,9 @@
                             <field name="subject_ids" invisible="1"/>
                             <field name="subject_id"
                                    domain="[('id','in',subject_ids)]"/>
+                            <field name="evaluation_schedule_ids" invisible="1"/>
                             <field name="evaluation_schedule_id"
-                                   domain="[('subject_id','=',subject_id)]"/>
+                                   domain="[('subject_id','=',subject_id),('id', 'in', evaluation_schedule_ids)]"/>
                         </group>
                         <group>
                             <notebook>

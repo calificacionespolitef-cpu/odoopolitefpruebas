@@ -36,6 +36,7 @@ class OpenducatEvaluationSchedule(models.Model):
     correction_date = fields.Date(string='Correction date')
     evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Evaluation type', required=True)
     extra_date = fields.Date(string='Extra date')
+    op_eval_to_fac_id = fields.Many2one('op.evaluation.to.faculties')
 
 
 class OpeneducatSubjectEvaluations(models.Model):
@@ -54,6 +55,50 @@ class OpeneducatEvaluation(models.Model):
     op_subject_evaluation_ids = fields.One2many('op.subject.evaluation', 'op_evaluation_id',
                                                 string='Subjects evaluation')
     student_id = fields.Many2one('op.student')
+
+    @api.model_create_single
+    def create(self, vals_list):
+        if 'description' in vals_list:
+            if not vals_list['description']:
+                vals_list['description'] = 'A mano'
+        else:
+            vals_list['description'] = 'A mano'
+        evaluation = super(OpeneducatEvaluation, self).create(vals_list)
+        # # Crear los archivos analogos en la evaluacion para profesores.
+        # existe_eval_profesor = self.env['op.evaluation.to.faculties'].search([
+        #     ('faculty_id', '=', evaluation.faculty_id.id),
+        #     ('academic_year_id', '=', evaluation.academic_year_id.id),
+        #     ('admission_register_id', 'in', evaluation.admission_register_ids._ids)])
+        # if len(existe_eval_profesor) > 0:
+        #     # Comprobar que coincida la asignatura, para realizar las modificaciones
+        #     for eva in evaluation.op_subject_evaluation_ids:
+        #         for x in existe_eval_profesor:
+        #             for s in x.student_grades_ids:
+        #                 if x.subject_id.id == eva.subject_id.id and evaluation.student_id.id == s.student_id.id:
+        #                     s.grade = eva.evaluation
+        # else:
+        #     # Crear student_grades para agregar
+        #     student_grade_array = []
+        #     subject = ''
+        #     for eva in evaluation.op_subject_evaluation_ids:
+        #         student_grade = self.env['op.student.grades'].create({'student_id': evaluation.student_id.id,
+        #                                                               'grade': eva.evaluation})
+        #         subject = eva.subject_id.id
+        #         student_grade_array.append(student_grade.id)
+        #     # Buscar schedule
+        #     schedule = self.env['op.evaluation.schedule'].search([
+        #         ('academic_year_id', '=', evaluation.academic_year_id.id),
+        #         ('course_id', '=', evaluation.course_id.id),
+        #         ('subject_id', '=', subject)])
+        #     # Crear objeto profesor
+        #     self.env['op.evaluation.to.faculties'].create({'faculty_id': evaluation.faculty_id.id,
+        #                                                    'academic_year_id': evaluation.academic_year_id.id,
+        #                                                    'admission_register_id': evaluation.admission_register_ids.id,
+        #                                                    'subject_id': subject,
+        #                                                    'evaluation_schedule_id': False,
+        #                                                    'student_grades_ids': [(6, False, student_grade_array)]})
+
+        return evaluation
 
 
 class OpLearningLevels(models.Model):
@@ -81,6 +126,8 @@ class OpEvaluationToFaculties(models.Model):
                                  domain="[('id', 'in', admission_register_id.course_id.subject_ids._ids)]")
     evaluation_schedule_id = fields.Many2one('op.evaluation.schedule', string='Eval. Schedule', required=True)
     student_grades_ids = fields.One2many('op.student.grades', 'evaluation_to_faculties_id', string='Student Grades', required=True)
+    evaluation_schedule_ids = fields.One2many('op.evaluation.schedule', 'op_eval_to_fac_id', string='Ready', compute='compute_schedule_ids')
+    state = fields.Selection([('En Fecha', 'En Fecha'), ('Fuera de Fecha', 'Fuera de Fecha')])
 
     @api.onchange('admission_register_id')
     def _onchange_admission_register_id(self):
@@ -98,6 +145,70 @@ class OpEvaluationToFaculties(models.Model):
             vals = self.admission_register_id.course_id.subject_ids
         self.subject_ids = vals
 
+    def compute_schedule_ids(self):
+        today = fields.Date().today()
+        evaluation_schedules = self.env['op.evaluation.schedule'].search(['|', ('test_date', '=', today),
+                                                                          ('correction_date', '=', today)])
+        self.evaluation_schedule_ids = evaluation_schedules
+        if len(evaluation_schedules) > 0:
+            self.state = 'En Fecha'
+        else:
+            self.state = 'Fuera de Fecha'
+
+
+    @api.model
+    def create(self, vals_list):
+        value = super(OpEvaluationToFaculties, self).create(vals_list)
+        name_schedule = value.evaluation_schedule_id.name
+        eval_name_out = ''
+        for config_obj in value.evaluation_schedule_id.evaluation_type_id.evaluation_configuration_ids:
+            if config_obj.name == name_schedule.split('/')[0]:
+                eval_name_out += config_obj.name
+
+        for student in value.student_grades_ids:
+            eval_name = eval_name_out
+            if student.student_id.gr_no:
+                eval_name += '/' + student.student_id.gr_no
+            else:
+                eval_name += '/' + student.student_id.name
+
+            evalua = self.env['op.evaluation'].search([('name', '=', eval_name),
+                                                       ('academic_year_id', '=', value.academic_year_id.id),
+                                                       ('course_id', '=', value.evaluation_schedule_id.course_id.id),
+                                                       ('student_id', '=', student.student_id.id)])
+            if len(evalua) > 0:
+                existe_asignatura = False
+                for subject in evalua.op_subject_evaluation_ids:
+                    if subject == value.subject_id.id:
+                        existe_asignatura = True
+                        subject.write({'evaluation': student.grade})
+                if not existe_asignatura:
+                    # agregar en esa evaluacion la asignatura que me falta.
+                    dict_op_subject_evaluation = {
+                        'subject_id': value.evaluation_schedule_id.subject_id.id,
+                        'evaluation': student.grade,
+                        'extra': False,
+                        'evaluation_type_id': value.evaluation_schedule_id.evaluation_type_id.id,
+                        'op_evaluation_id': evalua.id}
+                    self.env['op.subject.evaluation'].create(dict_op_subject_evaluation)
+            else:
+                # Crear el registro
+                dict_op_subject_evaluation = {'subject_id': value.evaluation_schedule_id.subject_id.id,
+                                              'evaluation': student.grade,
+                                              'extra': False,
+                                              'evaluation_type_id': value.evaluation_schedule_id.evaluation_type_id.id}
+                object_op_subject_evaluation = self.env['op.subject.evaluation'].create(dict_op_subject_evaluation)
+                dict_create = {'name': eval_name,
+                               'student_id': student.student_id.id,
+                               'course_id': value.evaluation_schedule_id.course_id.id,
+                               'academic_year_id': value.evaluation_schedule_id.academic_year_id.id,
+                               'faculty_id': value.faculty_id.id,
+                               'admission_register_ids': [(6, False, [value.admission_register_id.id])],
+                               'op_subject_evaluation_ids': [(6, False, object_op_subject_evaluation.id)],
+                               'description': 'Autogenerada'}
+                self.env['op.evaluation'].create(dict_create)
+
+        return value
 
 
 class OpStudentGrades(models.Model):
