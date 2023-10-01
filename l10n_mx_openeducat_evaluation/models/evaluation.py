@@ -145,6 +145,7 @@ class OpEvaluationToFaculties(models.Model):
             vals = self.admission_register_id.course_id.subject_ids
         self.subject_ids = vals
 
+    @api.depends('academic_year_id')
     def compute_schedule_ids(self):
         today = fields.Date().today()
         evaluation_schedules = self.env['op.evaluation.schedule'].search(['|', ('test_date', '=', today),
@@ -154,7 +155,6 @@ class OpEvaluationToFaculties(models.Model):
             self.state = 'En Fecha'
         else:
             self.state = 'Fuera de Fecha'
-
 
     @api.model
     def create(self, vals_list):
