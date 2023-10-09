@@ -25,3 +25,5 @@ from . import report_income_openeducat
 from . import students_list_report_excel
 from . import students_debts_report_excel
 from . import income_openeducat_report_excel
+from . import masive_change_status_report_excel
+from . import report_masive_change_status

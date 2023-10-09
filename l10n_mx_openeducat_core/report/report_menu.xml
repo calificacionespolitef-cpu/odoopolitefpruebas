@@ -57,5 +57,14 @@
             <field name="report_file">l10n_mx_openeducat_core.report_studentsdebts</field>
         </record>
 
+        <record id="action_report_massive_change_status" model="ir.actions.report">
+            <field name="name">Students Status Changed</field>
+            <field name="model">wizard.massive.change.status.report</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="paperformat_id" ref="paperformat_individual_payment_history"/>
+            <field name="report_name">l10n_mx_openeducat_core.report_massivechangestatus</field>
+            <field name="report_file">l10n_mx_openeducat_core.report_massivechangestatus</field>
+        </record>
+
     </data>
 </odoo>

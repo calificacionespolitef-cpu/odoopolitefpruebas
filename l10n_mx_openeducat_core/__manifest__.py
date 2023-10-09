@@ -47,6 +47,8 @@
         'wizard/migrate_multi_students_wizard_view.xml',
         'wizard/migrate_one_student_wizard_view.xml',
         'views/student_view.xml',
+        'wizard/masive_change_status_report_wizard_view.xml',
+        'report/report_masive_change_status.xml',
     ],
     'demo': [],
     'installable': True,

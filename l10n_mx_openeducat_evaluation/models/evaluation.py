@@ -43,7 +43,7 @@ class OpeneducatSubjectEvaluations(models.Model):
     _name = 'op.subject.evaluation'
 
     subject_id = fields.Many2one('op.subject', string='Subject', required=True)
-    evaluation = fields.Float(string='Evaluation')
+    evaluation = fields.Integer(string='Evaluation', digits=2)
     extra = fields.Boolean(string='Extraordinary')
     op_evaluation_id = fields.Many2one('op.evaluation')
     evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Tipo')
@@ -121,6 +121,8 @@ class OpEvaluationToFaculties(models.Model):
                                  default=lambda self: self._default_faculty())
     academic_year_id = fields.Many2one('op.academic.year', string='Academic Year', required=True)
     admission_register_id = fields.Many2one('op.admission.register', string='Admission register', required=True)
+    admission_register_ids = fields.One2many('op.admission.register', 'evaluation_to_faculties_id',
+                                             string='Admission registers')
     subject_ids = fields.One2many('op.subject', 'op_eval_to_fac_id', string='Subjects', compute='_compute_subjects')
     subject_id = fields.Many2one('op.subject', string='Subject', required=True,
                                  domain="[('id', 'in', admission_register_id.course_id.subject_ids._ids)]")
@@ -129,6 +131,11 @@ class OpEvaluationToFaculties(models.Model):
     evaluation_schedule_ids = fields.One2many('op.evaluation.schedule', 'op_eval_to_fac_id', string='Ready', compute='compute_schedule_ids')
     state = fields.Selection([('En Fecha', 'En Fecha'), ('Fuera de Fecha', 'Fuera de Fecha')])
 
+    _sql_constraints = [
+        ('_unique_admission_subject', 'unique (admission_register_id, subject_id)',
+         "Duplicate admission register for a subject is not allowed"),
+    ]
+
     @api.onchange('admission_register_id')
     def _onchange_admission_register_id(self):
         valores = []
@@ -136,14 +143,25 @@ class OpEvaluationToFaculties(models.Model):
             for student in self.admission_register_id.admission_ids:
                 valores.append((0, 0, {'student_id': student.student_id.id,
                                        'grade': 0.0}))
+        self.student_grades_ids = [(5, 0, 0)]
         self.student_grades_ids = valores
 
     @api.depends('admission_register_id')
     def _compute_subjects(self):
         vals = []
         if self.admission_register_id:
-            vals = self.admission_register_id.course_id.subject_ids
-        self.subject_ids = vals
+            admission_auth = self.env['op.registry.faculties.subjects'].search([
+                ('op_admission_register_id', '=', self.admission_register_id.id)])
+            for adm in self.admission_register_id.course_id.subject_ids:
+                # Buscar si ya existe el registro de admision con esa asignatura
+                duplicate = self.search([('admission_register_id', '=', self.admission_register_id.id),
+                                         ('subject_id', '=', adm.id)])
+                if len(admission_auth) > 0 and len(duplicate) == 0:
+                    for line in admission_auth.faculties_subject_assignment_ids:
+                        if line.faculty_id.id == self.faculty_id.id and line.subject_id.id == adm.id:
+                            if adm.id not in vals:
+                                vals.append(adm.id)
+        self.subject_ids = self.env['op.subject'].search([('id', 'in', vals)])
 
     @api.depends('academic_year_id')
     def compute_schedule_ids(self):
@@ -155,6 +173,25 @@ class OpEvaluationToFaculties(models.Model):
             self.state = 'En Fecha'
         else:
             self.state = 'Fuera de Fecha'
+
+    @api.onchange('academic_year_id', 'faculty_id')
+    def _onchange_admission_register_ids(self):
+        vals = []
+        if self.academic_year_id and self.faculty_id:
+            # Buscar los admission register que pertenecen a ese academic_year
+            admissions = self.env['op.admission.register'].search([
+                ('academic_years_id', '=', self.academic_year_id.id)])
+            if len(admissions) > 0:
+                for adm in admissions:
+                    admission_auth = self.env['op.registry.faculties.subjects'].search([
+                        ('op_admission_register_id', '=', adm.id)])
+                    if len(admission_auth) > 0:
+                        for line in admission_auth.faculties_subject_assignment_ids:
+                            if line.faculty_id.id == self.faculty_id.id and admission_auth.id not in vals:
+                                vals.append(adm.id)
+
+        self.admission_register_ids = [(5, 0, 0)]
+        self.admission_register_ids = self.env['op.admission.register'].search([('id', 'in', vals)])
 
     @api.model
     def create(self, vals_list):
@@ -210,18 +247,61 @@ class OpEvaluationToFaculties(models.Model):
 
         return value
 
+    @api.model
+    def search(self, args, offset=0, limit=None, order=None, count=False):
+        if self.env.user.has_group('openeducat_core.group_op_back_office_admin'):
+            return super(OpEvaluationToFaculties, self).search(args, offset, limit, order, count)
+        else:
+            return super(OpEvaluationToFaculties, self).search([('faculty_id', '=', self._default_faculty().id)], offset, limit, order, count)
+
 
 class OpStudentGrades(models.Model):
     _name = 'op.student.grades'
 
     student_id = fields.Many2one('op.student', string='Student', required=True)
-    grade = fields.Float(string='Grade', default=0.0)
+    grade = fields.Integer(string='Grade', digits=2)
     evaluation_to_faculties_id = fields.Many2one('op.evaluation.to.faculties')
+
+    @api.onchange('grade')
+    def _onchange_grade(self):
+        if self.grade:
+            if self.grade > 100:
+                raise UserError(_('Grades can not be bigger than 100'))
+
+
+class OpSubjectEvaluationLimits(models.Model):
+    _name = 'op.subject.evaluation.limits'
+
+    course_id = fields.Many2one('op.course', string='Course', required=True)
+    subject_id = fields.Many2one('op.subject', string='Subject', required=True)
+    limit = fields.Integer(string='Limit', required=True)
+    active = fields.Boolean(string='Active', default=True)
+    subject_ids = fields.One2many('op.subject', 'subject_eval_limit_id')
+
+    @api.onchange('course_id')
+    def _onchange_course_id(self):
+        if self.course_id:
+            self.subject_ids = self.course_id.subject_ids
+
+    @api.model_create_single
+    def create(self, vals_list):
+        duplicate = self.search([('course_id', '=', vals_list['course_id']),
+                                 ('subject_id', '=', vals_list['subject_id'])])
+        if len(duplicate) > 0:
+            raise ValidationError(_('You can not duplicate the configuration limits for a subject in a course.'))
+
+        return super(OpSubjectEvaluationLimits, self).create(vals_list)
 
 
 class OpSubject(models.Model):
     _inherit = 'op.subject'
 
     op_eval_to_fac_id = fields.Many2one('op.evaluation.to.faculties')
+    subject_eval_limit_id = fields.Many2one('op.subject.evaluation.limits')
 
+
+class OpAdmissionRegister(models.Model):
+    _inherit = 'op.admission.register'
+
+    evaluation_to_faculties_id = fields.Many2one('op.evaluation.to.faculties')
 

@@ -28,4 +28,13 @@
         file="Income Openeducat Report"
     />
 
+    <report
+        id="report_massive_change_status_xls"
+        model="wizard.massive.change.status.report"
+        string="Students Status Changed"
+        report_type="xlsx"
+        name="l10n_mx_openeducat_core.report_massive_change_status_xls"
+        file="Students Status Changed"
+    />
+
 </odoo>

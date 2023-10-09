@@ -123,7 +123,8 @@ class OpStudent(models.Model):
 
     state = fields.Selection([('Al corriente', 'Activo'),
                               ('Baja temporal', 'Baja temporal'),
-                              ('Baja definitiva', 'Baja definitiva')], string='State', default='Al corriente')
+                              ('Baja definitiva', 'Baja definitiva'),
+                              ('Egresado', 'Egresado')], string='State', default='Al corriente')
     payments_ids = fields.One2many('account.payment', 'op_student_id', string='Payments', compute='_compute_payments')
     view_payments = fields.Boolean('View Payments', default=True)
 

@@ -417,8 +417,9 @@
                         <group>
                             <field name="faculty_id"/>
                             <field name="academic_year_id"/>
+                            <field name="admission_register_ids" invisible="1"/>
                             <field name="admission_register_id"
-                                   domain="[('academic_years_id','=',academic_year_id)]"/>
+                                   domain="[('id','in',admission_register_ids)]"/>
                             <field name="subject_ids" invisible="1"/>
                             <field name="subject_id"
                                    domain="[('id','in',subject_ids)]"/>
@@ -429,9 +430,9 @@
                         <group>
                             <notebook>
                                 <page name="student_grades" string="Students Grades">
-                                    <field name="student_grades_ids">
+                                    <field name="student_grades_ids" options="{'no_open': True}">
                                         <tree editable="bottom">
-                                            <field name="student_id"/>
+                                            <field name="student_id" options="{'no_open': True, 'no_create': True}"/>
                                             <field name="grade"/>
                                         </tree>
                                     </field>
@@ -479,6 +480,69 @@
                   action="op_evaluation_to_faculties_action_window"
                   groups="openeducat_core.group_op_faculty"
                   sequence="2"
+        />
+
+        <!--Subject Limits-->
+
+        <record id="view_op_subject_evaluation_limits_tree" model="ir.ui.view">
+            <field name="name">op.subject.evaluation.limits.tree</field>
+            <field name="model">op.subject.evaluation.limits</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <tree string="Subjects Limits">
+                    <field name="course_id"/>
+                    <field name="subject_id"/>
+                    <field name="limit"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_op_subject_evaluation_limits_form" model="ir.ui.view">
+            <field name="name">op.subject.evaluation.limits.form</field>
+            <field name="model">op.subject.evaluation.limits</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Subject Limit">
+                    <sheet>
+                        <group>
+                            <field name="active"/>
+                            <field name="course_id"/>
+                            <field name="subject_ids" invisible="1"/>
+                            <field name="subject_id" domain="[('id','in',subject_ids)]"/>
+                            <field name="limit"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_op_subject_evaluation_limits_search" model="ir.ui.view">
+            <field name="name">op.subject.evaluation.limits.search</field>
+            <field name="model">op.subject.evaluation.limits</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <search string="Subject Limits">
+                    <field name="subject_id"/>
+                    <field name="course_id"/>
+                    <newline/>
+                    <group expand="0" string="Group By...">
+                        <filter string="Course" name="group_by_course_id"
+                                domain="[]" context="{'group_by':'course_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="op_subject_evaluation_limits_action_window">
+            <field name="name">Subjects Limits</field>
+            <field name="res_model">op.subject.evaluation.limits</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem id="menu_op_subject_evaluation_limits" name="Subjects Limits"
+                  parent="openeducat_evaluation.menu_op_evaluation_configuration" sequence="10"
+                  action="op_subject_evaluation_limits_action_window"
         />
     </data>
 </odoo>

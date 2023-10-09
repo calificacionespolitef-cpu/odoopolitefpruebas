@@ -23,9 +23,11 @@
                 <field name="title" position="after">
                     <field name="state"/>
                     <widget name="web_ribbon" title="Baja Temporal" bg_color="bg-warning"
-                                attrs="{'invisible': ['|', ('state', '=', 'Al corriente'), ('state', '=', 'Baja definitiva')]}"/>
+                                attrs="{'invisible': ['|', '|', ('state', '=', 'Al corriente'), ('state', '=', 'Baja definitiva'), ('state', '=', 'Egresado')]}"/>
                     <widget name="web_ribbon" title="Baja Definitiva" bg_color="bg-danger"
-                                attrs="{'invisible': ['|', ('state', '=', 'Al corriente'), ('state', '=', 'Baja temporal')]}"/>
+                                attrs="{'invisible': ['|', '|', ('state', '=', 'Al corriente'), ('state', '=', 'Baja temporal'), ('state', '=', 'Egresado')]}"/>
+                    <widget name="web_ribbon" title="Egresado" bg_color="bg-black"
+                                 attrs="{'invisible': ['|', '|', ('state', '=', 'Al corriente'), ('state', '=', 'Baja temporal'), ('state', '=', 'Baja definitiva')]}"/>
                     <widget name="web_ribbon" title="Activo"
                                 attrs="{'invisible': [('state', '!=', 'Al corriente')]}"/>
                 </field>
@@ -247,6 +249,13 @@
                                                 <span class="fa fa-circle o_mail_user_status o_user_idle" role="img"
                                                       aria-label="Baja temporal"
                                                       title="Baja temporal" name="Baja temporal">
+                                                </span>
+                                            </div>
+                                            <div class="float-right"
+                                                 t-if="record.state.raw_value == 'Egresado'">
+                                                <!-- Employee is connected but according to his work schedule, he should not work for now  -->
+                                                <span class="fa fa-circle color-black trust partner" role="img" aria-label="Egresado"
+                                                      title="Egresado" name="Egresado">
                                                 </span>
                                             </div>
                                         </strong>
