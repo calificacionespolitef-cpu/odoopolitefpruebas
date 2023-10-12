@@ -1,0 +1,38 @@
+<odoo>
+    <data>
+        <record id="wizard_change_close_admissions_dates_view" model="ir.ui.view">
+            <field name="name">wizard.change.close.admissions.dates.form</field>
+            <field name="model">wizard.change.close.admissions.dates</field>
+            <field name="arch" type="xml">
+                <form string="Change ending dates in Admissions">
+                    <p class="oe_grey">Change ending date in various admissions for an academic year</p>
+                    <separator string="General Information" colspan="4"/>
+                    <group>
+                        <field name="academic_year_id"/>
+                        <field name="ending_date_to_change"/>
+                    </group>
+                    <footer>
+                        <button string="Change dates for Admissions" name="do_change_admissions_dates" type="object" default_focus="1"
+                                class="oe_highlight"/>
+                        or
+                        <button string="Cancel" class="oe_link" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="change_close_admissions_dates_view_act">
+            <field name="name">Change ending dates in Admissions</field>
+            <field name="res_model">wizard.change.close.admissions.dates</field>
+            <field name="binding_view_types">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+<!--            <field name="binding_model_id" ref="model_op_student"/>-->
+        </record>
+
+        <menuitem id="l10n_mx_openeducat_change_close_admissions_dates_menu" name="Change ending dates in Admissions"
+                  action="change_close_admissions_dates_view_act" parent="openeducat_admission.menu_op_admission_submenu" sequence="11"
+                  groups="openeducat_core.group_op_back_office_admin"/>
+
+    </data>
+</odoo>
