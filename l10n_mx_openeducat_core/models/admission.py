@@ -97,8 +97,10 @@ class OpAdmission(models.Model):
                 })
 
                 # added by client requirement, not recommended
+                # repair - charge all invoices again
                 for fees_detail in record.student_id.fees_detail_ids:
-                    fees_detail.get_invoice()
+                    if fees_detail.state == 'draft':
+                        fees_detail.get_invoice()
             record.write({
                 'nbr': 1,
                 'state': 'done',
