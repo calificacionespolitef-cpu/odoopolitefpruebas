@@ -127,6 +127,7 @@ class OpStudent(models.Model):
                               ('Egresado', 'Egresado')], string='State', default='Al corriente')
     payments_ids = fields.One2many('account.payment', 'op_student_id', string='Payments', compute='_compute_payments')
     view_payments = fields.Boolean('View Payments', default=True)
+    observations = fields.Text(string='Observations')
 
     def _compute_academic_year(self):
         for student in self:
@@ -217,6 +218,14 @@ class OpStudent(models.Model):
                         domain_id_list.append(rec.id)
             domain = [('id', 'in', domain_id_list)]
             return domain
+
+    def delete_fees(self):
+        for x in self.fees_detail_ids:
+            if x.invoice_id:
+                if x.invoice_id.payment_state == 'not_paid':
+                    x.invoice_id.write({'state': 'draft'})
+                    x.invoice_id.unlink()
+                    x.unlink()
 
 
 class AccountPayment(models.Model):

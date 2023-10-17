@@ -20,13 +20,27 @@
                             <field name="failed_subjects" class="oe_inline"/> in Academic year <field name="academic_year_id" class="oe_inline"/>
                             </span>
                         </div>
+                        <field name="apply_filters_var"/>
+                    </group>
+                    <group string="Students Affected">
+                        <field name="students_affected_ids" nolabel="1">
+                            <tree editable="bottom">
+                                <field name="student_id"/>
+                                <field name="admission_id" widget="many2many_tags"/>
+                                <field name="subject_id"/>
+                                <field name="company_id"/>
+                            </tree>
+                        </field>
                     </group>
                     <group string="Data for application">
                         <field name="destiny_status"/>
+                        <field name="observations"/>
                         <field name="report_type"/>
                     </group>
                     <footer>
-                        <button string="Execute" name="action_do" type="object" default_focus="1"
+                        <button string="Change Status" name="action_do" type="object" default_focus="1"
+                                class="oe_highlight"/>
+                        <button string="Report" name="action_report" type="object"
                                 class="oe_highlight"/>
                         <button string="Cancel" class="oe_link" special="cancel"/>
                     </footer>

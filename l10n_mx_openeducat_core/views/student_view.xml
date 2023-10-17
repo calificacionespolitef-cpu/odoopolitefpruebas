@@ -36,7 +36,7 @@
                   </xpath>
                 <xpath expr="//notebook/page[@name='educational']" position="after">
                     <page name="fees_collection_details" string="Histórico de Pagos">
-                        <field name="fees_detail_ids" readonly="1">
+                        <field name="fees_detail_ids">
                             <tree string="Histórico de Pagos" editable="top">
                                 <field name="fees_line_id" invisible="1"/>
                                 <field name="date"/>
@@ -120,6 +120,12 @@
                 <xpath expr="//notebook" position="after">
                     <group>
                         <field name="view_payments"/>
+                        <field name="observations"/>
+                    </group>
+                    <group>
+                        <button string="Delete Fees"
+                                type="object" name="delete_fees"
+                                groups="openeducat_core.group_op_back_office_admin"/>
                     </group>
                 </xpath>
             </field>

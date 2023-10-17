@@ -269,35 +269,35 @@ class OpStudentGrades(models.Model):
                 raise UserError(_('Grades can not be bigger than 100'))
 
 
-class OpSubjectEvaluationLimits(models.Model):
-    _name = 'op.subject.evaluation.limits'
-
-    course_id = fields.Many2one('op.course', string='Course', required=True)
-    subject_id = fields.Many2one('op.subject', string='Subject', required=True)
-    limit = fields.Integer(string='Limit', required=True)
-    active = fields.Boolean(string='Active', default=True)
-    subject_ids = fields.One2many('op.subject', 'subject_eval_limit_id')
-
-    @api.onchange('course_id')
-    def _onchange_course_id(self):
-        if self.course_id:
-            self.subject_ids = self.course_id.subject_ids
-
-    @api.model_create_single
-    def create(self, vals_list):
-        duplicate = self.search([('course_id', '=', vals_list['course_id']),
-                                 ('subject_id', '=', vals_list['subject_id'])])
-        if len(duplicate) > 0:
-            raise ValidationError(_('You can not duplicate the configuration limits for a subject in a course.'))
-
-        return super(OpSubjectEvaluationLimits, self).create(vals_list)
+# class OpSubjectEvaluationLimits(models.Model):
+#     _name = 'op.subject.evaluation.limits'
+#
+#     course_id = fields.Many2one('op.course', string='Course', required=True)
+#     subject_id = fields.Many2one('op.subject', string='Subject', required=True)
+#     limit = fields.Integer(string='Limit', required=True)
+#     active = fields.Boolean(string='Active', default=True)
+#     subject_ids = fields.One2many('op.subject', 'subject_eval_limit_id')
+#
+#     @api.onchange('course_id')
+#     def _onchange_course_id(self):
+#         if self.course_id:
+#             self.subject_ids = self.course_id.subject_ids
+#
+#     @api.model_create_single
+#     def create(self, vals_list):
+#         duplicate = self.search([('course_id', '=', vals_list['course_id']),
+#                                  ('subject_id', '=', vals_list['subject_id'])])
+#         if len(duplicate) > 0:
+#             raise ValidationError(_('You can not duplicate the configuration limits for a subject in a course.'))
+#
+#         return super(OpSubjectEvaluationLimits, self).create(vals_list)
 
 
 class OpSubject(models.Model):
     _inherit = 'op.subject'
 
     op_eval_to_fac_id = fields.Many2one('op.evaluation.to.faculties')
-    subject_eval_limit_id = fields.Many2one('op.subject.evaluation.limits')
+    # subject_eval_limit_id = fields.Many2one('op.subject.evaluation.limits')
 
 
 class OpAdmissionRegister(models.Model):
