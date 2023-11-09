@@ -20,6 +20,7 @@
 ###############################################################################
 
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 
 class AccountMoveLine(models.Model):
@@ -37,13 +38,19 @@ class WizardOpStudentMultiInvoice(models.Model):
             return self.env.context.get('active_id')
         return []
 
+    def _get_bank_account(self):
+        bank = self.env['res.partner.bank'].search([], order='id ASC', limit=1)
+        if len(bank) == 0:
+            raise UserError(_('No existen cuentas bancarias configuradas para Pagos'))
+        return bank
+
     student_id = fields.Many2one('op.student', default=_get_students, string='Students')
     # start_date = fields.Date(string='Start Date', required=True)
     # end_date = fields.Date(string='End Date', required=True)
     fees_detail_ids = fields.One2many('op.student.fees.details', 'x_id',
                                       string='Pending Payments', required=True)
     journal_id = fields.Many2one('account.journal', string='Journal', required=True)
-    partner_bank_id = fields.Many2one('res.partner.bank', string='Partner Bank', required=True)
+    partner_bank_id = fields.Many2one('res.partner.bank', string='Partner Bank', required=True, default=_get_bank_account)
     amount = fields.Monetary(string='Amount', required=True)
     payment_date = fields.Date(string='Payment date', required=True)
     communication = fields.Char(string='Memo')
@@ -63,7 +70,7 @@ class WizardOpStudentMultiInvoice(models.Model):
             for pending in self.student_id.pending_payment_ids:
                 pending.invoice_id._compute_interest()
             self.fees_detail_ids = self.student_id.pending_payment_ids
-            self.bank_ids = self.student_id.partner_id.bank_ids
+            # self.bank_ids = self.student_id.partner_id.bank_ids
 
     @api.onchange('fees_detail_ids')
     def _onchange_fees_details_ids(self):
@@ -76,7 +83,7 @@ class WizardOpStudentMultiInvoice(models.Model):
                     journal_id = fee.invoice_id.journal_id
                     # self.line_ids += fee.invoice_id.line_ids
         self.amount = amount
-        self.journal_id = journal_id
+        self.journal_id = self.env['account.journal'].search([('type', '=', 'bank')], order='id DESC', limit=1)
 
     def do_payments(self):
         if self.fees_detail_ids:
