@@ -343,6 +343,16 @@ class OpStudentFeesDetails(models.Model):
         return self.env.ref('account.account_invoices').with_context(
             landscape=True).report_action(self.invoice_id)
 
+    def _compute_invoice_description(self):
+        for detail in self:
+            description = ''
+            obj_invoice_line = detail.invoice_id.invoice_line_ids
+            count = 0
+            for line in obj_invoice_line:
+                if count < 2:
+                    description = description + '-' + line.product_id.name
+                count += 1
+            detail.invoice_description = description
 
 class OpFeesTerms(models.Model):
     _inherit = "op.fees.terms"
