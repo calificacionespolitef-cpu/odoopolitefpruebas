@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- VIEWS -->
+        <!-- account.move (Journal Entry) -->
+
+        <record id="view_move_form_inherit" model="ir.ui.view">
+            <field name="name">account.move.form.inherit</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form/sheet/group/group[@id='header_left_group']/field[@name='payment_reference']" position="after">
+                    <field name="before_payment_reference" attrs="{'invisible': [('move_type', 'not in', ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt'))],
+                    'readonly': [('state', '!=', 'draft')]}"/>
+<!--                    <field name="before_payment_reference"/>-->
+                </xpath>
+            </field>
+        </record>
+
+        <!--product.product (Product)-->
+        <record id="product_normal_form_view_inherit" model="ir.ui.view">
+            <field name="name">product.product.form.inherit</field>
+            <field name="model">product.product</field>
+            <field name="inherit_id" ref="product.product_normal_form_view"/>
+            <field name="arch" type="xml">
+                <field name="barcode" position="after">
+                    <field name="code_for_payment"/>
+                </field>
+            </field>
+        </record>
+
+        <!--New Model Load CSV File with Account State-->
+        <record id="view_load_payment_bank_file_tree" model="ir.ui.view">
+            <field name="name">load.payment.bank.file.tree</field>
+            <field name="model">load.payment.bank.file</field>
+            <field name="arch" type="xml">
+                <tree string="Payment Bank Account State">
+                    <field name="create_date"/>
+                    <field name="file_upload"/>
+                    <field name="new_lines"/>
+                    <field name="updated_lines"/>
+                    <field name="error_lines"/>
+                    <field name="state_file"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_load_payment_bank_file_form" model="ir.ui.view">
+            <field name="name">load.payment.bank.file.form</field>
+            <field name="model">load.payment.bank.file</field>
+            <field name="arch" type="xml">
+                <form string="Payment Bank Account State">
+                    <sheet>
+                        <group>
+                            <field name="create_date" readonly="1"/>
+                            <field name="file_upload"/>
+                            <field name="new_lines" readonly="1"/>
+                            <field name="updated_lines" readonly="1"/>
+                            <field name="error_lines" readonly="1"/>
+                            <field name="state_file" readonly="1"/>
+                        </group>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids" widget="mail_followers" groups="base.group_user"/>
+                        <field name="message_ids" widget="mail_thread"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="load_payment_bank_file_view_act">
+            <field name="name">Load Account State BF</field>
+            <field name="res_model">load.payment.bank.file</field>
+            <field name="binding_view_types">form</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem id="l10n_mx_openeducat_core_load_payment_bank_file_menu" name="Load Account State BF"
+                  action="load_payment_bank_file_view_act" parent="openeducat_core.menu_op_school_root" sequence="23" groups="openeducat_core.group_op_back_office_admin"/>
+
+
+<!--        <record id="view_load_payment_bank_file_search" model="ir.ui.view">-->
+<!--            <field name="name">op.admission.register.search</field>-->
+<!--            <field name="model">op.admission.register</field>-->
+<!--            <field name="priority" eval="8"/>-->
+<!--            <field name="arch" type="xml">-->
+<!--                <search string="Admission Register">-->
+<!--                    <field name="name"/>-->
+<!--                    <field name="course_id"/>-->
+<!--                    <field name="product_id"/>-->
+<!--                    <newline/>-->
+<!--                    <group expand="0" string="Group By...">-->
+<!--                        <filter string="Course" name="group_by_adm_reg_course_id"-->
+<!--                                domain="[]" context="{'group_by':'course_id'}"/>-->
+<!--                        <filter string="Fees" name="group_by_adm_reg_product_id"-->
+<!--                                domain="[]" context="{'group_by':'product_id'}"/>-->
+<!--                        <filter string="Status" name="group_by_adm_reg_state"-->
+<!--                                domain="[]" context="{'group_by':'state'}"/>-->
+<!--                        <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>-->
+<!--                    </group>-->
+<!--                </search>-->
+<!--            </field>-->
+<!--        </record>-->
+
+    </data>
+</odoo>

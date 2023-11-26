@@ -44,9 +44,12 @@ class OpAdmission(models.Model):
                 record.partner_id = vals.get('partner_id')
                 record.student_id = student_id = self.env[
                     'op.student'].create(vals).id
+                record.student_id.write({'gr_no': 'A' + str(record.application_number[2:6])})
 
             else:
                 student_id = record.student_id.id
+                if not record.student_id.gr_no:
+                    record.student_id.write({'gr_no': 'A' + str(record.application_number[2:6])})
                 record.student_id.write({
                     'course_detail_ids': [[0, False, {
                         'course_id':
@@ -73,6 +76,7 @@ class OpAdmission(models.Model):
                         'state': 'draft',
                         'course_id': record.course_id and record.course_id.id or False,
                         'batch_id': record.batch_id and record.batch_id.id or False,
+                        'admission_register_id': record.register_id and record.register_id.id or False,
                     }
                     if line.due_date:
                         date = line.due_date
@@ -101,6 +105,12 @@ class OpAdmission(models.Model):
                 for fees_detail in record.student_id.fees_detail_ids:
                     if fees_detail.state == 'draft':
                         fees_detail.get_invoice()
+                        reference = str(
+                            record.student_id.gr_no) + record.register_id.product_id.code_for_payment + record.register_id.learning_levels_id.code_for_payment + fees_detail.invoice_id.name
+                        fees_detail.write({'before_payment_reference': reference})
+                        fees_detail.invoice_id.write({'state': 'draft'})
+                        fees_detail.invoice_id.write({'before_payment_reference': reference})
+                        fees_detail.invoice_id.write({'state': 'posted'})
             record.write({
                 'nbr': 1,
                 'state': 'done',

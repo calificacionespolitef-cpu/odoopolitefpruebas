@@ -10,28 +10,6 @@
                     <field name="fees_term_id" required="1"/>
                     <field name="learning_levels_id"/>
                 </xpath>
-<!--                <xpath expr="//sheet/group" position="after">-->
-<!--                    <group string="Subject and Faculties">-->
-<!--                        <field name="faculties_subject_assignment_ids" nolabel="1">-->
-<!--                            <tree editable="bottom">-->
-<!--                                <field name="subject_id"/>-->
-<!--                                <field name="faculty_id"/>-->
-<!--                            </tree>-->
-<!--                        </field>-->
-<!--                    </group>-->
-
-<!--                </xpath>-->
-<!--                <xpath expr="//field[@name='admission_ids']" position="before">-->
-<!--                    <group string="Subject and Faculties">-->
-<!--                        <field name="faculties_subject_assignment_ids" nolabel="1">-->
-<!--                            <tree editable="bottom">-->
-<!--                                <field name="subject_id"/>-->
-<!--                                <field name="faculty_id"/>-->
-<!--                            </tree>-->
-<!--                        </field>-->
-<!--                    </group>-->
-
-<!--                </xpath>-->
             </field>
         </record>
 
@@ -112,6 +90,7 @@
                 <tree string="Learning Levels">
                     <field name="order"/>
                     <field name="name"/>
+                    <field name="code_for_payment"/>
 <!--                    <field name="evaluation_type_id"/>-->
                 </tree>
             </field>
@@ -127,6 +106,7 @@
                         <group>
                             <field name="order"/>
                             <field name="name"/>
+                            <field name="code_for_payment"/>
 <!--                            <field name="evaluation_type_id"/>-->
                         </group>
                     </sheet>

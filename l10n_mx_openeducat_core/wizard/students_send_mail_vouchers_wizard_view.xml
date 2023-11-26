@@ -1,0 +1,38 @@
+<odoo>
+    <data>
+        <record id="wizard_student_send_mail_voucher_view" model="ir.ui.view">
+            <field name="name">wizard.student.send.mail.voucher.form</field>
+            <field name="model">wizard.student.send.mail.voucher</field>
+            <field name="arch" type="xml">
+                <form string="Send Students Vouchers">
+                    <p class="oe_grey">Send Vocuher for Student(s) in Admission Register</p>
+                    <group>
+                        <field name="academic_year_id"/>
+                        <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]"/>
+                    </group>
+<!--                    <field name="academic_year_id"/>-->
+<!--                    <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]"/>-->
+                    <footer>
+                        <button string="Send" name="send_mail_voucher_students" type="object" default_focus="1"
+                                class="oe_highlight"/>
+                        or
+                        <button string="Cancel" class="oe_link" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="wizard_student_send_mail_voucher_view_act">
+            <field name="name">Send Vouchers By Mail</field>
+            <field name="res_model">wizard.student.send.mail.voucher</field>
+            <field name="binding_view_types">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+<!--            <field name="binding_model_id" ref="model_op_admission_register"/>-->
+        </record>
+
+        <menuitem id="l10n_mx_openeducat_core_student_send_mail_voucher_view_menu" name="Send Vouchers By Mail" action="wizard_student_send_mail_voucher_view_act" parent="openeducat_core.menu_op_general_student" sequence="23" groups="openeducat_core.group_op_back_office_admin"/>
+
+
+    </data>
+</odoo>

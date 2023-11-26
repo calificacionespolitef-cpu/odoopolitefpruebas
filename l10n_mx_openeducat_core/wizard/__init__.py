@@ -27,3 +27,7 @@ from . import students_generate_grno_wizard
 from . import migrate_multi_students_wizard
 from . import migrate_one_student_wizard
 from . import masive_change_status_report_wizard
+from . import students_payment_voucher_report_wizard
+from . import students_pay_indv_voucher_report_wizard
+from . import students_send_mail_vouchers_wizard
+from . import student_send_mail_vouchers_wizard

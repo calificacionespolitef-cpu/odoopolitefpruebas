@@ -66,5 +66,23 @@
             <field name="report_file">l10n_mx_openeducat_core.report_massivechangestatus</field>
         </record>
 
+        <record id="action_report_students_pay_voucher" model="ir.actions.report">
+            <field name="name">Students Payment Voucher</field>
+            <field name="model">wizard.op.students.pay.voucher.report</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="paperformat_id" ref="paperformat_individual_payment_history"/>
+            <field name="report_name">l10n_mx_openeducat_core.report_studentsvoucher</field>
+            <field name="report_file">l10n_mx_openeducat_core.report_studentsvoucher</field>
+        </record>
+
+        <record id="action_report_student_pay_voucher" model="ir.actions.report">
+            <field name="name">Single Student Payment Voucher</field>
+            <field name="model">wizard.op.student.pay.voucher.report</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="paperformat_id" ref="paperformat_individual_payment_history"/>
+            <field name="report_name">l10n_mx_openeducat_core.report_studentvoucher</field>
+            <field name="report_file">l10n_mx_openeducat_core.report_studentvoucher</field>
+        </record>
+
     </data>
 </odoo>

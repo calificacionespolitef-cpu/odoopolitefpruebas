@@ -63,5 +63,6 @@ class OpLearningLevels(models.Model):
 
     name = fields.Char('Learning Level', required=True)
     order = fields.Integer(string='Order', required=True)
+    code_for_payment = fields.Char('Payment Code')
     # evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Evaluation Type')
 

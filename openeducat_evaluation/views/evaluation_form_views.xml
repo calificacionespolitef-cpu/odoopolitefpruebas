@@ -103,10 +103,16 @@
                   web_icon="openeducat_evaluation,static/description/icon3.png"
                   groups="openeducat_core.group_op_faculty"
         />
+        <!--Editado-->
+<!--        <menuitem id="menu_op_evaluation_main" name="Evaluation"-->
+<!--                  parent="menu_op_evaluation_root" sequence="10"-->
+<!--                  action="openeducat_evaluation.action_window"-->
+<!--                  groups="openeducat_core.group_op_faculty"-->
+<!--        />-->
         <menuitem id="menu_op_evaluation_main" name="Evaluation"
                   parent="menu_op_evaluation_root" sequence="10"
                   action="openeducat_evaluation.action_window"
-                  groups="openeducat_core.group_op_faculty"
+                  groups="openeducat_core.group_op_back_office_admin"
         />
         <menuitem id="menu_op_evaluation_configuration" name="Configuration"
                   parent="menu_op_evaluation_root" sequence="20"

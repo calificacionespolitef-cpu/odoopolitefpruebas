@@ -269,6 +269,8 @@ class OpStudentFeesDetails(models.Model):
                                              string='Payment Status',
                                              readonly=True)
     x_id = fields.Many2one('wizard.op.student.multi.invoice')
+    before_payment_reference = fields.Char(string='Reference to pay')
+    admission_register_id = fields.Many2one('op.admission.register', string='Admission')
 
     def get_invoice(self):
         """ Create invoice for fee payment process of student """
@@ -335,6 +337,7 @@ class OpStudentFeesDetails(models.Model):
         self.state = 'invoice'
         invoice.write({'invoice_date': self.date})
         invoice.write({'invoice_date_due': self.date})
+        invoice.write({'before_payment_reference': self.before_payment_reference})
         invoice.write({'state': 'posted'})
         self.invoice_id = invoice.id
         return True
@@ -353,6 +356,7 @@ class OpStudentFeesDetails(models.Model):
                     description = description + '-' + line.product_id.name
                 count += 1
             detail.invoice_description = description
+
 
 class OpFeesTerms(models.Model):
     _inherit = "op.fees.terms"

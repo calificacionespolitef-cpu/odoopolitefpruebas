@@ -1,0 +1,36 @@
+<odoo>
+    <data>
+        <record id="wizard_one_student_send_mail_voucher_view" model="ir.ui.view">
+            <field name="name">wizard.one.student.send.mail.voucher.form</field>
+            <field name="model">wizard.one.student.send.mail.voucher</field>
+            <field name="arch" type="xml">
+                <form string="Send Student Voucher">
+                    <p class="oe_grey">Send Voucher for Student</p>
+                    <group>
+                        <field name="academic_year_id"/>
+                        <field name="student_id" invisible="1"/>
+                    </group>
+<!--                    <field name="academic_year_id"/>-->
+<!--                    <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]"/>-->
+                    <footer>
+                        <button string="Send" name="send_mail_voucher_students" type="object" default_focus="1"
+                                class="oe_highlight"/>
+                        or
+                        <button string="Cancel" class="oe_link" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="wizard_one_student_send_mail_voucher_view_act">
+            <field name="name">Send Voucher By Mail</field>
+            <field name="res_model">wizard.one.student.send.mail.voucher</field>
+            <field name="binding_view_types">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="binding_model_id" ref="model_op_student"/>
+        </record>
+
+
+    </data>
+</odoo>
