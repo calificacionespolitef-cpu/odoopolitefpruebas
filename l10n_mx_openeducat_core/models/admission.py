@@ -105,8 +105,10 @@ class OpAdmission(models.Model):
                 for fees_detail in record.student_id.fees_detail_ids:
                     if fees_detail.state == 'draft':
                         fees_detail.get_invoice()
-                        reference = str(
-                            record.student_id.gr_no) + record.register_id.product_id.code_for_payment + record.register_id.learning_levels_id.code_for_payment + fees_detail.invoice_id.name
+                        gr_no = record.student_id.gr_no
+                        if not record.student_id.gr_no:
+                            gr_no = 'A' + str(record.application_number[2:6])
+                        reference = str(gr_no) + record.register_id.product_id.code_for_payment + record.register_id.learning_levels_id.code_for_payment + fees_detail.invoice_id.name
                         fees_detail.write({'before_payment_reference': reference})
                         fees_detail.invoice_id.write({'state': 'draft'})
                         fees_detail.invoice_id.write({'before_payment_reference': reference})
