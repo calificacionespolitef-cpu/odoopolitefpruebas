@@ -40,60 +40,10 @@ class ReportStudentsPaymentVoucher(models.AbstractModel):
                                 'semestral': tipo}
                 docs_data.append(dict_student)
 
-        # if not data.get('form') or not self.env.context.get('active_model') or not self.env.context.get('active_id'):
-        #     raise UserError(_("Form content is missing, this report cannot be printed."))
+        # Buscar Company y su numero de cuenta.
+        data['no_cuenta'] = self.env.user.company_id.partner_id.bank_ids[0].l10n_mx_edi_clabe
+        data['company_name'] = self.env.user.company_id.name
 
-        # total = []
-        # # docs = self.env[model].browse(self.env.context.get('active_id'))
-        #
-        # academic_year = self.env['op.academic.year'].search([('id', '=', data['academic_year_id'])])
-        # # admission_register = self.env['op.admission.register'].search([('id', '=', data['admission_id'])])
-        # admission_register = self.env['op.admission.register'].search([('id', 'in', data['admission_id'])])
-        #
-        # admission_name = ''
-        # for adm_name in admission_register:
-        #     admission_name += adm_name.name + '/'
-        # docs = [{'admission': admission_name}]
-        # states_list = []
-        # if data['state_active']:
-        #     states_list.append('Al corriente')
-        # if data['state_baja_temporal']:
-        #     states_list.append('Baja temporal')
-        # if data['state_baja_definitiva']:
-        #     states_list.append('Baja definitiva')
-        #
-        # students_list = []
-        # for adm_reg in admission_register:
-        #     for ar in adm_reg.admission_ids:
-        #         student = self.env['op.student'].search([('state', 'in', states_list),
-        #                                                  ('id', '=', ar.student_id.id)])
-        #         if len(student) > 0:
-        #             for student_course in student.course_detail_ids:
-        #                 if student_course.course_id.id in data['parent_course_ids']:
-        #                     if len(student.pending_payment_ids) > 0:
-        #                         adeudo = 0.00
-        #                         for pending in student.pending_payment_ids:
-        #                             if pending.product_id.id == adm_reg.product_id.id:
-        #                                 adeudo += pending.invoice_id.amount_total
-        #                         if adeudo > 0.0:
-        #                             students_list.append({'name': student.name,
-        #                                                   # 'matricula': ar.application_number,
-        #                                                   'matricula': student.gr_no,
-        #                                                   'curso_admission': adm_reg.name,
-        #                                                   'adeudo': adeudo,
-        #                                                   'telefono_celular': student.mobile})
-        #                 elif len(data['parent_course_ids']) == 0:
-        #                     if len(student.pending_payment_ids) > 0:
-        #                         adeudo = 0.00
-        #                         for pending in student.pending_payment_ids:
-        #                             if pending.product_id.id == adm_reg.product_id.id:
-        #                                 adeudo += pending.invoice_id.amount_total
-        #                         if adeudo > 0.0:
-        #                             students_list.append({'name': student.name,
-        #                                                   'matricula': student.gr_no,
-        #                                                   'curso_admission': adm_reg.name,
-        #                                                   'adeudo': adeudo,
-        #                                                   'telefono_celular': student.mobile})
         return {
             'doc_ids': self.ids,
             'doc_model': model,

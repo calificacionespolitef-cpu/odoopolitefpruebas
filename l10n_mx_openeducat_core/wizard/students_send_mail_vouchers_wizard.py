@@ -34,7 +34,7 @@ class WizardStudentSendMailVoucher(models.TransientModel):
         for record in self.admission_register_ids:
             for app in record.admission_ids:
                 if app.student_id.state == 'Al corriente':
-                    template = self.env.ref('l10n_mx_openeducat_core.email_template_custom_core_voucher',
+                    template = app.student_id.env.ref('l10n_mx_openeducat_core.email_template_custom_core_voucher',
                                             raise_if_not_found=False)
                     template.sudo().send_mail(self.env.user.id, force_send=True)
         return {'type': 'ir.actions.act_window_close'}

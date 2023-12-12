@@ -69,7 +69,9 @@ class LoadPaymentBankFile(models.Model):
     new_lines = fields.Integer(string='New Lines')
     updated_lines = fields.Integer(string='Updated Lines')
     error_lines = fields.Integer(string='Error Lines')
-    state_file = fields.Binary(string='Result state file')
+    # state_file = fields.Binary(string='Result state file')
+    state_model_ids = fields.One2many('load.payment.bank.state.model', 'load_payment_bank_file_id',
+                                      string='Result State')
 
     @api.model_create_single
     def create(self, vals):
@@ -98,16 +100,26 @@ class LoadPaymentBankFile(models.Model):
         rows_new = []
         rows_updated = []
         rows_no = []
+        campos_show = []
         for r in rows:
             # Tomar la referencia del excel
             referencia_column = r[1].split(' ')
             date = xlrd.xldate_as_datetime(r[0], 0)
             # Buscar invoice
             invoice = self.env['account.move'].search([('before_payment_reference', '=', referencia_column[0])])
+            student = False
             if len(invoice) == 0:
                 no_reference_lines += 1
+                state_model = self.env['load.payment.bank.state.model'].create({'student_id': student,
+                                                                 'state': 'Error',
+                                                                 'date': date,
+                                                                 'reference': referencia_column[0],
+                                                                 'amount': r[2],
+                                                                  'load_payment_bank_file_id': False})
+                campos_show.append(state_model.id)
                 rows_no.append(r)
             else:
+                student = self.env['op.student'].search([('partner_id', '=', invoice.partner_id.id)])
                 journal_bank = self.env['account.journal'].search([('name', '=', 'Bank')], limit=1)
                 valores = {
                     'amount': r[2],
@@ -134,6 +146,13 @@ class LoadPaymentBankFile(models.Model):
                     new_lines += 1
                     rows_new.append(r)
                     payment = self.env['account.payment'].create(valores)
+                    state_model = self.env['load.payment.bank.state.model'].create({'student_id': student.id,
+                                                                                    'state': 'Nuevo',
+                                                                                    'date': date,
+                                                                                    'reference': referencia_column[0],
+                                                                                    'amount': r[2],
+                                                                                    'load_payment_bank_file_id': False})
+                    campos_show.append(state_model.id)
                     aux_payment = payment.amount
                     if payment:
                         # Montar idem al de abajo, para que haga los pagos parciales
@@ -165,6 +184,13 @@ class LoadPaymentBankFile(models.Model):
                     modified_lines += 1
                     rows_updated.append(r)
                     payment = self.env['account.payment'].create(valores)
+                    state_model = self.env['load.payment.bank.state.model'].create({'student_id': student.id,
+                                                                                    'state': 'Actualizado',
+                                                                                    'date': date,
+                                                                                    'reference': referencia_column[0],
+                                                                                    'amount': r[2],
+                                                                                    'load_payment_bank_file_id': False})
+                    campos_show.append(state_model.id)
                     # aux_payment = payment.amount
                     if payment:
                         # counter = 0
@@ -196,34 +222,7 @@ class LoadPaymentBankFile(models.Model):
         vals['new_lines'] = new_lines
         vals['updated_lines'] = modified_lines
         vals['error_lines'] = no_reference_lines
-
-        # style_firma = xlwt.XFStyle()
-        # # style_firma.color = 'green'
-        #
-        # pattern = xlwt.Pattern()
-        # pattern.pattern = xlwt.Pattern.SOLID_PATTERN
-        # pattern.pattern_fore_colour = 22
-        #
-        # style_patt = style_firma.pattern
-        #
-        # # color_verde = xlwt.easyxf('pattern: pattern solid_fill')
-        # for item in list_of_sheetindex:
-        #     sheet = workbook.sheet_by_name(item)
-        #     for row in range(18, sheet.nrows):
-        #         for colx in range(0, 3):
-        #             for nr in rows_no:
-        #                 if colx == 0:
-        #                     if nr[0] == int(sheet.cell_value(row, colx)):
-        #                         sheet.cell_value(row, colx, style_patt)
-        #                         # sheet.write(row, colx, sheet.cell_value(row, colx), style_patt)
-        #             #     if colx == 1:
-        #             #         values.append(str(sheet.cell_value(row, colx)))
-        #             #     if colx == 2:
-        #             #         values.append(float(sheet.cell_value(row, colx)))
-        #             # rows.append(values)
-        #
-        # stream = BytesIO()
-        # workbook.save(stream)
+        vals['state_model_ids'] = [(6, False, campos_show)]
 
         return super(LoadPaymentBankFile, self).create(vals)
 
@@ -319,3 +318,14 @@ class AccountPayment(models.Model):
     _inherit = 'account.payment'
 
     available_partner_bank_ids = fields.Many2many('res.partner.bank')
+
+
+class LoadPaymentBankStateModel(models.Model):
+    _name = 'load.payment.bank.state.model'
+
+    student_id = fields.Many2one('op.student', string='Student')
+    state = fields.Selection([('Nuevo', 'Nuevo'), ('Actualizado', 'Actualizado'), ('Error', 'Error')])
+    date = fields.Date(string='Payment Date')
+    reference = fields.Char('Reference')
+    amount = fields.Float('Amount')
+    load_payment_bank_file_id = fields.Many2one('load.payment.bank.file')

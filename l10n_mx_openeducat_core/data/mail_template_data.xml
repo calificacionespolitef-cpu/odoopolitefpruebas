@@ -7,51 +7,31 @@
         <!--Email template -->
         <record id="email_template_custom_core_voucher" model="mail.template">
             <field name="name">Voucher: Send by email</field>
-            <field name="model_id" ref="l10n_mx_openeducat_core.model_account_move"/>
-            <field name="email_from">${(object.invoice_user_id.email_formatted or user.email_formatted) |safe}</field>
+            <field name="model_id" ref="l10n_mx_openeducat_core.model_op_student"/>
+            <field name="email_from">${(object.email_formatted or user.email_formatted) |safe}</field>
             <field name="partner_to">${object.partner_id.id}</field>
-            <field name="subject">${object.company_id.name} Voucher (Ref ${object.before_payment_reference or 'n/a'})</field>
+            <field name="subject">${object.partner_id.name} Voucher for Pending Payments</field>
             <field name="body_html" type="html">
 <div style="margin: 0px; padding: 0px;">
     <p style="margin: 0px; padding: 0px; font-size: 13px;">
         Dear
-        % if object.partner_id.parent_id:
-            ${object.partner_id.name} (${object.partner_id.parent_id.name}),
-        % else:
+        % if object.partner_id:
             ${object.partner_id.name},
         % endif
         <br /><br />
-        Here is your
-        % if object.before_payment_reference:
-            voucher <strong>${object.before_payment_reference}</strong>
-        % else:
-            voucher
-        %endif
-        % if object.invoice_origin:
-            (with reference: ${object.invoice_origin})
-        % endif
-        amounting in <strong>${format_amount(object.amount_total, object.currency_id)}</strong>
-        from ${object.company_id.name}.
-        % if object.payment_state in ('paid', 'in_payment'):
-            This invoice is already paid.
-        % else:
-            Please remit payment at your earliest convenience.
-            % if object.before_payment_reference:
-                <br /><br />
-                Please use the following communication for your payment: <strong>${object.before_payment_reference}</strong>.
-            % endif
-        % endif
-        <br /><br />
+        Here is your Voucher(s) attachment with
+        amounting in <strong>${object.debt}</strong>
+        from ${object.partner_id.company_id.name}.
         Do not hesitate to contact us if you have any questions.
-        % if object.invoice_user_id.signature:
+        % if object.user_id.signature:
             <br />
-            ${object.invoice_user_id.signature | safe}
+            ${object.user_id.signature | safe}
         % endif
     </p>
 </div>
             </field>
-            <field name="report_template" ref="action_report_student_pay_voucher"/>
-            <field name="report_name">Voucher_${(object.name or '').replace('/','_')}${object.state == 'draft' and '_draft' or ''}</field>
+<!--            <field name="report_template" ref="action_report_student_pay_voucher"/>-->
+<!--            <field name="report_name">Voucher_${(object.name or '').replace('/','_')}${object.state == 'draft' and '_draft' or ''}</field>-->
             <field name="lang">${object.partner_id.lang}</field>
             <field name="auto_delete" eval="True"/>
         </record>

@@ -20,6 +20,7 @@
 ###############################################################################
 
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 
 class WizardOpStudentPaymentVoucherReport(models.Model):
@@ -39,15 +40,18 @@ class WizardOpStudentPaymentVoucherReport(models.Model):
     @api.onchange('student_id', 'academic_year_id')
     def _onchange_student_id(self):
         if self.student_id:
-            adm_list = []
-            admissions_list = self.env['op.admission.register'].search([
-                ('academic_years_id', '=', self.academic_year_id.id)])
-            for adm in admissions_list:
-                for std in adm.admission_ids:
-                    if std.student_id.id == self.student_id.id:
-                        adm_list.append(adm.id)
+            if len(self.student_id.pending_payment_ids) > 0:
+                adm_list = []
+                admissions_list = self.env['op.admission.register'].search([
+                    ('academic_years_id', '=', self.academic_year_id.id)])
+                for adm in admissions_list:
+                    for std in adm.admission_ids:
+                        if std.student_id.id == self.student_id.id:
+                            adm_list.append(adm.id)
 
-            self.admission_register_lst = self.env['op.admission.register'].browse(adm_list)
+                self.admission_register_lst = self.env['op.admission.register'].browse(adm_list)
+            else:
+                raise UserError(_('No hay pagos pendientes para generar Papeletas.'))
 
     def generate_pdf(self):
         student_list_ids = [self.student_id.id]

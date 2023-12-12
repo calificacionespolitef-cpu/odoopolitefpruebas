@@ -35,7 +35,8 @@ class WizardOpStudentsPaymentVoucherReport(models.Model):
         if self.admission_register_id:
             students_list = []
             for adm in self.admission_register_id.admission_ids:
-                students_list.append(adm.student_id.id)
+                if len(adm.student_id.pending_payment_ids) > 0:
+                    students_list.append(adm.student_id.id)
 
             self.student_ids = self.env['op.student'].browse(students_list)
 

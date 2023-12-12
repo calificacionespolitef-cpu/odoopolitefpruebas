@@ -2,7 +2,7 @@
 <odoo>
     <template id="report_studentsvoucher">
         <t t-call="web.html_container">
-            <t t-call="web.external_layout">
+<!--            <t t-call="web.external_layout">-->
                 <t t-foreach="docs" t-as="o">
                     <div class="page">
                         <h5 align="center">PAPELETA DE PAGOS</h5>
@@ -15,6 +15,17 @@
                             Recargo 50 mensuales, después de la fecha limite <br/>
 ASEGÚRESE DE INGRESAR CORRECTAMENTE LA REFERENCIA Y EL IMPORTE <br/>
 LA INSTITUCIÓN NO SE HACE RESPONSABLE DE PERCANSES OCURRIDOS POR ERRORES MANUALES AL HACER LA TRANSFERENCIA</p>
+                        <table width="100%" style="border: 0px;">
+                            <tr>
+                                <td align="center">
+                                    CLABE: <span t-esc="data['no_cuenta']"/>
+                                </td>
+                                <td align="center">
+                                    Cuenta a Nombre de: <span t-esc="data['company_name']"/>
+                                </td>
+                            </tr>
+                        </table>
+                        <br/>
                         <table width="100%" style="border: 1px solid black;">
                                     <thead>
                                         <tr style="border: 1px solid black;">
@@ -35,10 +46,8 @@ LA INSTITUCIÓN NO SE HACE RESPONSABLE DE PERCANSES OCURRIDOS POR ERRORES MANUAL
                                             </t>
                                     </tbody>
                                 </table>
-                        <br></br>
-                        <br></br>
-                        <br></br>
-                        <p align="left" style="page-break-after:always">NOTA: <br/>
+                        <br/>
+                        <p align="left">NOTA: <br/>
 <li>Asegúrese de agregar correctamente la referencia y el importe.</li>
 <li>Los pagos son del 1-5 de cada mes, si pasa de la fecha límite, recuerde el recargo de 50 pesos, para que su colegiatura sea aplicada.</li>
 <li>Los pagos se reflejan los viernes de cada semana.</li>
@@ -47,8 +56,9 @@ LA INSTITUCIÓN NO SE HACE RESPONSABLE DE PERCANSES OCURRIDOS POR ERRORES MANUAL
 </t>
 Si tiene alguna duda, conforme al pago realizado, puede marcar al 647-0434, en área de control de pagos. </p>
                     </div>
+                    <p style="page-break-after:always;"></p>
                 </t>
             </t>
-        </t>
+<!--        </t>-->
     </template>
 </odoo>
