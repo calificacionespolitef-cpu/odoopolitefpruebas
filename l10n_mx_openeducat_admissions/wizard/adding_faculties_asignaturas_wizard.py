@@ -18,41 +18,11 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 ###############################################################################
-
-import json
-import time
-from ast import literal_eval
-from datetime import date, timedelta
-from itertools import groupby
-from operator import attrgetter, itemgetter
-from collections import defaultdict
-
-from odoo import SUPERUSER_ID, _, api, fields, models
 import base64
-import binascii
 import codecs
-import collections
-import difflib
-import unicodedata
-
-import chardet
-import datetime
-import io
-import itertools
 import logging
-import psycopg2
-import operator
-import os
-import re
-import requests
-
-from PIL import Image
 
 from odoo import api, fields, models, _
-from odoo.tests import Form
-from odoo.tools.translate import _
-from odoo.tools.mimetypes import guess_mimetype
-from odoo.tools import config, DEFAULT_SERVER_DATE_FORMAT, DEFAULT_SERVER_DATETIME_FORMAT, pycompat
 
 BOM_MAP = {
     'utf-16le': codecs.BOM_UTF16_LE,

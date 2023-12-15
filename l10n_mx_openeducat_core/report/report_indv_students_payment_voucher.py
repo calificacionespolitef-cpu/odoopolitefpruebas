@@ -29,7 +29,7 @@ class ReportStudentPaymentVoucher(models.AbstractModel):
             if len(vouchers) > 0:
                 grupo = self.env['op.admission.register'].search([('id', '=', data['admission_register_id'])]).name.split('-')
                 tipo = 'NO'
-                if self.env['op.admission.register'].search([('id', '=', data['admission_register_id'])]).learning_levels_id.evaluation_type_id.name == 'SMEESTRAL':
+                if self.env['op.admission.register'].search([('id', '=', data['admission_register_id'])]).learning_levels_id.evaluation_type_id.name == 'SEMESTRAL':
                     tipo = 'SI'
                 dict_student = {'nombre': std.name,
                                 'matricula': std.gr_no,

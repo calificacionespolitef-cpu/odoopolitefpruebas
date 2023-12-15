@@ -228,8 +228,3 @@ class OpAdmission(models.Model):
     #         'template': '/openeducat_admission/static/xls/op_admission.xls'
     #     }]
 
-# class OpStudentCourseInherit(models.Model):
-#     _inherit = "op.student.course"
-#
-#     fees_term_id = fields.Many2one('op.fees.terms', string='Fees Term')
-#     fees_start_date = fields.Date('Fees Start Date')

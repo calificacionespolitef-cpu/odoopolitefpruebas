@@ -21,7 +21,7 @@
         <br /><br />
         Here is your Voucher(s) attachment with
         amounting in <strong>${object.debt}</strong>
-        from ${object.partner_id.company_id.name}.
+        from ${object.user_id.partner_id.company_id.name}.
         Do not hesitate to contact us if you have any questions.
         % if object.user_id.signature:
             <br />
@@ -30,8 +30,8 @@
     </p>
 </div>
             </field>
-<!--            <field name="report_template" ref="action_report_student_pay_voucher"/>-->
-<!--            <field name="report_name">Voucher_${(object.name or '').replace('/','_')}${object.state == 'draft' and '_draft' or ''}</field>-->
+            <field name="report_template" ref="action_report_student_pay_voucher_mail"/>
+            <field name="report_name">Voucher_${(object.name or '')</field>
             <field name="lang">${object.partner_id.lang}</field>
             <field name="auto_delete" eval="True"/>
         </record>

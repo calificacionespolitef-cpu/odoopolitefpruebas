@@ -57,7 +57,7 @@ class AccountMove(models.Model):
 class Product(models.Model):
     _inherit = "product.product"
 
-    code_for_payment = fields.Char(string='Payment Code',required=True)
+    code_for_payment = fields.Char(string='Payment Code')
 
 
 class LoadPaymentBankFile(models.Model):

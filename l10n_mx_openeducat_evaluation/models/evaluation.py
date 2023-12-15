@@ -132,8 +132,8 @@ class OpEvaluationToFaculties(models.Model):
     state = fields.Selection([('En Fecha', 'En Fecha'), ('Fuera de Fecha', 'Fuera de Fecha')])
 
     _sql_constraints = [
-        ('_unique_admission_subject', 'unique (admission_register_id, subject_id)',
-         "Duplicate admission register for a subject is not allowed"),
+        ('_unique_admission_subject', 'unique (admission_register_id, subject_id, faculty_id, evaluation_schedule_id)',
+         "No puede duplicar una Evaluacion ya registrada por usted mismo"),
     ]
 
     @api.onchange('admission_register_id')
@@ -154,9 +154,11 @@ class OpEvaluationToFaculties(models.Model):
                 ('op_admission_register_id', '=', self.admission_register_id.id)])
             for adm in self.admission_register_id.course_id.subject_ids:
                 # Buscar si ya existe el registro de admision con esa asignatura
-                duplicate = self.search([('admission_register_id', '=', self.admission_register_id.id),
-                                         ('subject_id', '=', adm.id)])
-                if len(admission_auth) > 0 and len(duplicate) == 0:
+                duplicate = self.env['op.evaluation.to.faculties'].search([
+                    ('admission_register_id', '=', self.admission_register_id.id),
+                    ('subject_id', '=', adm.id),
+                    ('faculty_id', '=', self.faculty_id.id)])
+                if len(admission_auth) > 0:
                     for line in admission_auth.faculties_subject_assignment_ids:
                         if line.faculty_id.id == self.faculty_id.id and line.subject_id.id == adm.id:
                             if adm.id not in vals:
