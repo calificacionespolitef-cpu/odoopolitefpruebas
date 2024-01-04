@@ -53,6 +53,16 @@ class AccountMove(models.Model):
     before_payment_reference = fields.Char(string='Reference to Payment', index=True, copy=False,
                                            help="The reference to realize payments at the Bank.")
 
+    @api.model_create_single
+    def create(self, vals):
+        valor = super(AccountMove, self).create(vals)
+        if vals['partner_id']:
+            partner = self.env['res.partner'].search([('id', '=', vals['partner_id'])])
+            if len(self.env['op.student'].search([('partner_id', '=', partner.id)])) > 0:
+                # Agregar fee al historico de Pagos
+                self.env['op.student.fees.details'].create({'invoice_id': valor.id})
+        return valor
+
 
 class Product(models.Model):
     _inherit = "product.product"

@@ -37,7 +37,7 @@
                 <xpath expr="//notebook/page[@name='educational']" position="after">
                     <page name="fees_collection_details" string="Histórico de Pagos">
                         <field name="fees_detail_ids">
-                            <tree string="Histórico de Pagos" editable="top">
+                            <tree string="Histórico de Pagos">
                                 <field name="fees_line_id" invisible="1"/>
                                 <field name="date"/>
                                 <field name="currency_id" invisible="1"/>

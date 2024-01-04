@@ -80,41 +80,8 @@ class AcademicYearAux(models.Model):
 class OpStudent(models.Model):
     _inherit = "op.student"
 
-    # first_name = fields.Char('First Name', size=128, translate=True)
-    # middle_name = fields.Char('Middle Name', size=128, translate=True)
-    # last_name = fields.Char('Last Name', size=128, translate=True)
-    # birth_date = fields.Date('Birth Date')
-    # blood_group = fields.Selection([
-    #     ('A+', 'A+ve'),
-    #     ('B+', 'B+ve'),
-    #     ('O+', 'O+ve'),
-    #     ('AB+', 'AB+ve'),
-    #     ('A-', 'A-ve'),
-    #     ('B-', 'B-ve'),
-    #     ('O-', 'O-ve'),
-    #     ('AB-', 'AB-ve')
-    # ], string='Blood Group')
-    # gender = fields.Selection([
-    #     ('m', 'Male'),
-    #     ('f', 'Female'),
-    #     ('o', 'Other')
-    # ], 'Gender', required=True, default='m')
-    # nationality = fields.Many2one('res.country', 'Nationality')
-    # emergency_contact = fields.Many2one('res.partner', 'Emergency Contact')
-    # visa_info = fields.Char('Visa Info', size=64)
-    # id_number = fields.Char('ID Card Number', size=64)
-    # partner_id = fields.Many2one('res.partner', 'Partner',
-    #                              required=True, ondelete="cascade")
-    # user_id = fields.Many2one('res.users', 'User', ondelete="cascade")
-    # gr_no = fields.Char("GR Number", size=20)
-    # category_id = fields.Many2one('op.category', 'Category')
-    # course_detail_ids = fields.One2many('op.student.course', 'student_id',
-    #                                     'Course Details',
-    #                                     tracking=True)
-    # active = fields.Boolean(default=True)
     academic_year_ids = fields.One2many('op.academic.year.aux', 'op_student_id',
                                         string='Academic Year', compute='_compute_academic_year', search='_value_search')
-    # academic_year_ids = fields.One2many('op.academic.year', 'student_id', related='course_detail_ids.academic_years_id')
     course_ids = fields.One2many('op.student.course.aux', 'op_student_id',
                                  string='Course', compute='_compute_course_ids', search='_value_search_course')
     pending_payment_ids = fields.One2many('op.student.fees.details', 'op_student_id', string='Pending Payments', compute='_compute_pending_payments')

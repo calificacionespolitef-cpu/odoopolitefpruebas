@@ -29,6 +29,11 @@ from odoo.exceptions import ValidationError, UserError
 class OpAdmission(models.Model):
     _inherit = 'op.admission'
 
+    birth_state_id = fields.Many2one('res.country.state', string='Estado de nacimiento')
+    birth_country_id = fields.Many2one('res.country', string='País de Nacimiento')
+    birth_city_id = fields.Many2one('res.state.city', string='Ciudad de Nacimiento')
+    curp = fields.Char('CURP', compute='_compute_curp', store=True)
+
     @api.onchange('course_id')
     def onchange_course(self):
         self.batch_id = False
@@ -37,194 +42,428 @@ class OpAdmission(models.Model):
             term_id = self.register_id.fees_term_id.id
         self.fees_term_id = term_id
 
-    # def enroll_student(self):
-    #     for record in self:
-    #         if record.register_id.max_count:
-    #             total_admission = self.env['op.admission'].search_count(
-    #                 [('register_id', '=', record.register_id.id),
-    #                  ('state', '=', 'done')])
-    #             if not total_admission < record.register_id.max_count:
-    #                 msg = 'Max Admission In Admission Register :- (%s)' % (
-    #                     record.register_id.max_count)
-    #                 raise ValidationError(_(msg))
-    #         if not record.student_id:
-    #             vals = record.get_student_vals()
-    #             record.partner_id = vals.get('partner_id')
-    #             record.student_id = student_id = self.env[
-    #                 'op.student'].create(vals).id
-    #
-    #         else:
-    #             student_id = record.student_id.id
-    #             record.student_id.write({
-    #                 'course_detail_ids': [[0, False, {
-    #                     'course_id':
-    #                         record.course_id and record.course_id.id or False,
-    #                     'batch_id':
-    #                         record.batch_id and record.batch_id.id or False,
-    #                     'fees_term_id': record.fees_term_id.id,
-    #                     'fees_start_date': record.fees_start_date,
-    #                 }]],
-    #             })
-    #         if record.fees_term_id.fees_terms in ['fixed_days', 'fixed_date']:
-    #             val = []
-    #             product_id = record.register_id.product_id.id
-    #             for line in record.fees_term_id.line_ids:
-    #                 no_days = line.due_days
-    #                 per_amount = line.value
-    #                 amount = (per_amount * record.fees) / 100
-    #                 dict_val = {
-    #                     'fees_line_id': line.id,
-    #                     'amount': amount,
-    #                     'fees_factor': per_amount,
-    #                     'product_id': product_id,
-    #                     'discount': record.discount or record.fees_term_id.discount,
-    #                     'state': 'draft',
-    #                     'course_id': record.course_id and record.course_id.id or False,
-    #                     'batch_id': record.batch_id and record.batch_id.id or False,
-    #                 }
-    #                 if line.due_date:
-    #                     date = line.due_date
-    #                     dict_val.update({
-    #                         'date': date
-    #                     })
-    #                 elif self.fees_start_date:
-    #                     date = self.fees_start_date + relativedelta(
-    #                         days=no_days)
-    #                     dict_val.update({
-    #                         'date': date,
-    #                     })
-    #                 else:
-    #                     date_now = (datetime.today() + relativedelta(
-    #                         days=no_days)).date()
-    #                     dict_val.update({
-    #                         'date': date_now,
-    #                     })
-    #                 val.append([0, False, dict_val])
-    #             record.student_id.write({
-    #                 'fees_detail_ids': val
-    #             })
-    #
-    #             # added by client requirement, not recommended
-    #             for fees_detail in record.student_id.fees_detail_ids:
-    #                 fees_detail.get_invoice()
-    #         record.write({
-    #             'nbr': 1,
-    #             'state': 'done',
-    #             'admission_date': fields.Date.today(),
-    #             'student_id': student_id,
-    #             'is_student': True,
-    #         })
-    #         reg_id = self.env['op.subject.registration'].create({
-    #             'student_id': student_id,
-    #             'batch_id': record.batch_id.id,
-    #             'course_id': record.course_id.id,
-    #             'min_unit_load': record.course_id.min_unit_load or 0.0,
-    #             'max_unit_load': record.course_id.max_unit_load or 0.0,
-    #             'state': 'draft',
-    #         })
-    #         if not record.phone or not record.mobile:
-    #             raise UserError(
-    #                 _('Please fill in the mobile number'))
-    #         reg_id.get_subjects()
+    @api.depends('birth_state_id', 'birth_country_id', 'birth_city_id')
+    def _compute_curp(self):
+        for record in self:
+            nombres = ''
+            datos = {'nombres': '',
+                     'paterno': False,
+                     'materno': False,
+                     'fecha': False,
+                     'genero': False,
+                     'estado': False
+                     }
+            if self.student_id:
+                if self.student_id.middle_name:
+                    nombres += self.student_id.first_name + ' ' + self.student_id.middle_name
+                else:
+                    nombres += self.student_id.first_name
+                datos = {'nombres': nombres,
+                        'paterno': self.student_id.last_name.split(' ')[0],
+                        'materno': self.student_id.last_name.split(' ')[1],
+                        'fecha': fields.Date().to_string(self.birth_date),
+                        'genero': self.gender,
+                        'estado': self.birth_state_id.name
+                        }
+            curp = ''
+            if datos['nombres'] != '' and datos['paterno'] and datos['materno'] and datos['fecha'] and datos['genero'] and datos['estado']:
+                curp = CalculeCURP(**datos).data
 
-    # def confirm_rejected(self):
-    #     self.state = 'reject'
-    #
-    # def confirm_pending(self):
-    #     self.state = 'pending'
-    #
-    # def confirm_to_draft(self):
-    #     self.state = 'draft'
-    #
-    # def confirm_cancel(self):
-    #     self.state = 'cancel'
-    #     if self.is_student and self.student_id.fees_detail_ids:
-    #         self.student_id.fees_detail_ids.state = 'cancel'
-    #
-    # def payment_process(self):
-    #     self.state = 'fees_paid'
-    #
-    # def open_student(self):
-    #     form_view = self.env.ref('openeducat_core.view_op_student_form')
-    #     tree_view = self.env.ref('openeducat_core.view_op_student_tree')
-    #     value = {
-    #         'domain': str([('id', '=', self.student_id.id)]),
-    #         'view_type': 'form',
-    #         'view_mode': 'tree, form',
-    #         'res_model': 'op.student',
-    #         'view_id': False,
-    #         'views': [(form_view and form_view.id or False, 'form'),
-    #                   (tree_view and tree_view.id or False, 'tree')],
-    #         'type': 'ir.actions.act_window',
-    #         'res_id': self.student_id.id,
-    #         'target': 'current',
-    #         'nodestroy': True
-    #     }
-    #     self.state = 'done'
-    #     return value
-    #
-    # def create_invoice(self):
-    #     """ Create invoice for fee payment process of student """
-    #
-    #     partner_id = self.env['res.partner'].create({'name': self.name})
-    #     account_id = False
-    #     product = self.register_id.product_id
-    #     if product.id:
-    #         account_id = product.property_account_income_id.id
-    #     if not account_id:
-    #         account_id = product.categ_id.property_account_income_categ_id.id
-    #     if not account_id:
-    #         raise UserError(
-    #             _('There is no income account defined for this product: "%s". \
-    #                You may have to install a chart of account from Accounting \
-    #                app, settings menu.') % (product.name,))
-    #     if self.fees <= 0.00:
-    #         raise UserError(
-    #             _('The value of the deposit amount must be positive.'))
-    #     amount = self.fees
-    #     name = product.name
-    #     invoice = self.env['account.invoice'].create({
-    #         'name': self.name,
-    #         'origin': self.application_number,
-    #         'move_type': 'out_invoice',
-    #         'reference': False,
-    #         'account_id': partner_id.property_account_receivable_id.id,
-    #         'partner_id': partner_id.id,
-    #         'invoice_line_ids': [(0, 0, {
-    #             'name': name,
-    #             'origin': self.application_number,
-    #             'account_id': account_id,
-    #             'price_unit': amount,
-    #             'quantity': 1.0,
-    #             'discount': 0.0,
-    #             'uom_id': self.register_id.product_id.uom_id.id,
-    #             'product_id': product.id,
-    #         })],
-    #     })
-    #     invoice.compute_taxes()
-    #     form_view = self.env.ref('account.invoice_form')
-    #     tree_view = self.env.ref('account.invoice_tree')
-    #     value = {
-    #         'domain': str([('id', '=', invoice.id)]),
-    #         'view_type': 'form',
-    #         'view_mode': 'form',
-    #         'res_model': 'account.invoice',
-    #         'view_id': False,
-    #         'views': [(form_view and form_view.id or False, 'form'),
-    #                   (tree_view and tree_view.id or False, 'tree')],
-    #         'type': 'ir.actions.act_window',
-    #         'res_id': invoice.id,
-    #         'target': 'current',
-    #         'nodestroy': True
-    #     }
-    #     self.partner_id = partner_id
-    #     self.state = 'payment_process'
-    #     return value
-    #
-    # @api.model
-    # def get_import_templates(self):
-    #     return [{
-    #         'label': _('Import Template for Admission'),
-    #         'template': '/openeducat_admission/static/xls/op_admission.xls'
-    #     }]
+            record.curp = curp
+
+
+class ResStateCity(models.Model):
+    _name = 'res.state.city'
+
+    name = fields.Char('Nombre Ciudad')
+    state_id = fields.Many2one('res.country.state', 'Estado')
+    country_id = fields.Many2one('res.country', 'País')
+
+
+class Utils(object):
+    def quita_articulo(self, articulo):
+        """
+        Quitar articulo.
+        """
+        articulos = (
+            'DE ',
+            'DEL ',
+            'LA ',
+            'LOS ',
+            'LAS ',
+            'Y ',
+            'MC ',
+            'MAC ',
+            'VON ',
+            'VAN '
+        )
+
+        for item in articulos:
+            data = articulo.replace(item, '')
+        return data
+
+    def quita_nombre(self, nombre):
+        """
+        Quitar nombres definidos en la tupla.
+        """
+        nombres = (
+            'JOSE ',
+            'J ',
+            'MARIA ',
+            'MA. ',
+            'DE ',
+            ' DE ',
+            'DEL ',
+            ' DEL ',
+            'LA ',
+            ' LA ',
+            'LAS ',
+            ' LAS ',
+            'LOS ',
+            ' LOS ',
+            'MC ',
+            'MC ',
+            'MAC ',
+            'VON ',
+            'VAN ',
+            ' Y '
+        )
+
+        for item in nombres:
+            data = nombre.replace(item, '')
+        return data
+
+    def quita_CH_LL(self, texto):
+        letras = texto[0:2]
+        concatenar = texto[2:len(texto)]
+
+        if letras == "CH":
+            texto = "C%s" % concatenar
+        elif letras == "LL":
+            texto = "L%s" % concatenar
+        return texto
+
+    def busca_consonante(self, palabra):
+        valor = ''
+        consonante = ''
+        longitud = 0
+        # Validar si no es null
+        if palabra is not None:
+            longitud = len(palabra)
+            longitud = longitud - 1
+            valor = palabra[1:longitud]
+        else:
+            valor = 'X'
+
+        for letra in valor:
+            if letra == "Ñ":
+                consonante = 'X'
+                break
+            elif self.consonante(letra):
+                consonante = letra
+                break
+        return consonante
+
+    def consonante(self, consonante):
+        """
+        Evaluación del consonante.
+        """
+        consonantes = (
+            'B',
+            'C',
+            'D',
+            'F',
+            'G',
+            'H',
+            'J',
+            'K',
+            'L',
+            'M',
+            'N',
+            'P',
+            'Q',
+            'R',
+            'S',
+            'T',
+            'V',
+            'W',
+            'X',
+            'Y',
+            'Z'
+        )
+
+        for item in consonantes:
+            if item == consonante:
+                return True
+                break
+        return False
+
+    def busca_vocal(self, paterno):
+        """
+        Busqueda de vocal del apellido paterno.
+        """
+        size = len(paterno) - 1
+        paterno = paterno[1:size]
+
+        for item in paterno:
+            if self.vocal(vocal=item):
+                data = item
+                break
+        return data
+
+    def vocal(self, vocal):
+        """
+        Evaluación de vocal.
+        """
+        vocales = (
+            'A',
+            'E',
+            'I',
+            'O',
+            'U',
+            'Á',
+            'É',
+            'Í',
+            'Ó',
+            'Ú'
+        )
+
+        for item in vocales:
+            item = vocal
+            return True
+            break
+        return False
+
+    def upper(self, texto):
+        """
+        Convertir palabra de mayusculas.
+        """
+        palabra = texto.upper()
+        return palabra.strip()
+
+    def get_anio(self, fecha):
+        """
+        Obtiene año de fecha de nacimiento.
+        """
+        try:
+            fecha = datetime.strptime(fecha, '%Y-%m-%d').date()
+            return fecha.year
+        except Exception as e:
+            raise str(e)
+
+
+class BaseGenerator(object):
+    def genera(self):
+        raise NotImplementedError("No implemetado.")
+
+    def parse(self, nombres, paterno, materno=None, estado=None):
+        if estado != None:
+            self.estado = Utils().upper(estado)
+
+        if materno is not None:
+            self.materno = Utils().upper(materno)
+            self.materno = Utils().quita_articulo(self.materno)
+            self.materno = Utils().quita_CH_LL(self.materno)
+
+        self.nombres = Utils().upper(nombres)
+        self.paterno = Utils().upper(paterno)
+
+        self.nombres = Utils().quita_nombre(self.nombres)
+        self.paterno = Utils().quita_articulo(self.paterno)
+
+        self.nombres = Utils().quita_CH_LL(self.nombres)
+        self.paterno = Utils().quita_CH_LL(self.paterno)
+
+    def base_dato_fiscal(self, nombres, paterno, materno, fecha):
+        # Regresa iniciales del nombre y verifica palabras
+        dato_fiscal = self.iniciales_nombre(nombres, paterno, materno)
+        dato_fiscal = self.verifica_palabra(dato_fiscal)
+        # Agrega fecha de nacimineto
+        fecha_nacimiento = self.parse_fecha(fecha)
+        dato_fiscal += fecha_nacimiento
+
+        return dato_fiscal
+
+    def iniciales_nombre(self, nombres, paterno, materno):
+        iniciales = ''
+        # Inicial del apellido paterno
+        iniciales = paterno[0:1]
+        # Busca la primera vocal del apellido paterno
+        vocal = Utils().busca_vocal(paterno)
+        # Agrega vocal
+        iniciales += vocal
+        # inicial del apellido materno y nombre
+        if materno is None:
+            iniciales += 'X'
+        else:
+            iniciales += materno[0:1]
+        iniciales += nombres[0:1]
+
+        return iniciales
+
+    def verifica_palabra(self, rfc):
+
+        palabras = [
+            'BUEI', 'BUEY', 'CACA', 'CACO', 'CAGA', 'CAGO', 'CAKA', 'CAKO', 'COGE',
+            'COGI', 'COJA', 'COJE', 'COJI', 'COJO', 'COLA', 'CULO', 'FALO', 'FETO',
+            'GETA', 'GUEI', 'GUEY', 'JETA', 'JOTO', 'KACA', 'KACO', 'KAGA', 'KAGO',
+            'KAKA', 'KAKO', 'KOGE', 'KOGI', 'KOJA', 'KOJE', 'KOJI', 'KOJO', 'KOLA',
+            'KULO', 'LILO', 'LOCA', 'LOCO', 'LOKA', 'LOKO', 'MAME', 'MAMO', 'MEAR',
+            'MEAS', 'MEON', 'MIAR', 'MION', 'MOCO', 'MOKO', 'MULA', 'MULO', 'NACA',
+            'NACO', 'PEDA', 'PEDO', 'PENE', 'PIPI', 'PITO', 'POPO', 'PUTA', 'PUTO',
+            'QULO', 'RATA', 'ROBA', 'ROBE', 'ROBO', 'RUIN', 'SENO', 'TETA', 'VUEI',
+            'VUEY', 'WUEI', 'WUEY',
+        ]
+
+        for palabra in palabras:
+            if palabra == rfc:
+                rfc = "XXXX"
+                break
+
+        return rfc
+
+    def parse_fecha(self, fecha):
+        fecha_nac = ""
+        fecha_type = type(fecha)
+
+        if fecha is None:
+            fecha = fields.Datetime().today()
+        else:
+            if not (fecha_type is datetime or fecha_type is datetime.date):
+                fecha = datetime.strptime(fecha, '%Y-%m-%d').date()
+
+        anio = str(fecha.year)
+        anio = anio[2:4]
+        # Rellena con ceros a la izquierda
+        mes = str(fecha.month).zfill(2)
+        dia = str(fecha.day).zfill(2)
+        fecha_nac += anio + mes + dia
+
+        return fecha_nac
+
+    def entidad_federativa(self, param):
+        estado = None
+        estados = {
+            '': '', 'AGUASCALIENTES': 'AS', 'BAJA CALIFORNIA': 'BC',
+            'BAJA CALIFORNIA SUR': 'BS', 'CAMPECHE': 'CC', 'CHIAPAS': 'CS',
+            'CHIHUAHUA': 'CH', 'COAHUILA': 'CL', 'COLIMA': 'CM', 'DISTRITO FEDERAL': 'DF',
+            'DURANGO': 'DG', 'GUANAJUATO': 'GT', 'GUERRERO': 'GR', 'HIDALGO': 'HG',
+            'JALISCO': 'JC', 'MEXICO': 'MC', 'MICHOACAN': 'MN', 'MORELOS': 'MS',
+            'NAYARIT': 'NT', 'NUEVO LEON': 'NL', 'OAXACA': 'OC', 'PUEBLA': 'PL',
+            'QUERETARO': 'QT', 'QUINTANA ROO': 'QR', 'SAN LUIS POTOSI': 'SP',
+            'SINALOA': 'SL', 'SONORA': 'SR', 'TABASCO': 'TC', 'TAMAULIPAS': 'TS',
+            'TLAXCALA': 'TL', 'VERACRUZ': 'VZ', 'YUCATÁN': 'YN', 'ZACATECAS': 'ZS',
+            'NACIDO EXTRANJERO': 'NE', 'JUAREZ': '',
+        }
+
+        for key, value in estados.items():
+            if key == param:
+                estado = value
+
+        return estado
+
+    def consonante_curp(self, param):
+        consonante = Utils().busca_consonante(param)
+        return consonante
+
+    def anio_fecha(self, fecha):
+        anio = Utils().get_anio(fecha)
+        return anio
+
+
+class CalculeCURP(BaseGenerator):
+    key_value = 'curp'
+    DATOS_REQUERIDOS = ('nombres', 'paterno', 'materno', 'fecha', 'genero', 'estado')
+    _dato_parcial = None
+
+    def __init__(self, **kargs):
+
+        self.nombres = kargs['nombres']
+        self.paterno = kargs['paterno']
+        self.materno = kargs['materno']
+        self.fecha = kargs['fecha']
+        self.genero = kargs['genero']
+        self.estado = kargs['estado']
+
+        self.parse(
+            nombres=self.nombres, paterno=self.paterno, materno=self.materno,
+            estado=self.estado
+        )
+
+        self._dato_parcial = self.base_dato_fiscal(
+            nombres=self.nombres, paterno=self.paterno, materno=self.materno,
+            fecha=self.fecha
+        )
+
+    def genera(self):
+        curp = self._dato_parcial
+        # Agregar genero de la persona
+        curp += self.genero
+        # Agregar clave de la entidad
+        clave_estado = self.entidad_federativa(self.estado)
+        curp += clave_estado
+        # Agrgar consonantes
+        con_paterno = self.consonante_curp(self.paterno)
+        curp += con_paterno
+        con_materno = self.consonante_curp(self.materno)
+        curp += con_materno
+        con_nombres = self.consonante_curp(self.nombres)
+        curp += con_nombres
+        # Agregar año al curp
+        anio = self.anio_fecha(self.fecha)
+        homoclave = self.homoclave_curp(anio)
+        # Agregar homoclave
+        curp += homoclave
+        # Agrgar digito verificador
+        digito = self.digito_verificador(curp)
+        curp += digito
+        return curp
+
+    def homoclave_curp(self, anio):
+        homoclave = ""
+        if anio < 2000:
+            homoclave = "0"
+        elif anio >= 2000:
+            homoclave = "A"
+
+        return homoclave
+
+    def digito_verificador(self, curp):
+        contador = 18
+        count = 0
+        valor = 0
+        sumaria = 0
+
+        verificadores = {
+            '0': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9,
+            'A': 10, 'B': 11, 'C': 12, 'D': 13, 'E': 14, 'F': 15, 'G': 16, 'H': 17, 'I': 18,
+            'J': 19, 'K': 20, 'L': 21, 'M': 22, 'N': 23, 'Ñ': 24, 'O': 25, 'P': 26, 'Q': 27,
+            'R': 28, 'S': 29, 'T': 30, 'U': 31, 'V': 32, 'W': 33, 'X': 34, 'Y': 35, 'Z': 36
+        }
+
+        for count in range(0, len(curp)):
+            posicion = curp[count]
+
+            for key, value in verificadores.items():
+                if posicion == key:
+                    valor = (value * contador)
+
+            contador = contador - 1
+            sumaria = sumaria + valor
+
+        # Sacar el residuo
+        num_ver = sumaria % 10
+        # Devuelve el valor absoluto en caso de que sea negativo
+        num_ver = abs(10 - num_ver)
+        # En caso de que sea 10 el digito es 0
+        if num_ver == 10:
+            num_ver = 0
+        return str(num_ver)
+
+    @property
+    def data(self):
+        return self.genera()
+
+
+
 

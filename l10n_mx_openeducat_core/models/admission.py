@@ -66,7 +66,7 @@ class OpAdmission(models.Model):
                 for line in record.fees_term_id.line_ids:
                     no_days = line.due_days
                     per_amount = line.value
-                    amount = (per_amount * record.fees) / 100
+                    amount = round(((per_amount * record.fees) / 100), 0)
                     dict_val = {
                         'fees_line_id': line.id,
                         'amount': amount,

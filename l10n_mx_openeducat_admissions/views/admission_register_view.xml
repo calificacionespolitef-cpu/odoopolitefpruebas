@@ -133,5 +133,21 @@
             <field name="view_mode">tree,form</field>
             <field name="view_id" ref="view_op_learning_levels_tree"/>
         </record>
+
+        <record id="view_op_admission_form_inherit" model="ir.ui.view">
+            <field name="name">op.admission.form.inherit</field>
+            <field name="model">op.admission</field>
+            <field name="inherit_id" ref="openeducat_admission.view_op_admission_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form/sheet/notebook/page[@name='personal_detail']/group/field[@name='birth_date']" position="after">
+                    <field name="birth_country_id"/>
+                    <field name="birth_state_id" domain="[('country_id', '=', birth_country_id)]"/>
+                    <field name="birth_city_id" domain="[('country_id', '=', birth_country_id), ('state_id', '=', birth_state_id)]"/>
+                </xpath>
+                <xpath expr="//form/sheet/notebook/page[@name='personal_detail']/group/field[@name='email']" position="after">
+                    <field name="curp"/>
+                </xpath>
+            </field>
+        </record>
     </data>
 </odoo>

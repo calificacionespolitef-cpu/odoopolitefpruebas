@@ -64,7 +64,7 @@ class WizardMigrateMultiStudents(models.Model):
                     ('name', '=', name)])
                 if len(until_admission_register) > 0:
                     # Crear un Lote para lo nuevo
-                    batch = self.env['op.batch'].search([('name', '=', name)], limit=1)
+                    batch = self.env['op.batch'].search([('course_id', '=', admis.course_id.id)], limit=1)
                     if len(batch) == 0:
                         batch = self.env['op.batch'].create({'name': name,
                                                          'start_date': until_admission_register.start_date,
