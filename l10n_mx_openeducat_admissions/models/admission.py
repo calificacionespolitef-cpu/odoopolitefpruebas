@@ -53,17 +53,17 @@ class OpAdmission(models.Model):
                      'genero': False,
                      'estado': False
                      }
-            if self.student_id:
-                if self.student_id.middle_name:
-                    nombres += self.student_id.first_name + ' ' + self.student_id.middle_name
+            if record.student_id:
+                if record.student_id.middle_name:
+                    nombres += record.student_id.first_name + ' ' + record.student_id.middle_name
                 else:
-                    nombres += self.student_id.first_name
+                    nombres += record.student_id.first_name
                 datos = {'nombres': nombres,
-                        'paterno': self.student_id.last_name.split(' ')[0],
-                        'materno': self.student_id.last_name.split(' ')[1],
-                        'fecha': fields.Date().to_string(self.birth_date),
-                        'genero': self.gender,
-                        'estado': self.birth_state_id.name
+                        'paterno': record.student_id.last_name.split(' ')[0],
+                        'materno': record.student_id.last_name.split(' ')[1],
+                        'fecha': fields.Date().to_string(record.birth_date),
+                        'genero': record.gender,
+                        'estado': record.birth_state_id.name
                         }
             curp = ''
             if datos['nombres'] != '' and datos['paterno'] and datos['materno'] and datos['fecha'] and datos['genero'] and datos['estado']:
