@@ -58,9 +58,12 @@ class OpAdmission(models.Model):
                     nombres += record.student_id.first_name + ' ' + record.student_id.middle_name
                 else:
                     nombres += record.student_id.first_name
+                materno = ''
+                if len(record.student_id.last_name.split(' ')) > 1:
+                    materno = record.student_id.last_name.split(' ')[1]
                 datos = {'nombres': nombres,
                         'paterno': record.student_id.last_name.split(' ')[0],
-                        'materno': record.student_id.last_name.split(' ')[1],
+                        'materno': materno,
                         'fecha': fields.Date().to_string(record.birth_date),
                         'genero': record.gender,
                         'estado': record.birth_state_id.name
