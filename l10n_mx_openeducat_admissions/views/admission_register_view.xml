@@ -142,7 +142,7 @@
                 <xpath expr="//form/sheet/notebook/page[@name='personal_detail']/group/field[@name='birth_date']" position="after">
                     <field name="birth_country_id"/>
                     <field name="birth_state_id" domain="[('country_id', '=', birth_country_id)]"/>
-                    <field name="birth_city_id" domain="[('country_id', '=', birth_country_id), ('state_id', '=', birth_state_id)]"/>
+<!--                    <field name="birth_city_id" domain="[('country_id', '=', birth_country_id), ('state_id', '=', birth_state_id)]"/>-->
                 </xpath>
                 <xpath expr="//form/sheet/notebook/page[@name='personal_detail']/group/field[@name='email']" position="after">
                     <field name="curp"/>
