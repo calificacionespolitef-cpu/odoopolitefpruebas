@@ -30,7 +30,7 @@ class OpAdmission(models.Model):
     _inherit = 'op.admission'
 
     birth_state_id = fields.Many2one('res.country.state', string='Estado de nacimiento')
-    birth_country_id = fields.Many2one('res.country', string='País de Nacimiento')
+    birth_country_id = fields.Many2one('res.country', string='País de Nacimiento', default=lambda birth_country_id: 156)
     # birth_city_id = fields.Many2one('res.state.city', string='Ciudad de Nacimiento')
     curp = fields.Char('CURP')
 
@@ -417,7 +417,7 @@ class CalculeCURP(BaseGenerator):
     def genera(self):
         curp = self._dato_parcial
         # Agregar genero de la persona
-        curp += self.genero
+        curp += self.genero.capitalize()
         # Agregar clave de la entidad
         clave_estado = self.entidad_federativa(self.estado)
         curp += clave_estado

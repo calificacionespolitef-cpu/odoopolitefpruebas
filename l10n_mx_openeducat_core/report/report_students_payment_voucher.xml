@@ -2,7 +2,7 @@
 <odoo>
     <template id="report_studentsvoucher">
         <t t-call="web.html_container">
-<!--            <t t-call="web.external_layout">-->
+            <t t-call="web.external_layout">
                 <t t-foreach="docs" t-as="o">
                     <div class="page">
                         <h5 align="center">PAPELETA DE PAGOS</h5>
@@ -59,6 +59,6 @@ Si tiene alguna duda, conforme al pago realizado, puede marcar al 647-0434, en Ã
                     <p style="page-break-after:always;"></p>
                 </t>
             </t>
-<!--        </t>-->
+        </t>
     </template>
 </odoo>

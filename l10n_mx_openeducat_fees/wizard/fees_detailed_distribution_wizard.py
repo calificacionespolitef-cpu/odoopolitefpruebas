@@ -37,7 +37,7 @@ class FeesDetailedDistributionWizard(models.TransientModel):
         objeto = self.env['op.fees.terms'].search([('id', '=', self.env.context.get('active_id'))])
         objeto.write({'line_ids': [(5, 0, 0)]})
         for prod in self.products_filter_ids:
-            percent_rep = round((prod.lst_price * 100 / total), 0)
+            percent_rep = round((prod.lst_price * 100 / total), 3)
             fees_element_line = self.env['op.fees.element'].create({'product_id': prod.id,
                                                                     'value': 100})
             fees = self.env['op.fees.terms.line'].create({'due_days': 0,

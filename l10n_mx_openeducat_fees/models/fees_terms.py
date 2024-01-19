@@ -22,17 +22,9 @@
 from odoo import models, api, fields, exceptions, _
 
 
-# class OpFeesTermsLine(models.Model):
-#     _name = "op.fees.terms.line"
-#     _rec_name = "due_days"
-#     _description = "Fees Details Line"
-#
-#     due_days = fields.Integer('Due Days')
-#     due_date = fields.Date('Due Date')
-#     value = fields.Float('Value (%)')
-#     fees_element_line = fields.One2many("op.fees.element",
-#                                         "fees_terms_line_id", "Fees Elements")
-#     fees_id = fields.Many2one('op.fees.terms', 'Fees')
+class OpFeesTermsLine(models.Model):
+    _inherit = "op.fees.terms.line"
+    _order = "due_date ASC"
 
 
 class OpFeesTerms(models.Model):
@@ -57,9 +49,9 @@ class OpFeesTerms(models.Model):
         fees_element_line = self.env['op.fees.element'].create({'product_id': 1,
                                                                 'value': 100})
         line = self.env['op.fees.terms.line'].create({'due_days': 0,
-                                                     'value': 100,
-                                                     'percent_affected': False,
-                                                     'fees_element_line': [(6, 0, [fees_element_line.id])]})
+                                                      'value': 100,
+                                                      'percent_affected': False,
+                                                      'fees_element_line': [(6, 0, [fees_element_line.id])]})
         self.line_ids = [(6, False, [line.id])]
 
         return {
@@ -71,7 +63,6 @@ class OpFeesTerms(models.Model):
             'context': {'active_id': self.id},
             'views': [[False, 'form']]
         }
-
 
     @api.model
     def create(self, vals):
