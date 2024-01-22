@@ -23,7 +23,7 @@ class ReportStudentPaymentVoucher(models.AbstractModel):
                 if pend_pay.admission_register_id.id == data['admission_register_id']:
                     dict_payment = {'concepto': pend_pay.invoice_description,
                                     'referencia': pend_pay.invoice_id.before_payment_reference,
-                                    'importe': pend_pay.amount,
+                                    'importe': pend_pay.amount_total_invoice,
                                     'fecha_limite': pend_pay.date}
                     vouchers.append(dict_payment)
             if len(vouchers) > 0:
@@ -33,11 +33,21 @@ class ReportStudentPaymentVoucher(models.AbstractModel):
                     tipo = 'SI'
                 dict_student = {'nombre': std.name,
                                 'matricula': std.gr_no,
-                                'grupo': grupo[0] + '-' + grupo[1],
-                                'ciclo': self.env['op.academic.year'].search([('id', '=', data['academic_year_id'])]).name,
-                                'seccion': self.env['op.admission.register'].search([('id', '=', data['admission_register_id'])]).course_id.parent_id.name,
+                                'grupo': grupo[0],
+                                'ciclo': self.env['op.academic.year'].search(
+                                    [('id', '=', data['academic_year_id'])]).name,
+                                'seccion': self.env['op.admission.register'].search(
+                                    [('id', '=', data['admission_register_id'])]).course_id.parent_id.name,
                                 'vouchers': vouchers,
                                 'semestral': tipo}
+                if len(grupo) >= 2:
+                    dict_student = {'nombre': std.name,
+                                    'matricula': std.gr_no,
+                                    'grupo': grupo[0] + '-' + grupo[1],
+                                    'ciclo': self.env['op.academic.year'].search([('id', '=', data['academic_year_id'])]).name,
+                                    'seccion': self.env['op.admission.register'].search([('id', '=', data['admission_register_id'])]).course_id.parent_id.name,
+                                    'vouchers': vouchers,
+                                    'semestral': tipo}
                 docs_data.append(dict_student)
 
         # Buscar Company y su numero de cuenta.

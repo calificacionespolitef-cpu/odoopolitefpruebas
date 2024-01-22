@@ -30,9 +30,9 @@ class OpAdmission(models.Model):
     _inherit = 'op.admission'
 
     birth_state_id = fields.Many2one('res.country.state', string='Estado de nacimiento')
-    birth_country_id = fields.Many2one('res.country', string='País de Nacimiento')
-    birth_city_id = fields.Many2one('res.state.city', string='Ciudad de Nacimiento')
-    curp = fields.Char('CURP', compute='_compute_curp', store=True)
+    birth_country_id = fields.Many2one('res.country', string='País de Nacimiento', default=lambda birth_country_id: 156)
+    # birth_city_id = fields.Many2one('res.state.city', string='Ciudad de Nacimiento')
+    curp = fields.Char('CURP')
 
     @api.onchange('course_id')
     def onchange_course(self):
@@ -42,34 +42,53 @@ class OpAdmission(models.Model):
             term_id = self.register_id.fees_term_id.id
         self.fees_term_id = term_id
 
-    @api.depends('birth_state_id', 'birth_country_id', 'birth_city_id')
-    def _compute_curp(self):
-        for record in self:
-            nombres = ''
-            datos = {'nombres': '',
-                     'paterno': False,
-                     'materno': False,
-                     'fecha': False,
-                     'genero': False,
-                     'estado': False
-                     }
-            if self.student_id:
-                if self.student_id.middle_name:
-                    nombres += self.student_id.first_name + ' ' + self.student_id.middle_name
-                else:
-                    nombres += self.student_id.first_name
-                datos = {'nombres': nombres,
-                        'paterno': self.student_id.last_name.split(' ')[0],
-                        'materno': self.student_id.last_name.split(' ')[1],
-                        'fecha': fields.Date().to_string(self.birth_date),
-                        'genero': self.gender,
-                        'estado': self.birth_state_id.name
-                        }
-            curp = ''
-            if datos['nombres'] != '' and datos['paterno'] and datos['materno'] and datos['fecha'] and datos['genero'] and datos['estado']:
-                curp = CalculeCURP(**datos).data
+    @api.onchange('birth_state_id')
+    def _onchange_birth_state_id(self):
+        if self.birth_state_id and self.birth_country_id and self.name and self.last_name and self.birth_date:
+            for record in self:
+                nombres = ''
+                datos = {'nombres': '',
+                         'paterno': False,
+                         'materno': False,
+                         'fecha': False,
+                         'genero': False,
+                         'estado': False
+                         }
+                if record.student_id:
+                    if record.student_id.middle_name:
+                        nombres += record.student_id.first_name + ' ' + record.student_id.middle_name
+                    else:
+                        nombres += record.student_id.first_name
+                    materno = ''
+                    if len(record.student_id.last_name.split(' ')) > 1:
+                        materno = record.student_id.last_name.split(' ')[1]
+                    datos = {'nombres': nombres,
+                            'paterno': record.student_id.last_name.split(' ')[0],
+                            'materno': materno,
+                            'fecha': fields.Date().to_string(record.birth_date),
+                            'genero': record.gender,
+                            'estado': record.birth_state_id.name
+                            }
+                elif not record.student_id:
+                    if record.middle_name:
+                        nombres += record.first_name + ' ' + record.middle_name
+                    else:
+                        nombres += record.first_name
+                    materno = ''
+                    if len(record.last_name.split(' ')) > 1:
+                        materno = record.last_name.split(' ')[1]
+                    datos = {'nombres': nombres,
+                            'paterno': record.last_name.split(' ')[0],
+                            'materno': materno,
+                            'fecha': fields.Date().to_string(record.birth_date),
+                            'genero': record.gender,
+                            'estado': record.birth_state_id.name
+                            }
+                curp = ''
+                if datos['nombres'] != '' and datos['paterno'] and datos['materno'] and datos['fecha'] and datos['genero'] and datos['estado']:
+                    curp = CalculeCURP(**datos).data
 
-            record.curp = curp
+                record.curp = curp
 
 
 class ResStateCity(models.Model):
@@ -398,7 +417,7 @@ class CalculeCURP(BaseGenerator):
     def genera(self):
         curp = self._dato_parcial
         # Agregar genero de la persona
-        curp += self.genero
+        curp += self.genero.capitalize()
         # Agregar clave de la entidad
         clave_estado = self.entidad_federativa(self.estado)
         curp += clave_estado

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="view_fees_terms_form_inherit" model="ir.ui.view">
+            <field name="name">op.fees.terms.form.inherit</field>
+            <field name="model">op.fees.terms</field>
+            <field name="inherit_id" ref="openeducat_fees.view_fees_terms_form"/>
+            <field name="arch" type="xml">
+                <field name="line_ids" position="before">
+                    <button name="calculate_fees_term_line" string="Distribuir %" type="object" class="oe_highlight"/>
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>

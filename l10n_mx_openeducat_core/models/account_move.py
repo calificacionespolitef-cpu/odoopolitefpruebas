@@ -56,11 +56,17 @@ class AccountMove(models.Model):
     @api.model_create_single
     def create(self, vals):
         valor = super(AccountMove, self).create(vals)
-        if vals['partner_id']:
-            partner = self.env['res.partner'].search([('id', '=', vals['partner_id'])])
+        if valor.move_type == 'out_invoice':
+            partner = self.env['res.partner'].search([('id', '=', valor.partner_id.id)])
             if len(self.env['op.student'].search([('partner_id', '=', partner.id)])) > 0:
                 # Agregar fee al historico de Pagos
-                self.env['op.student.fees.details'].create({'invoice_id': valor.id})
+                if len(valor.invoice_line_ids) > 0:
+                    self.env['op.student.fees.details'].create({'invoice_id': valor.id,
+                                                                'amount': valor.amount_total,
+                                                                'date': valor.invoice_date,
+                                                                'product_id': valor.invoice_line_ids[0].product_id.id,
+                                                                'student_id': self.env['op.student'].search([('partner_id', '=', partner.id)]).id,
+                                                                'state': 'invoice'})
         return valor
 
 
