@@ -61,13 +61,40 @@ class AccountMove(models.Model):
             if len(self.env['op.student'].search([('partner_id', '=', partner.id)])) > 0:
                 # Agregar fee al historico de Pagos
                 if len(valor.invoice_line_ids) > 0:
-                    self.env['op.student.fees.details'].create({'invoice_id': valor.id,
-                                                                'amount': valor.amount_total,
-                                                                'date': valor.invoice_date,
-                                                                'product_id': valor.invoice_line_ids[0].product_id.id,
-                                                                'student_id': self.env['op.student'].search([('partner_id', '=', partner.id)]).id,
-                                                                'state': 'invoice'})
+                    search_fee = self.env['op.student.fees.details'].search([('amount', '=', valor.amount_total),
+                                                                             ('product_id', '=', valor.invoice_line_ids[0].product_id.id),
+                                                                             ('student_id', '=', self.env['op.student'].search([('partner_id', '=', partner.id)]).id),
+                                                                             ('state', '=', 'invoice')])
+                    if len(search_fee) == 0:
+                        if valor.invoice_date != False:
+                            self.env['op.student.fees.details'].create({'invoice_id': valor.id,
+                                                                        'amount': valor.amount_total,
+                                                                        'date': valor.invoice_date,
+                                                                        'product_id': valor.invoice_line_ids[0].product_id.id,
+                                                                        'student_id': self.env['op.student'].search([('partner_id', '=', partner.id)]).id,
+                                                                        'state': 'invoice'})
         return valor
+
+    def write(self, vals):
+        write = super(AccountMove, self).write(vals)
+        if 'line_ids' in vals:
+            if self.move_type == 'out_invoice':
+                partner = self.env['res.partner'].search([('id', '=', self.partner_id.id)])
+                if len(self.env['op.student'].search([('partner_id', '=', partner.id)])) > 0:
+                    #Buscar si existe el fee
+                    fee = self.env['op.student.fees.details'].search([('invoice_id', '=', self.id)])
+                    # Agregar fee al historico de Pagos
+                    if len(self.invoice_line_ids) > 0 and len(fee) == 0:
+                        if self.invoice_date != False:
+                            self.env['op.student.fees.details'].create({'invoice_id': self.id,
+                                                                        'amount': self.amount_total,
+                                                                        'date': self.invoice_date,
+                                                                        'product_id': self.invoice_line_ids[
+                                                                            0].product_id.id,
+                                                                        'student_id': self.env['op.student'].search(
+                                                                            [('partner_id', '=', partner.id)]).id,
+                                                                        'state': 'invoice'})
+        return write
 
 
 class Product(models.Model):
@@ -136,7 +163,7 @@ class LoadPaymentBankFile(models.Model):
                 rows_no.append(r)
             else:
                 student = self.env['op.student'].search([('partner_id', '=', invoice.partner_id.id)])
-                journal_bank = self.env['account.journal'].search([('name', '=', 'Bank')], limit=1)
+                journal_bank = self.env['account.journal'].search([('type', '=', 'bank')], limit=1)
                 valores = {
                     'amount': r[2],
                     'currency_id': invoice.currency_id.id,

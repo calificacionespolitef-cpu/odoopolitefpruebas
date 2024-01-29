@@ -95,7 +95,9 @@ class OpAdmission(models.Model):
                         dict_val.update({
                             'date': date_now,
                         })
-                    val.append([0, False, dict_val])
+                    if dict_val['date'] != '':
+                        val.append([0, False, dict_val])
+                
                 record.student_id.write({
                     'fees_detail_ids': val
                 })

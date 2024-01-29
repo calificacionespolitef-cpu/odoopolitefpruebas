@@ -1,0 +1,39 @@
+<odoo>
+    <data>
+        <record id="wizard_student_other_pay_invoice_view" model="ir.ui.view">
+            <field name="name">wizard.student.other.pay.invoice.form</field>
+            <field name="model">wizard.student.other.pay.invoice</field>
+            <field name="arch" type="xml">
+                <form string="Invoice Other Products">
+                    <p class="oe_grey">Invoice other products</p>
+                    <separator string="Student" colspan="4"/>
+                    <field name="student_id" readonly="1"/>
+                    <separator string="Other data" colspan="4"/>
+                    <group>
+                        <field name="date_invoice"/>
+                        <field name="journal_id"/>
+                    </group>
+                    <group>
+                       <field name="product_ids"/>
+                    </group>
+                    <footer>
+                        <button string="Generate Invoices" name="do_invoices" type="object" default_focus="1"
+                                class="oe_highlight"/>
+                        or
+                        <button string="Cancel" class="oe_link" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="student_other_pay_invoice_view_act">
+            <field name="name">Invoice other products</field>
+            <field name="res_model">wizard.student.other.pay.invoice</field>
+            <field name="binding_view_types">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="binding_model_id" ref="model_op_student"/>
+        </record>
+
+    </data>
+</odoo>

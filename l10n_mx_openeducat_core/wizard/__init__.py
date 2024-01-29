@@ -31,3 +31,4 @@ from . import students_payment_voucher_report_wizard
 from . import students_pay_indv_voucher_report_wizard
 from . import students_send_mail_vouchers_wizard
 from . import student_send_mail_vouchers_wizard
+from . import students_other_payments_invoice_wizard
