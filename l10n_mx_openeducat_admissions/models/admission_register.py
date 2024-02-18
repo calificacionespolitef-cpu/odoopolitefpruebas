@@ -30,6 +30,12 @@ class OpAdmissionRegister(models.Model):
     fees_term_id = fields.Many2one('op.fees.terms', 'Fees Term')
     learning_levels_id = fields.Many2one('op.learning.levels', string='Learning Level', required=True)
 
+    @api.onchange('academic_years_id')
+    def _onchange_academic_years_id(self):
+        if self.academic_years_id:
+            self.start_date = self.academic_years_id.start_date
+            self.end_date = self.academic_years_id.end_date
+
 
 class RegistryFacultiesSubjects(models.Model):
     _name = 'op.registry.faculties.subjects'

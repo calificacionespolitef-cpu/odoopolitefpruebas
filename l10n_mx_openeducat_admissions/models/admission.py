@@ -41,6 +41,9 @@ class OpAdmission(models.Model):
         if self.register_id and self.register_id.fees_term_id:
             term_id = self.register_id.fees_term_id.id
         self.fees_term_id = term_id
+        batch = self.env['op.batch'].search([('course_id', '=', self.course_id.id)], order='id DESC', limit=1)
+        if len(batch) > 0:
+            self.batch_id = batch.id
 
     @api.onchange('birth_state_id')
     def _onchange_birth_state_id(self):
@@ -89,6 +92,13 @@ class OpAdmission(models.Model):
                     curp = CalculeCURP(**datos).data
 
                 record.curp = curp
+
+    @api.onchange('first_name', 'middle_name', 'last_name')
+    def _onchange_name(self):
+        if not self.middle_name:
+            self.name = str(self.last_name) + " " + str(self.first_name)
+        else:
+            self.name = str(self.last_name) + " " + str(self.first_name) + " " + str(self.middle_name)
 
 
 class ResStateCity(models.Model):

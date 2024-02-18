@@ -10,6 +10,9 @@
                     <field name="fees_term_id" required="1"/>
                     <field name="learning_levels_id"/>
                 </xpath>
+                <field name="academic_years_id" position="attributes">
+                    <attribute name="required">1</attribute>
+                </field>
             </field>
         </record>
 
@@ -142,11 +145,44 @@
                 <xpath expr="//form/sheet/notebook/page[@name='personal_detail']/group/field[@name='birth_date']" position="after">
                     <field name="birth_country_id"/>
                     <field name="birth_state_id" domain="[('country_id', '=', birth_country_id)]"/>
-<!--                    <field name="birth_city_id" domain="[('country_id', '=', birth_country_id), ('state_id', '=', birth_state_id)]"/>-->
                 </xpath>
                 <xpath expr="//form/sheet/notebook/page[@name='personal_detail']/group/field[@name='email']" position="after">
                     <field name="curp"/>
                 </xpath>
+                <xpath expr="//form/sheet/div/h1/table" position="replace">
+                    <table>
+                                    <tr>
+                                        <td>
+                                            <field name="last_name" placeholder="Last Name" required="1"
+                                                   style="padding-right:10px"
+                                                   attrs="{'readonly': [('state', '=', 'done')]}"/>
+                                        </td>
+                                        <td>
+                                            <field name="first_name" placeholder="First Name"
+                                                   style="padding-right:10px"/>
+                                        </td>
+                                        <td>
+                                            <field name="middle_name" placeholder="Middle Name" required="1"
+                                                   style="padding-right:10px"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                </xpath>
+                <field name="batch_id" position="attributes">
+                    <attribute name="required">1</attribute>
+                </field>
+                <field name="country_id" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </field>
+                <field name="phone" position="attributes">
+                    <attribute name="placeholder">Télefono 1</attribute>
+                    <attribute name="required">1</attribute>
+                </field>
+                <field name="mobile" position="attributes">
+                    <attribute name="placeholder">Télefono 2</attribute>
+                    <attribute name="required">1</attribute>
+                </field>
+
             </field>
         </record>
     </data>
