@@ -189,6 +189,7 @@ class LoadPaymentBankFile(models.Model):
                     new_lines += 1
                     rows_new.append(r)
                     payment = self.env['account.payment'].create(valores)
+
                     state_model = self.env['load.payment.bank.state.model'].create({'student_id': student.id,
                                                                                     'state': 'Nuevo',
                                                                                     'date': date,
@@ -202,6 +203,9 @@ class LoadPaymentBankFile(models.Model):
                         # counter = 0
                         if invoice.payment_state == 'not_paid':
                             payment.action_post()
+                            template = payment.env.ref('account.mail_template_data_payment_receipt',
+                                                       raise_if_not_found=False)
+                            template.sudo().send_mail(payment.id, force_send=True)
                             if payment.amount == invoice.amount_total:
                                 invoice.write({'payment_id': payment.id,
                                                'payment_state': 'paid'})
@@ -239,6 +243,9 @@ class LoadPaymentBankFile(models.Model):
                         # counter = 0
                         if invoice.payment_state == 'partial':
                             payment.action_post()
+                            template = payment.env.ref('account.mail_template_data_payment_receipt',
+                                                       raise_if_not_found=False)
+                            template.sudo().send_mail(payment.id, force_send=True)
                             # payments_patial = json.loads(
                             #     invoice.invoice_payments_widget)
                             # # invoice.write({'payment_id': payment.id,

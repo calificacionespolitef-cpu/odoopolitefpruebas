@@ -90,7 +90,9 @@ class WizardMigrateMultiStudents(models.Model):
                                                                          'name': apl.student_id.name,
                                                                          'fees': until_admission_register.product_id.lst_price,
                                                                          'mobile': apl.student_id.mobile,
-                                                                         'phone': apl.student_id.mobile
+                                                                         'phone': apl.student_id.mobile,
+                                                                         'discount': apl.discount,
+                                                                         'discount_type': apl.discount_type
                                                                          })
 
                         admission_apl.write({'state': 'admission'})

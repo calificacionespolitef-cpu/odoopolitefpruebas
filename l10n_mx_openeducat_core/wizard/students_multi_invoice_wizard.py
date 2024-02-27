@@ -101,6 +101,8 @@ class WizardOpStudentMultiInvoice(models.Model):
                     payment = self.env['account.payment'].create(vals)
                     if payment:
                         payment.action_post()
+                        template = payment.env.ref('account.mail_template_data_payment_receipt', raise_if_not_found=False)
+                        template.sudo().send_mail(payment.id, force_send=True)
                         for line in fee.invoice_id.line_ids:
                             line.write({'payment_id': payment.id})
                         fee.invoice_id.write({'payment_state': 'paid'})

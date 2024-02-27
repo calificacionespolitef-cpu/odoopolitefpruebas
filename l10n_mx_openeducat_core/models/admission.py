@@ -118,7 +118,8 @@ class OpAdmission(models.Model):
                         fees_detail.write({'before_payment_reference': reference})
                         fees_detail.invoice_id.write({'state': 'draft'})
                         fees_detail.invoice_id.write({'before_payment_reference': reference})
-                        fees_detail.invoice_id.write({'state': 'posted'})
+                        if record.discount_type == 'Permanente':
+                            fees_detail.invoice_id.write({'state': 'posted'})
             record.write({
                 'nbr': 1,
                 'state': 'done',
