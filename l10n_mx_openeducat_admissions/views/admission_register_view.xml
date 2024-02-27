@@ -161,13 +161,13 @@
                                                    attrs="{'readonly': [('state', '=', 'done')]}"/>
                                         </td>
                                         <td>
-                                            <field name="first_name" placeholder="First Name"
+                                            <field name="first_name" placeholder="Names"
                                                    style="padding-right:10px"/>
                                         </td>
-                                        <td>
-                                            <field name="middle_name" placeholder="Middle Name" required="1"
-                                                   style="padding-right:10px"/>
-                                        </td>
+<!--                                        <td>-->
+<!--                                            <field name="middle_name" placeholder="Middle Name" required="1"-->
+<!--                                                   style="padding-right:10px"/>-->
+<!--                                        </td>-->
                                     </tr>
                                 </table>
                 </xpath>
