@@ -60,7 +60,8 @@ class WizardGenerateMultiAdmissions(models.Model):
                 begin_letter = chr(ord(begin_letter)+1)
             begin_letter = adm.since_letter
             for i in range(0, contador+1):
-                object_register = self.env['op.admission.register'].create({'name': adm.name.name + ' - ' + begin_letter + ' - ' + adm.op_course_id.parent_id.name + ' / ' + self.academic_year_id.name,
+                object_register = self.env['op.admission.register'].create({'grade_order': 0,
+                                                                            'name': adm.name.name + ' - ' + begin_letter + ' - ' + adm.op_course_id.parent_id.name + ' / ' + self.academic_year_id.name,
                                                                             'fees_term_id': adm.fees_term_id.id,
                                                                             'course_id': adm.op_course_id.id,
                                                                             'start_date': self.start_date,

@@ -6,6 +6,9 @@
             <field name="model">op.admission.register</field>
             <field name="inherit_id" ref="openeducat_admission.view_op_admission_register_form"/>
             <field name="arch" type="xml">
+                <field name="name" position="before">
+                    <field name="grade_order"/>
+                </field>
                 <xpath expr="//field[@name='course_id']" position="after">
                     <field name="fees_term_id" required="1"/>
                     <field name="learning_levels_id"/>
@@ -182,7 +185,9 @@
                     <attribute name="placeholder">Télefono 2</attribute>
                     <attribute name="required">1</attribute>
                 </field>
-
+                <field name="discount" position="after">
+                    <field name="discount_type" attrs="{'invisible': [('discount', '>', 0.00)]}"/>
+                </field>
             </field>
         </record>
     </data>

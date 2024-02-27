@@ -26,7 +26,9 @@ from odoo.exceptions import ValidationError
 
 class OpAdmissionRegister(models.Model):
     _inherit = "op.admission.register"
+    _order = 'grade_order ASC'
 
+    grade_order = fields.Integer(string='No. Orden')
     fees_term_id = fields.Many2one('op.fees.terms', 'Fees Term')
     learning_levels_id = fields.Many2one('op.learning.levels', string='Learning Level', required=True)
 

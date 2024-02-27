@@ -33,6 +33,7 @@ class OpAdmission(models.Model):
     birth_country_id = fields.Many2one('res.country', string='País de Nacimiento', default=lambda birth_country_id: 156)
     # birth_city_id = fields.Many2one('res.state.city', string='Ciudad de Nacimiento')
     curp = fields.Char('CURP')
+    discount_type = fields.Selection([('Permanente', 'Permanente'), ('Temporal', 'Temporal')])
 
     @api.onchange('course_id')
     def onchange_course(self):
