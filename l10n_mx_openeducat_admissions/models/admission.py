@@ -94,12 +94,13 @@ class OpAdmission(models.Model):
 
                 record.curp = curp
 
-    @api.onchange('first_name', 'middle_name', 'last_name')
+    @api.onchange('first_name', 'last_name')
     def _onchange_name(self):
-        if not self.middle_name:
-            self.name = str(self.last_name) + " " + str(self.first_name)
-        else:
-            self.name = str(self.last_name) + " " + str(self.first_name) + " " + str(self.middle_name)
+        # if not self.middle_name:
+        #     self.name = str(self.last_name) + " " + str(self.first_name)
+        # else:
+        # self.name = str(self.last_name) + " " + str(self.first_name) + " " + str(self.middle_name)
+        self.name = str(self.last_name) + " " + str(self.first_name)
 
 
 class ResStateCity(models.Model):
