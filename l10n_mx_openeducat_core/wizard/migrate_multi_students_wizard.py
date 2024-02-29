@@ -94,9 +94,9 @@ class WizardMigrateMultiStudents(models.Model):
                                                                          'discount': apl.discount,
                                                                          'discount_type': apl.discount_type
                                                                          })
-
-                        admission_apl.write({'state': 'admission'})
-                        admission_apl.enroll_student()
+                        if admission_apl.discount_type == 'Permanente':
+                            admission_apl.write({'state': 'admission'})
+                            admission_apl.enroll_student()
                 else:
                     raise UserError(_('No existen registros de admision analogos para el grado especifico que desea migrar'))
 
