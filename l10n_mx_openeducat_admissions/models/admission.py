@@ -29,6 +29,7 @@ from odoo.exceptions import ValidationError, UserError
 class OpAdmission(models.Model):
     _inherit = 'op.admission'
 
+    register_id = fields.Many2one('op.admission.register', 'Admission Register', required=True)
     birth_state_id = fields.Many2one('res.country.state', string='Estado de nacimiento')
     birth_country_id = fields.Many2one('res.country', string='País de Nacimiento', default=lambda birth_country_id: 156)
     # birth_city_id = fields.Many2one('res.state.city', string='Ciudad de Nacimiento')
