@@ -328,7 +328,8 @@ class OpStudentFeesDetails(models.Model):
 class OpFeesTerms(models.Model):
     _inherit = "op.fees.terms"
 
-    percentage_interest = fields.Float('Interest (%)')
+    # percentage_interest = fields.Float('Interest (%)')
+    percentage_interest = fields.Selection([('Tiene', 'Tiene'), ('No tiene', 'No tiene')], string='Interés')
 
 
 class OpFeesTermsLine(models.Model):
@@ -348,74 +349,127 @@ class AccountEdiDocument(models.Model):
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
-    interest = fields.Boolean('Interest', compute='_compute_interest', default=False)
+    interest = fields.Boolean('Interest', default=False)
     interest_store = fields.Boolean('Interest Store', default=False)
 
-    def _compute_interest(self):
-        if self.invoice_date_due:
-            if self.invoice_date_due < fields.Date().today() and self.payment_state != 'paid' and not self.interest_store:
-                amount_interest = 0.0
-                for invoice_line in self.invoice_line_ids:
-                    product_id = invoice_line.product_id.id
-                    fees_terms = self.env['op.fees.terms'].search([('percentage_interest', '>', 0.0)])
-                    for term in fees_terms:
-                        for line in term.line_ids:
-                            for fees_line in line.fees_element_line:
-                                if fees_line.product_id.id == product_id:
-                                    amount_interest = invoice_line.price_unit * term.percentage_interest/100
-                # Create an invoice line with the required product Interes de demora
-                product = self.env['product.product'].search([('name', '=', 'Interes de demora')])
-                account_id = False
-                if product.property_account_income_id:
-                    account_id = product.property_account_income_id.id
-                if not account_id:
-                    account_id = product.categ_id.property_account_income_categ_id.id
-                if not account_id:
-                    raise UserError(
-                        _('There is no income account defined for this product: "%s".'
-                          'You may have to install a chart of account from Accounting'
-                          ' app, settings menu.') % product.name)
-                # Add one line per month late
-                invoice_date_due = fields.Date().from_string(self.invoice_date_due)
-                today = fields.Date().from_string(fields.Date().today())
-                diff_months = today - invoice_date_due
-                if diff_months.days/30 > 0.0:
-                    x = int(diff_months.days / 30)
-                    if diff_months.days/30 > 0.0:
-                        x = int((diff_months.days/30) + 1)
-                    line_elements = []
-                    while x >= 1:
-                        line_values = {'name': product.name,
-                                       # 'origin': student.gr_no,
-                                       'account_id': account_id,
-                                       'price_unit': amount_interest,
-                                       'quantity': 1.0,
-                                       'discount': False,
-                                       'product_uom_id': product.uom_id.id,
-                                       'product_id': product.id}
-                        line_elements.append((0, 0, line_values))
-                        x = x - 1
-                    self.write({'invoice_line_ids': line_elements})
-                self.interest = True
-                self.interest_store = True
-            elif self.interest_store:
-                self.interest = True
-                # Buscar la diferencia entre los productos ya puestos y el tiempo que hace del vencimiento
-                # para incorporar los nuevos productos INTERES DE DEMORA.
-                if self.invoice_date_due < fields.Date().today() and self.payment_state != 'paid':
+    # def _compute_interest(self):
+    #     if self.invoice_date_due:
+    #         if self.invoice_date_due < fields.Date().today() and self.payment_state != 'paid' and not self.interest_store:
+    #             amount_interest = 0.0
+    #             for invoice_line in self.invoice_line_ids:
+    #                 product_id = invoice_line.product_id.id
+    #                 fees_terms = self.env['op.fees.terms'].search([('percentage_interest', '=', 'Tiene')])
+    #                 for term in fees_terms:
+    #                     for line in term.line_ids:
+    #                         for fees_line in line.fees_element_line:
+    #                             if fees_line.product_id.id == product_id:
+    #                                 # amount_interest = invoice_line.price_unit * term.percentage_interest/100
+    #                                 amount_interest = line.late_interest
+    #             # Create an invoice line with the required product Interes de demora
+    #             product = self.env['product.product'].search([('name', '=', 'Interes de demora')])
+    #             account_id = False
+    #             if product.property_account_income_id:
+    #                 account_id = product.property_account_income_id.id
+    #             if not account_id:
+    #                 account_id = product.categ_id.property_account_income_categ_id.id
+    #             if not account_id:
+    #                 raise UserError(
+    #                     _('There is no income account defined for this product: "%s".'
+    #                       'You may have to install a chart of account from Accounting'
+    #                       ' app, settings menu.') % product.name)
+    #             # Add one line per month late
+    #             invoice_date_due = fields.Date().from_string(self.invoice_date_due)
+    #             today = fields.Date().from_string(fields.Date().today())
+    #             diff_months = today - invoice_date_due
+    #             if diff_months.days/30 > 0.0:
+    #                 x = int(diff_months.days / 30)
+    #                 if diff_months.days/30 > 0.0:
+    #                     x = int((diff_months.days/30) + 1)
+    #                 line_elements = []
+    #                 while x >= 1:
+    #                     line_values = {'name': product.name,
+    #                                    # 'origin': student.gr_no,
+    #                                    'account_id': account_id,
+    #                                    'price_unit': amount_interest,
+    #                                    'quantity': 1.0,
+    #                                    'discount': False,
+    #                                    'product_uom_id': product.uom_id.id,
+    #                                    'product_id': product.id}
+    #                     line_elements.append((0, 0, line_values))
+    #                     x = x - 1
+    #                 self.write({'invoice_line_ids': line_elements})
+    #             self.interest = True
+    #             self.interest_store = True
+    #         elif self.interest_store:
+    #             self.interest = True
+    #             # Buscar la diferencia entre los productos ya puestos y el tiempo que hace del vencimiento
+    #             # para incorporar los nuevos productos INTERES DE DEMORA.
+    #             if self.invoice_date_due < fields.Date().today() and self.payment_state != 'paid':
+    #                 amount_interest = 0.0
+    #                 count_invoice_line = 0
+    #                 for invoice_line in self.invoice_line_ids:
+    #                     product_id = invoice_line.product_id.id
+    #                     fees_terms = self.env['op.fees.terms'].search([('percentage_interest', '=', 'Tiene')])
+    #                     for term in fees_terms:
+    #                         for line in term.line_ids:
+    #                             for fees_line in line.fees_element_line:
+    #                                 if fees_line.product_id.id == product_id:
+    #                                     amount_interest = line.late_interest
+    #                                     # amount_interest = invoice_line.price_unit * term.percentage_interest / 100
+    #
+    #                     if invoice_line.product_id.name == 'Interes de demora':
+    #                         count_invoice_line += 1
+    #                 # Create an invoice line with the required product Interes de demora
+    #                 product = self.env['product.product'].search([('name', '=', 'Interes de demora')])
+    #                 account_id = False
+    #                 if product.property_account_income_id:
+    #                     account_id = product.property_account_income_id.id
+    #                 if not account_id:
+    #                     account_id = product.categ_id.property_account_income_categ_id.id
+    #                 if not account_id:
+    #                     raise UserError(
+    #                         _('There is no income account defined for this product: "%s".'
+    #                           'You may have to install a chart of account from Accounting'
+    #                           ' app, settings menu.') % product.name)
+    #
+    #                 invoice_date_due = fields.Date().from_string(self.invoice_date_due)
+    #                 today = fields.Date().from_string(fields.Date().today())
+    #                 diff_months = today - invoice_date_due
+    #
+    #                 if (diff_months.days/30) - count_invoice_line > 0:
+    #                     x = int(diff_months.days / 30) - count_invoice_line
+    #                     if (float(diff_months.days/30) - count_invoice_line) > 0.0:
+    #                         x = x + 1
+    #                     line_elements = []
+    #                     while x >= 1:
+    #                         line_values = {'name': product.name,
+    #                                        # 'origin': student.gr_no,
+    #                                        'account_id': account_id,
+    #                                        'price_unit': amount_interest,
+    #                                        'quantity': 1.0,
+    #                                        'discount': False,
+    #                                        'product_uom_id': product.uom_id.id,
+    #                                        'product_id': product.id}
+    #                         line_elements.append((0, 0, line_values))
+    #                         x = x - 1
+    #                     self.write({'invoice_line_ids': line_elements})
+    #         else:
+    #             self.interest = False
+
+    def _cron_interest_amount(self):
+        for record in self.search([('move_type', '=', 'out_invoice')], order='id DESC', limit=50):
+            if record.invoice_date_due and not record.interest_store:
+                if fields.Date().from_string(record.invoice_date_due) < fields.Date().from_string(fields.Date().today()) and record.payment_state != 'paid':
                     amount_interest = 0.0
-                    count_invoice_line = 0
-                    for invoice_line in self.invoice_line_ids:
+                    for invoice_line in record.invoice_line_ids:
                         product_id = invoice_line.product_id.id
-                        fees_terms = self.env['op.fees.terms'].search([('percentage_interest', '>', 0.0)])
+                        fees_terms = record.env['op.fees.terms'].search([('percentage_interest', '=', 'Tiene')])
                         for term in fees_terms:
                             for line in term.line_ids:
                                 for fees_line in line.fees_element_line:
                                     if fees_line.product_id.id == product_id:
-                                        amount_interest = invoice_line.price_unit * term.percentage_interest / 100
-
-                        if invoice_line.product_id.name == 'Interes de demora':
-                            count_invoice_line += 1
+                                        # amount_interest = invoice_line.price_unit * term.percentage_interest/100
+                                        amount_interest = line.late_interest
                     # Create an invoice line with the required product Interes de demora
                     product = self.env['product.product'].search([('name', '=', 'Interes de demora')])
                     account_id = False
@@ -428,15 +482,14 @@ class AccountMove(models.Model):
                             _('There is no income account defined for this product: "%s".'
                               'You may have to install a chart of account from Accounting'
                               ' app, settings menu.') % product.name)
-
-                    invoice_date_due = fields.Date().from_string(self.invoice_date_due)
+                    # Add one line per month late
+                    invoice_date_due = fields.Date().from_string(record.invoice_date_due)
                     today = fields.Date().from_string(fields.Date().today())
                     diff_months = today - invoice_date_due
-
-                    if (diff_months.days/30) - count_invoice_line > 0:
-                        x = int(diff_months.days / 30) - count_invoice_line
-                        if (float(diff_months.days/30) - count_invoice_line) > 0.0:
-                            x = x + 1
+                    if diff_months.days/30 > 0.0:
+                        x = int(diff_months.days / 30)
+                        if diff_months.days/30 > 0.0:
+                            x = int((diff_months.days/30) + 1)
                         line_elements = []
                         while x >= 1:
                             line_values = {'name': product.name,
@@ -449,9 +502,69 @@ class AccountMove(models.Model):
                                            'product_id': product.id}
                             line_elements.append((0, 0, line_values))
                             x = x - 1
-                        self.write({'invoice_line_ids': line_elements})
-            else:
-                self.interest = False
+                        record.write({'state': 'draft'})
+                        record.write({'invoice_line_ids': line_elements})
+                        record.write({'state': 'posted'})
+                    record.interest = True
+                    record.interest_store = True
+                elif record.interest_store:
+                    record.interest = True
+                    # Buscar la diferencia entre los productos ya puestos y el tiempo que hace del vencimiento
+                    # para incorporar los nuevos productos INTERES DE DEMORA.
+                    if record.invoice_date_due < fields.Date().today() and record.payment_state != 'paid':
+                        amount_interest = 0.0
+                        count_invoice_line = 0
+                        for invoice_line in record.invoice_line_ids:
+                            product_id = invoice_line.product_id.id
+                            fees_terms = self.env['op.fees.terms'].search([('percentage_interest', '=', 'Tiene')])
+                            for term in fees_terms:
+                                for line in term.line_ids:
+                                    for fees_line in line.fees_element_line:
+                                        if fees_line.product_id.id == product_id:
+                                            amount_interest = line.late_interest
+                                            # amount_interest = invoice_line.price_unit * term.percentage_interest / 100
+
+                            if invoice_line.product_id.name == 'Interes de demora':
+                                count_invoice_line += 1
+                        # Create an invoice line with the required product Interes de demora
+                        product = self.env['product.product'].search([('name', '=', 'Interes de demora')])
+                        account_id = False
+                        if product.property_account_income_id:
+                            account_id = product.property_account_income_id.id
+                        if not account_id:
+                            account_id = product.categ_id.property_account_income_categ_id.id
+                        if not account_id:
+                            raise UserError(
+                                _('There is no income account defined for this product: "%s".'
+                                  'You may have to install a chart of account from Accounting'
+                                  ' app, settings menu.') % product.name)
+
+                        invoice_date_due = fields.Date().from_string(record.invoice_date_due)
+                        today = fields.Date().from_string(fields.Date().today())
+                        diff_months = today - invoice_date_due
+
+                        if (diff_months.days/30) - count_invoice_line > 0:
+                            x = int(diff_months.days / 30) - count_invoice_line
+                            if (float(diff_months.days/30) - count_invoice_line) > 0.0:
+                                x = x + 1
+                            line_elements = []
+                            while x >= 1:
+                                line_values = {'name': product.name,
+                                               # 'origin': student.gr_no,
+                                               'account_id': account_id,
+                                               'price_unit': amount_interest,
+                                               'quantity': 1.0,
+                                               'discount': False,
+                                               'product_uom_id': product.uom_id.id,
+                                               'product_id': product.id}
+                                line_elements.append((0, 0, line_values))
+                                x = x - 1
+                            record.write({'state': 'draft'})
+                            record.write({'invoice_line_ids': line_elements})
+                            record.write({'state': 'posted'})
+                else:
+                    record.interest = False
+
 
 
 

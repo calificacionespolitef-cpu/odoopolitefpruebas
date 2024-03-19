@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="view_op_course_form_inherit" model="ir.ui.view">
+            <field name="name">op.course.form.inherit</field>
+            <field name="model">op.course</field>
+            <field name="inherit_id" ref="openeducat_core.view_op_course_form"/>
+            <field name="arch" type="xml">
+                <field name="parent_id" position="after">
+                    <field name="fees_term_id"/>
+                </field>
+                <field name="evaluation_type" position="after">
+                    <field name="product_id"/>
+                </field>
+            </field>
+        </record>
+
+    </data>
+</odoo>

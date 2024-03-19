@@ -60,6 +60,8 @@
         'wizard/student_send_mail_vouchers_wizard_view.xml',
 
         'wizard/students_other_payments_invoice_wizard_view.xml',
+
+        'views/course_view.xml',
     ],
     'demo': [],
     'installable': True,
