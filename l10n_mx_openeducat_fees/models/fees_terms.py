@@ -26,26 +26,14 @@ class OpFeesTermsLine(models.Model):
     _inherit = "op.fees.terms.line"
     _order = "due_date ASC"
 
+    late_interest = fields.Float(string='Interés demora')
+
 
 class OpFeesTerms(models.Model):
     _inherit = "op.fees.terms"
 
-    # name = fields.Char('Fees Terms', required=True)
-    # active = fields.Boolean('Active', default=True)
-    # fees_terms = fields.Selection([('fixed_days', 'Fixed Fees of Days'),
-    #                                ('fixed_date', 'Fixed Fees of Dates')],
-    #                               string='Term Type', default='fixed_days')
-    # note = fields.Text('Description')
-    # company_id = fields.Many2one('res.company', 'Company', required=True,
-    #                              default=lambda s: s.env.user.company_id)
-    # no_days = fields.Integer('No of Days')
-    # day_type = fields.Selection([('before', 'Before'), ('after', 'After')],
-    #                             'Type')
-    # line_ids = fields.One2many('op.fees.terms.line', 'fees_id', 'Terms')
-    # discount = fields.Float(string='Discount (%)',
-    #                         digits='Discount', default=0.0)
-
-    def calculate_fees_term_line(self):
+    @api.onchange('name')
+    def _onchange_name(self):
         fees_element_line = self.env['op.fees.element'].create({'product_id': 1,
                                                                 'value': 100})
         line = self.env['op.fees.terms.line'].create({'due_days': 0,
@@ -54,6 +42,7 @@ class OpFeesTerms(models.Model):
                                                       'fees_element_line': [(6, 0, [fees_element_line.id])]})
         self.line_ids = [(6, False, [line.id])]
 
+    def calculate_fees_term_line(self):
         return {
             'type': 'ir.actions.act_window',
             'name': _('Distribucion Porcentual'),
@@ -77,10 +66,3 @@ class OpFeesTerms(models.Model):
             raise exceptions.AccessError(
                 _("Fees terms must be divided as such sum up in 100%"))
         return res
-
-
-# class OpStudentCourseInherit(models.Model):
-#     _inherit = "op.student.course"
-#
-#     fees_term_id = fields.Many2one('op.fees.terms', string='Fees Term')
-#     fees_start_date = fields.Date('Fees Start Date')

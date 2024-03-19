@@ -9,6 +9,12 @@
                 <field name="line_ids" position="before">
                     <button name="calculate_fees_term_line" string="Distribuir %" type="object" class="oe_highlight"/>
                 </field>
+                <xpath expr="//form/sheet/field[@name='line_ids']/tree/field[@name='value']" position="before">
+                    <field name="late_interest"/>
+                </xpath>
+                <xpath expr="//form/sheet/field[@name='line_ids']/form/group/field[@name='value']" position="before">
+                    <field name="late_interest"/>
+                </xpath>
             </field>
         </record>
     </data>
