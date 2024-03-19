@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="view_op_admission_register_inherit_form" model="ir.ui.view">
+            <field name="name">op.admission.register.inherit.form</field>
+            <field name="model">op.admission.register</field>
+            <field name="inherit_id" ref="openeducat_admission.view_op_admission_register_form"/>
+            <field name="arch" type="xml">
+                <field name="name" position="before">
+                    <field name="grade_order"/>
+                </field>
+                <xpath expr="//field[@name='course_id']" position="after">
+                    <field name="fees_term_id" required="1"/>
+                    <field name="learning_levels_id"/>
+                </xpath>
+                <field name="academic_years_id" position="attributes">
+                    <attribute name="required">1</attribute>
+                </field>
+            </field>
+        </record>
+
+        <record id="view_op_admission_register_inherit_tree" model="ir.ui.view">
+            <field name="name">op.admission.register.inherit.tree</field>
+            <field name="model">op.admission.register</field>
+            <field name="inherit_id" ref="openeducat_admission.view_op_admission_register_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='name']" position="before">
+                    <field name="academic_years_id"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_op_admission_register_inherit_search" model="ir.ui.view">
+            <field name="name">op.admission.register.inherit.search</field>
+            <field name="model">op.admission.register</field>
+            <field name="inherit_id" ref="openeducat_admission.view_op_admission_register_search"/>
+            <field name="arch" type="xml">
+                <xpath expr="//group/filter[@name='group_by_adm_reg_course_id']" position="before">
+                    <filter string="Academic year" name="group_by_adm_academic_year_id"
+                                domain="[]" context="{'group_by':'academic_years_id'}"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_op_registry_faculties_subjects_tree" model="ir.ui.view">
+            <field name="name">op.registry.faculties.subjects.tree</field>
+            <field name="model">op.registry.faculties.subjects</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <tree string="Registry of Subject/Faculties">
+                    <field name="op_admission_register_id"/>
+                    <field name="faculties_subject_assignment_ids"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_op_registry_faculties_subjects_form" model="ir.ui.view">
+            <field name="name">op.registry.faculties.subjects.form</field>
+            <field name="model">op.registry.faculties.subjects</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Registry of Subject/Faculties">
+                    <sheet>
+                        <group>
+                            <field name="op_admission_register_id"/>
+                            <field name="faculties_subject_assignment_ids">
+                                <tree editable="bottom">
+                                    <field name="subject_id"/>
+                                    <field name="faculty_id"/>
+                                </tree>
+                            </field>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_op_registry_faculties_subjects_search" model="ir.ui.view">
+            <field name="name">op.registry.faculties.subjects.search</field>
+            <field name="model">op.registry.faculties.subjects</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <search string="Registry of Subject/Faculties">
+                    <field name="op_admission_register_id"/>
+                    <newline/>
+                    <group expand="0" string="Group By...">
+                        <filter string="Admission" name="group_by_admission_register_id"
+                                domain="[]" context="{'group_by':'op_admission_register_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="act_open_op_registry_faculties_subjects_view">
+            <field name="name">Subject/Faculties</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">op.registry.faculties.subjects</field>
+            <field name="view_mode">tree,form,pivot,graph</field>
+            <field name="view_id" ref="view_op_registry_faculties_subjects_tree"/>
+        </record>
+
+        <!--Learning Levels-->
+        <record id="view_op_learning_levels_tree" model="ir.ui.view">
+            <field name="name">op.learning.levels.tree</field>
+            <field name="model">op.learning.levels</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <tree string="Learning Levels">
+                    <field name="order"/>
+                    <field name="name"/>
+                    <field name="code_for_payment"/>
+<!--                    <field name="evaluation_type_id"/>-->
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_op_learning_levels_form" model="ir.ui.view">
+            <field name="name">op.learning.levels.form</field>
+            <field name="model">op.learning.levels</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Learning Levels">
+                    <sheet>
+                        <group>
+                            <field name="order"/>
+                            <field name="name"/>
+                            <field name="code_for_payment"/>
+<!--                            <field name="evaluation_type_id"/>-->
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_op_learning_levels_search" model="ir.ui.view">
+            <field name="name">op.learning.levels.search</field>
+            <field name="model">op.learning.levels</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <search string="Learning Levels">
+                    <field name="name"/>
+<!--                    <field name="evaluation_type_id"/>-->
+                </search>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="act_open_op_learning_levels_view">
+            <field name="name">Learning Levels</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">op.learning.levels</field>
+            <field name="view_mode">tree,form</field>
+            <field name="view_id" ref="view_op_learning_levels_tree"/>
+        </record>
+
+        <record id="view_op_admission_form_inherit" model="ir.ui.view">
+            <field name="name">op.admission.form.inherit</field>
+            <field name="model">op.admission</field>
+            <field name="inherit_id" ref="openeducat_admission.view_op_admission_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form/sheet/notebook/page[@name='personal_detail']/group/field[@name='birth_date']" position="after">
+                    <field name="birth_country_id"/>
+                    <field name="birth_state_id" domain="[('country_id', '=', birth_country_id)]"/>
+                </xpath>
+                <xpath expr="//form/sheet/notebook/page[@name='personal_detail']/group/field[@name='email']" position="after">
+                    <field name="curp"/>
+                </xpath>
+                <xpath expr="//form/sheet/div/h1/table" position="replace">
+                    <table>
+                                    <tr>
+                                        <td>
+                                            <field name="last_name" placeholder="Last Name" required="1"
+                                                   style="padding-right:10px"
+                                                   attrs="{'readonly': [('state', '=', 'done')]}"/>
+                                        </td>
+                                        <td>
+                                            <field name="first_name" placeholder="Names"
+                                                   style="padding-right:10px"/>
+                                        </td>
+<!--                                        <td>-->
+<!--                                            <field name="middle_name" placeholder="Middle Name" required="1"-->
+<!--                                                   style="padding-right:10px"/>-->
+<!--                                        </td>-->
+                                    </tr>
+                                </table>
+                </xpath>
+                <field name="batch_id" position="attributes">
+                    <attribute name="required">1</attribute>
+                </field>
+                <field name="country_id" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </field>
+                <field name="phone" position="attributes">
+                    <attribute name="placeholder">Télefono 1</attribute>
+                    <attribute name="required">1</attribute>
+                </field>
+                <field name="mobile" position="attributes">
+                    <attribute name="placeholder">Télefono 2</attribute>
+                    <attribute name="required">1</attribute>
+                </field>
+                <field name="discount" position="after">
+                    <field name="discount_type" attrs="{'invisible': [('discount', '=', 0.00)], 'required': [('discount', '>', 0.00)]}"/>
+                </field>
+                <field name="register_id" position="replace">
+                    <field name="register_id"/>
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>

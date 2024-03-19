@@ -1,0 +1,52 @@
+<odoo>
+    <data>
+        <record id="generate_multi_admissions_view" model="ir.ui.view">
+            <field name="name">wizard.generate.multi.admissions.form</field>
+            <field name="model">wizard.generate.multi.admissions</field>
+            <field name="arch" type="xml">
+                <form string="Multi Admissions Generation">
+                    <p class="oe_grey">Create various admissions in one way with wizard data</p>
+                    <separator string="General Information" colspan="4"/>
+                    <group>
+                        <field name="academic_year_id"/>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                        <field name="no_of_grades"/>
+                    </group>
+                    <separator string="Specific Admissions Information" colspan="4"/>
+                    <group>
+                        <field name="multi_grade_admission_ids">
+                            <tree string="Admissions Information" editable="bottom">
+                                <field name="name"/>
+                                <field name="since_letter"/>
+                                <field name="until_letter"/>
+                                <field name="op_course_id"/>
+                                <field name="fees_term_id"/>
+                                <field name="product_id"/>
+                            </tree>
+                        </field>
+                    </group>
+                    <footer>
+                        <button string="Generate Admissions" name="do_multi_admissions" type="object" default_focus="1"
+                                class="oe_highlight"/>
+                        or
+                        <button string="Cancel" class="oe_link" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="generate_multi_admissions_view_act">
+            <field name="name">Generate Multi Admissions</field>
+            <field name="res_model">wizard.generate.multi.admissions</field>
+            <field name="binding_view_types">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+<!--            <field name="binding_model_id" ref="model_op_student"/>-->
+        </record>
+
+        <menuitem id="l10n_mx_openeducat_adm_generate_multi_admissions_menu" name="Generate Multi Admissions"
+                  action="generate_multi_admissions_view_act" parent="openeducat_admission.menu_op_admission_submenu" sequence="11"/>
+
+    </data>
+</odoo>
