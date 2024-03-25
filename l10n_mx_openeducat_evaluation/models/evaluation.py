@@ -165,7 +165,6 @@ class OpEvaluationToFaculties(models.Model):
                                 vals.append(adm.id)
         self.subject_ids = self.env['op.subject'].search([('id', 'in', vals)])
 
-    @api.depends('academic_year_id')
     def compute_schedule_ids(self):
         today = fields.Date().today()
         evaluation_schedules = self.env['op.evaluation.schedule'].search(['|', ('test_date', '=', today),
@@ -251,7 +250,7 @@ class OpEvaluationToFaculties(models.Model):
 
     @api.model
     def search(self, args, offset=0, limit=None, order=None, count=False):
-        if self.env.user.has_group('openeducat_core.group_op_back_office_admin'):
+        if self.env.user.has_group('openeducat_core.group_op_back_office_admin') or self.env.user.has_group('openeducat_core.group_op_back_office'):
             return super(OpEvaluationToFaculties, self).search(args, offset, limit, order, count)
         else:
             return super(OpEvaluationToFaculties, self).search([('faculty_id', '=', self._default_faculty().id)], offset, limit, order, count)
