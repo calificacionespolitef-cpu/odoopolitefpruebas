@@ -32,7 +32,7 @@
             <field name="target">new</field>
         </record>
 
-        <menuitem id="l10n_mx_openeducat_core_reports_income_openeducat_menu" name="Incomes" action="income_openeducat_report_view_act" parent="openeducat_core.menu_op_report_main" sequence="22"/>
+        <menuitem id="l10n_mx_openeducat_core_reports_income_openeducat_menu" name="Incomes" action="income_openeducat_report_view_act" parent="openeducat_core.menu_op_report_main" sequence="22" groups="base.group_system"/>
 
     </data>
 </odoo>
