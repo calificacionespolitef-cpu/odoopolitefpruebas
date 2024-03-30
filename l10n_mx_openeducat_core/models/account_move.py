@@ -125,7 +125,7 @@ class LoadPaymentBankFile(models.Model):
         for item in list_of_sheetindex:
             sheet = workbook.sheet_by_name(item)
             # for rowx, row in enumerate(map(sheet.row, range(sheet.nrows)), 1):
-            for row in range(16, sheet.nrows):
+            for row in range(15, sheet.nrows):
                 values = []
                 for colx in range(0, 3):
                     if colx == 0:

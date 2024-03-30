@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import time
-from odoo import api, models, _
+from odoo import api, models, _, fields
 from odoo.exceptions import UserError
 from odoo.tools import float_is_zero
 from datetime import datetime
@@ -49,7 +49,8 @@ class ReportStudentsDebts(models.AbstractModel):
                                 adeudo = 0.00
                                 for pending in student.pending_payment_ids:
                                     if pending.product_id.id == adm_reg.product_id.id:
-                                        adeudo += pending.invoice_id.amount_total
+                                        if pending.invoice_id.invoice_date_due <= fields.Date().today():
+                                            adeudo += pending.invoice_id.amount_total
                                 if adeudo > 0.0:
                                     students_list.append({'name': student.name,
                                                           # 'matricula': ar.application_number,
@@ -62,7 +63,8 @@ class ReportStudentsDebts(models.AbstractModel):
                                 adeudo = 0.00
                                 for pending in student.pending_payment_ids:
                                     if pending.product_id.id == adm_reg.product_id.id:
-                                        adeudo += pending.invoice_id.amount_total
+                                        if pending.invoice_id.invoice_date_due <= fields.Date().today():
+                                            adeudo += pending.invoice_id.amount_total
                                 if adeudo > 0.0:
                                     students_list.append({'name': student.name,
                                                           'matricula': student.gr_no,
