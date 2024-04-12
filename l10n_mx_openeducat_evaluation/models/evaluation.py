@@ -166,7 +166,7 @@ class OpEvaluationToFaculties(models.Model):
         self.subject_ids = self.env['op.subject'].search([('id', 'in', vals)])
 
     def compute_schedule_ids(self):
-        today = fields.Date().today()
+        today = fields.Date().to_string(fields.Date().today())
         evaluation_schedules = self.env['op.evaluation.schedule'].search(['|', ('test_date', '=', today),
                                                                           ('correction_date', '=', today)])
         self.evaluation_schedule_ids = evaluation_schedules
