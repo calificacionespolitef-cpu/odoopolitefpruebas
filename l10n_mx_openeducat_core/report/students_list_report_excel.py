@@ -67,22 +67,23 @@ class ReportStudentsListReporttView(models.AbstractModel):
             if admission.state == 'done':
                 student_obj = self.env['op.student'].search([('id', '=', admission.student_id.id), ('state', 'not in', ['Egresado', 'Baja definitiva'])])
 
-                sheet.write(row, col, no, data_row_style)
-                sheet.write(row, col+1, student_obj.gr_no, data_row_style)
-                sheet.merge_range(row, col+2, row, col+3, student_obj.name, data_row_style)
-                sheet.write(row, col + 4, ' ', data_row_style)
-                sheet.write(row, col + 5, ' ', data_row_style)
-                sheet.write(row, col + 6, ' ', data_row_style)
-                sheet.write(row, col + 7, ' ', data_row_style)
-                sheet.write(row, col + 8, ' ', data_row_style)
-                sheet.write(row, col + 9, ' ', data_row_style)
-                sheet.write(row, col + 10, ' ', data_row_style)
-                sheet.write(row, col + 11, ' ', data_row_style)
-                sheet.write(row, col + 12, ' ', data_row_style)
-                sheet.write(row, col + 13, ' ', data_row_style)
+                if len(student_obj) > 0:
+                    sheet.write(row, col, no, data_row_style)
+                    sheet.write(row, col+1, student_obj.gr_no, data_row_style)
+                    sheet.merge_range(row, col+2, row, col+3, student_obj.name, data_row_style)
+                    sheet.write(row, col + 4, ' ', data_row_style)
+                    sheet.write(row, col + 5, ' ', data_row_style)
+                    sheet.write(row, col + 6, ' ', data_row_style)
+                    sheet.write(row, col + 7, ' ', data_row_style)
+                    sheet.write(row, col + 8, ' ', data_row_style)
+                    sheet.write(row, col + 9, ' ', data_row_style)
+                    sheet.write(row, col + 10, ' ', data_row_style)
+                    sheet.write(row, col + 11, ' ', data_row_style)
+                    sheet.write(row, col + 12, ' ', data_row_style)
+                    sheet.write(row, col + 13, ' ', data_row_style)
 
-                no = no + 1
-                row = row + 1
+                    no = no + 1
+                    row = row + 1
         #
         # contadores = [0] * 10
         #

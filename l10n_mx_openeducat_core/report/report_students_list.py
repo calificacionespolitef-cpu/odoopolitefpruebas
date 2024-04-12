@@ -31,12 +31,13 @@ class ReportStudentsList(models.AbstractModel):
         for admission in admission_register.admission_ids:
             if admission.state == 'done':
                 student_obj = self.env['op.student'].search([('id', '=', admission.student_id.id), ('state', 'not in', ['Egresado', 'Baja definitiva'])])
-                student_dict = {'numero': no,
-                                'matricula': student_obj.gr_no,
-                                'nombre_estudiante': student_obj.name}
+                if len(student_obj) > 0:
+                    student_dict = {'numero': no,
+                                    'matricula': student_obj.gr_no,
+                                    'nombre_estudiante': student_obj.name}
 
-                students_list.append(student_dict)
-                no = no + 1
+                    students_list.append(student_dict)
+                    no = no + 1
 
         docs = students_list
         return {
