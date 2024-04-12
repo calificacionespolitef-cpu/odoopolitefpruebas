@@ -30,7 +30,7 @@ class ReportStudentsList(models.AbstractModel):
         no = 1
         for admission in admission_register.admission_ids:
             if admission.state == 'done':
-                student_obj = self.env['op.student'].search([('id', '=', admission.student_id.id)])
+                student_obj = self.env['op.student'].search([('id', '=', admission.student_id.id), ('state', 'not in', ['Egresado', 'Baja definitiva'])])
                 student_dict = {'numero': no,
                                 'matricula': student_obj.gr_no,
                                 'nombre_estudiante': student_obj.name}
