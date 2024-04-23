@@ -425,7 +425,7 @@
                                    domain="[('id','in',subject_ids)]"/>
                             <field name="evaluation_schedule_ids" invisible="1"/>
                             <field name="evaluation_schedule_id"
-                                   domain="[('subject_id','=',subject_id),('id', 'in', evaluation_schedule_ids)]"/>
+                                   domain="[('subject_id','=',subject_id)]"/>
                         </group>
                         <group>
                             <notebook>
