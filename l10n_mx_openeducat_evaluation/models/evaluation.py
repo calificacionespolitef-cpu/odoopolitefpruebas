@@ -47,6 +47,7 @@ class OpeneducatSubjectEvaluations(models.Model):
     extra = fields.Boolean(string='Extraordinary')
     op_evaluation_id = fields.Many2one('op.evaluation')
     evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Tipo')
+    sent = fields.Boolean(default=False)
 
 
 class OpeneducatEvaluation(models.Model):
@@ -64,6 +65,23 @@ class OpeneducatEvaluation(models.Model):
         else:
             vals_list['description'] = 'A mano'
         evaluation = super(OpeneducatEvaluation, self).create(vals_list)
+        # Check at Home
+        mail_server_id = self.env['ir.mail.server'].search([], limit=1)
+        for subject in evaluation.op_subject_evaluation_ids:
+            if not subject.sent:
+                mail_values = {
+                    'email_from': self.env.user.mail,
+                    'reply_to': self.env.user.mail,
+                    'email_to': self.student_id.email,
+                    'subject': 'Registro de Notas',
+                    'body_html': '<p>Se ha registrado una nota correspondiente a la asignatura %s, el registro es de %s.</p>' % (subject.subject_id.name, subject.evaluation),
+                    'notification': True,
+                    'auto_delete': True,
+                    'mail_server_id': mail_server_id.id,
+                }
+                mail = self.env['mail.mail'].sudo().create(mail_values)
+                mail.send()
+                subject.sent = True
         # # Crear los archivos analogos en la evaluacion para profesores.
         # existe_eval_profesor = self.env['op.evaluation.to.faculties'].search([
         #     ('faculty_id', '=', evaluation.faculty_id.id),
@@ -173,7 +191,7 @@ class OpEvaluationToFaculties(models.Model):
         if len(evaluation_schedules) > 0:
             self.state = 'En Fecha'
         else:
-            self.state = 'Fuera de Fecha'
+            self.state = 'En Fecha'
 
     @api.onchange('academic_year_id', 'faculty_id')
     def _onchange_admission_register_ids(self):
