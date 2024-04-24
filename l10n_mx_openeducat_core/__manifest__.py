@@ -29,7 +29,7 @@
     'complexity': "easy",
     'author': 'Hd Corp',
     'depends': ['openeducat_core', 'openeducat_fees', 'account', 'account_payment',
-                'openeducat_fees_custom', 'account_edi', 'report_xlsx', 'l10n_mx_openeducat_admissions'],
+                'openeducat_fees_custom', 'account_edi', 'report_xlsx', 'l10n_mx_openeducat_admissions', 'product'],
     'data': [
         # 'security/op_security.xml',
         # 'security/ir.model.access.csv',
@@ -62,6 +62,9 @@
         'wizard/students_other_payments_invoice_wizard_view.xml',
 
         'views/course_view.xml',
+
+        'wizard/student_individual_boleta_report_wizard_view.xml',
+        'report/report_indv_student_boleta_notas.xml'
     ],
     'demo': [],
     'installable': True,

@@ -166,6 +166,7 @@ class WizardMassiveChangeStatusReport(models.Model):
 
     @api.onchange('apply_filters_var')
     def _onchange_apply_filters_var(self):
+        students_id = []
         if self.apply_filters_var:
             vals = []
             if self.validate_filters():
@@ -185,27 +186,33 @@ class WizardMassiveChangeStatusReport(models.Model):
                                 if evalua.academic_year_id.id == self.academic_year_id.id:
                                     for subject in evalua.op_subject_evaluation_ids:
                                         if subject.evaluation < 60:
-                                            vals.append((0, 0, {'student_id': stud.id,
-                                                                'admission_id': evalua.admission_register_ids,
-                                                                'subject_id': subject.subject_id.id,
-                                                                'company_id': stud.partner_id.id}))
+                                            if stud.id not in students_id:
+                                                vals.append((0, 0, {'student_id': stud.id,
+                                                                    'admission_id': evalua.admission_register_ids,
+                                                                    'subject_id': subject.subject_id.id,
+                                                                    'company_id': stud.partner_id.id}))
+                                                students_id.append(stud.id)
                     else:
                         for stud in students_state:
                             for evalua in stud.op_evaluation_ids:
                                 if evalua.academic_year_id.id == self.academic_year_id.id:
                                     for subject in evalua.op_subject_evaluation_ids:
                                         if subject.evaluation < 60:
-                                            vals.append((0, 0, {'student_id': stud.id,
-                                                                'admission_id': evalua.admission_register_ids,
-                                                                'subject_id': subject.subject_id.id,
-                                                                'company_id': stud.partner_id.id}))
+                                            if stud.id not in students_id:
+                                                vals.append((0, 0, {'student_id': stud.id,
+                                                                    'admission_id': evalua.admission_register_ids,
+                                                                    'subject_id': subject.subject_id.id,
+                                                                    'company_id': stud.partner_id.id}))
+                                                students_id.append(stud.id)
 
                 if len(vals) == 0 and self.amount_owed and self.sign_amount_owed:
                     for student in students_owed:
-                        vals.append((0, 0, {'student_id': student.id,
-                                            'admission_id': False,
-                                            'subject_id': False,
-                                            'company_id': student.partner_id.id}))
+                        if student.id not in students_id:
+                            vals.append((0, 0, {'student_id': student.id,
+                                                'admission_id': False,
+                                                'subject_id': False,
+                                                'company_id': student.partner_id.id}))
+                            students_id.append(student.id)
 
             self.students_affected_ids = [(5, 0, 0)]
             self.students_affected_ids = vals

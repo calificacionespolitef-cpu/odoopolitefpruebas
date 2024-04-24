@@ -40,6 +40,12 @@ class WizardMigrateOneStudent(models.Model):
     inscription_date = fields.Date(string='Inscription Date', required=True)
 
     def migrate_student_admissions(self):
+        # Buscar aplicacion en el since
+        aplicant = ''
+        for apl in self.since_admission_register_id.admission_ids:
+            if apl.student_id.id == self.student_id.id:
+                aplicant = apl
+
         admission_apl = self.env['op.admission'].create({'register_id': self.until_admission_register_id.id,
                                                          'application_date': self.until_admission_register_id.start_date,
                                                          'admission_date': self.inscription_date,
@@ -54,10 +60,19 @@ class WizardMigrateOneStudent(models.Model):
                                                          'birth_date': self.student_id.birth_date,
                                                          'email': self.student_id.email,
                                                          'gender': self.student_id.gender,
-                                                         'name': self.student_id.name
+                                                         'name': self.student_id.name,
+                                                         'fees': self.until_admission_register_id.product_id.lst_price,
+                                                         'mobile': self.student_id.mobile,
+                                                         'phone': self.student_id.mobile,
+                                                         'discount': 0.00,
+                                                         'discount_type': False
                                                          })
+        if aplicant != '':
+             admission_apl.write({'discount': aplicant.discount,
+                                  'discount_type': aplicant.discount_type})
 
-        admission_apl.write({'state': 'done'})
+        if admission_apl.discount_type == 'Permanente':
+            admission_apl.write({'state': 'done'})
 
         return True
 

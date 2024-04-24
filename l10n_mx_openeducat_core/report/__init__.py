@@ -29,3 +29,4 @@ from . import masive_change_status_report_excel
 from . import report_masive_change_status
 from . import report_students_payment_voucher
 from . import report_indv_students_payment_voucher
+from . import report_indv_student_boleta_notas

@@ -100,6 +100,12 @@ class AccountMove(models.Model):
 class Product(models.Model):
     _inherit = "product.product"
 
+    code_for_payment = fields.Char(string='Payment Code', related='product_tmpl_id.code_for_payment')
+
+
+class ProductTemplate(models.Model):
+    _inherit = "product.template"
+
     code_for_payment = fields.Char(string='Payment Code')
 
 
