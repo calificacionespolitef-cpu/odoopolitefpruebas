@@ -159,8 +159,9 @@ class OpEvaluationToFaculties(models.Model):
         valores = []
         if self.admission_register_id:
             for student in self.admission_register_id.admission_ids:
-                valores.append((0, 0, {'student_id': student.student_id.id,
-                                       'grade': 0.0}))
+                if student.student_id.state == 'Activo':
+                    valores.append((0, 0, {'student_id': student.student_id.id,
+                                           'grade': 0.0}))
         self.student_grades_ids = [(5, 0, 0)]
         self.student_grades_ids = valores
 
@@ -191,7 +192,7 @@ class OpEvaluationToFaculties(models.Model):
         if len(evaluation_schedules) > 0:
             self.state = 'En Fecha'
         else:
-            self.state = 'En Fecha'
+            self.state = 'Fuera de Fecha'
 
     @api.onchange('academic_year_id', 'faculty_id')
     def _onchange_admission_register_ids(self):
@@ -316,6 +317,7 @@ class OpSubject(models.Model):
     _inherit = 'op.subject'
 
     op_eval_to_fac_id = fields.Many2one('op.evaluation.to.faculties')
+    abreviatura = fields.Char(string='Abreviatura', size=4, required=True)
     # subject_eval_limit_id = fields.Many2one('op.subject.evaluation.limits')
 
 

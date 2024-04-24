@@ -13,12 +13,15 @@
     'version': '0.1',
     'depends': ['openeducat_evaluation', 'l10n_mx_openeducat_core', 'l10n_mx_openeducat_admissions'],
     'data': [
-        # 'security/ir.model.access.csv',
+        'security/ir.model.access.csv',
         'views/student_inherit_forms_view.xml',
         'views/evaluation_form_views.xml',
         'wizard/generate_evaluation_schedule_wizard_view.xml',
         'wizard/capture_masive_evaluation_wizard_view.xml',
+        'wizard/boleta_calificaciones_report_wizard_view.xml',
         'report/report_excel.xml',
+        'report/report_menu.xml',
+        'report/report_boleta_calificaciones.xml',
         'wizard/template_evaluation_openeducat_report_wizard_view.xml',
     ],
 

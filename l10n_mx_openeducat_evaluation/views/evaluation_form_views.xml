@@ -1,89 +1,6 @@
 <odoo>
     <data>
 
-
-<!--        <record id="openeducat_evaluation_view_form" model="ir.ui.view">-->
-<!--            <field name="name">Evaluation form</field>-->
-<!--            <field name="model">op.evaluation</field>-->
-<!--            <field name="arch" type="xml">-->
-<!--                <form string="Evaluation">-->
-<!--                    <header groups="base.group_user">-->
-<!--                        <button name="act_publish" states="draft"-->
-<!--                                type="object" string="Publish"-->
-<!--                                class="oe_highlight"-->
-<!--                                groups="openeducat_core.group_op_faculty"-->
-<!--                        />-->
-<!--                        <button name="act_set_to_draft" states="publish"-->
-<!--                                type="object" string="Set to Draft"-->
-<!--                                class="oe_highlight"-->
-<!--                                groups="openeducat_core.group_op_faculty"-->
-<!--                        />-->
-<!--                        <button name="act_cancel" states="publish"-->
-<!--                                type="object" string="Cancel"-->
-<!--                                groups="openeducat_core.group_op_faculty"-->
-<!--                        />-->
-<!--                        <button name="act_load_students"-->
-<!--                                type="object" string="Load Students"-->
-<!--                                class="oe_highlight"-->
-<!--                                attrs="{'invisible':[('state','!=','draft')]}"-->
-<!--                                groups="openeducat_core.group_op_faculty"-->
-<!--                        />-->
-<!--                        <field name="state" widget="statusbar" statusbar_visible="draft,publish,finish"/>-->
-<!--                    </header>-->
-<!--                    <sheet>-->
-<!--                        <div>-->
-<!--                            <h1>-->
-<!--                                <field name="name" placeholder="Evaluation Name"-->
-<!--                                       attrs="{'readonly':[('state','!=','draft')]}"-->
-<!--                                       style="width: 100%"/>-->
-<!--                            </h1>-->
-<!--                        </div>-->
-<!--                        <group colspan="4" col="4">-->
-<!--                            <field name="type" attrs="{'readonly':[('state','!=','draft')]}"/>-->
-<!--                            <field name="course_id" attrs="{'readonly':[('state','!=','draft')]}"/>-->
-<!--                            <field name="academic_year_id" attrs="{'readonly':[('state','!=','draft')]}"/>-->
-<!--                            <field name="faculty_id" attrs="{'readonly':[('state','!=','draft')]}"/>-->
-<!--                            <field name="batch_id" context="{'course_id': course_id,'get_parent_batch':1}"-->
-<!--                                   attrs="{'readonly':[('state','!=','draft')]}"/>-->
-<!--                            <field name="admission_register_ids" widget="many2many_tags"-->
-<!--                                   attrs="{'readonly':[('state','!=','draft')]}"/>-->
-<!--                            <field name="subject_ids" attrs="{'readonly':[('state','!=','draft')]}"-->
-<!--                                   widget="many2many_tags" readonly="1"/>-->
-<!--                            <field name="description" attrs="{'readonly':[('state','!=','draft')]}"-->
-<!--                                   colspan="4"/>-->
-<!--                        </group>-->
-<!--                        <notebook colspan="4">-->
-<!--                            <page name="eval_lines" string="Studen Evaluations"-->
-<!--                                  attrs="{'invisible':[('type','!=','by_course')]}">-->
-<!--                                <field name="eval_lines" colspan="4" nolabel="1">-->
-<!--                                    <tree string="Evaluations" editable="bottom">-->
-<!--                                        <field name="course_id"/>-->
-<!--                                        <field name="subject_ids" widget="many2many_tags" readonly="1"/>-->
-<!--                                        <field name="student_id"/>-->
-<!--                                        <field name="course_evaluation"/>-->
-<!--                                    </tree>-->
-<!--                                </field>-->
-<!--                            </page>-->
-<!--                            <page name="subject_eval_lines" string="Studen Evaluations by Subjects"-->
-<!--                                  attrs="{'invisible':[('type','!=','by_subjects')]}">-->
-<!--                                <field name="subject_eval_ids" colspan="4" nolabel="1">-->
-<!--                                    <tree string="Evaluations by subjects" editable="bottom">-->
-<!--                                        <field name="student_id"/>-->
-<!--                                        <field name="subject_id"/>-->
-<!--                                        <field name="eval"/>-->
-<!--                                    </tree>-->
-<!--                                </field>-->
-<!--                            </page>-->
-<!--                        </notebook>-->
-<!--                    </sheet>-->
-<!--                    <div class="oe_chatter">-->
-<!--                        <field name="message_follower_ids"-->
-<!--                               widget="mail_followers" groups="base.group_user"/>-->
-<!--                        <field name="message_ids" widget="mail_thread"/>-->
-<!--                    </div>-->
-<!--                </form>-->
-<!--            </field>-->
-<!--        </record>-->
         <record model="ir.ui.view" id="openeducat_evaluation_view_form_inherited">
             <field name="name">openeducat_evaluation list_inherited</field>
             <field name="model">op.evaluation</field>
@@ -148,23 +65,6 @@
             </field>
         </record>
 
-<!--        <record model="ir.ui.view" id="openeducat_evaluation_list_inherited">-->
-<!--            <field name="name">openeducat.evaluation.list.inherited</field>-->
-<!--            <field name="model">op.evaluation</field>-->
-<!--            <field name="inherit_id" ref="openeducat_evaluation.openeducat_evaluation.list"/>-->
-<!--            <field name="arch" type="xml">-->
-<!--                <xpath expr="//tree/field[@name='name']" position="before">-->
-<!--                    <field name="student_id"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="//tree/field[@name='batch_id']" position="attributes">-->
-<!--                    <attribute name="invisible">1</attribute>-->
-<!--                </xpath>-->
-<!--                <xpath expr="//tree/field[@name='course_id']" position="after">-->
-<!--                    <field name="op_subject_evaluation_ids"/>-->
-<!--                </xpath>-->
-<!--            </field>-->
-<!--        </record>-->
-
         <record id="view_openeducat_evaluation_configuration_tree" model="ir.ui.view">
             <field name="name">openeducat.evaluation.configuration.tree</field>
             <field name="model">openeducat.evaluation.configuration</field>
@@ -216,19 +116,6 @@
             <field name="res_model">openeducat.evaluation.configuration</field>
             <field name="view_mode">tree,form</field>
         </record>
-
-<!--        <menuitem id="menu_op_evaluation_root" name="Evaluations" sequence="40"-->
-<!--                  web_icon="openeducat_evaluation,static/description/icon3.png"-->
-<!--                  groups="openeducat_core.group_op_faculty"-->
-<!--        />-->
-<!--        <menuitem id="menu_op_evaluation_main" name="Evaluation"-->
-<!--                  parent="menu_op_evaluation_root" sequence="10"-->
-<!--                  action="openeducat_evaluation.action_window"-->
-<!--                  groups="openeducat_core.group_op_faculty"-->
-<!--        />-->
-<!--        <menuitem id="menu_op_evaluation_configuration" name="Configuration"-->
-<!--                  parent="menu_op_evaluation_root" sequence="20"-->
-<!--        />-->
 
         <record id="view_openeducat_evaluation_type_tree" model="ir.ui.view">
             <field name="name">openeducat.evaluation.type.tree</field>
@@ -482,67 +369,35 @@
                   sequence="2"
         />
 
-        <!--Subject Limits-->
 
-<!--        <record id="view_op_subject_evaluation_limits_tree" model="ir.ui.view">-->
-<!--            <field name="name">op.subject.evaluation.limits.tree</field>-->
-<!--            <field name="model">op.subject.evaluation.limits</field>-->
-<!--            <field name="priority" eval="8"/>-->
-<!--            <field name="arch" type="xml">-->
-<!--                <tree string="Subjects Limits">-->
-<!--                    <field name="course_id"/>-->
-<!--                    <field name="subject_id"/>-->
-<!--                    <field name="limit"/>-->
-<!--                    <field name="active"/>-->
-<!--                </tree>-->
-<!--            </field>-->
-<!--        </record>-->
-
-<!--        <record id="view_op_subject_evaluation_limits_form" model="ir.ui.view">-->
-<!--            <field name="name">op.subject.evaluation.limits.form</field>-->
-<!--            <field name="model">op.subject.evaluation.limits</field>-->
-<!--            <field name="priority" eval="8"/>-->
-<!--            <field name="arch" type="xml">-->
-<!--                <form string="Subject Limit">-->
+        <record id="view_op_subject_form_inherit" model="ir.ui.view">
+            <field name="name">op.subject.form.inherit</field>
+            <field name="model">op.subject</field>
+            <field name="inherit_id" ref="openeducat_core.view_op_subject_form"/>
+            <field name="arch" type="xml">
+                <field name="name" position="after">
+                    <field name="abreviatura"/>
+                </field>
+<!--                <form string="Subject">-->
 <!--                    <sheet>-->
-<!--                        <group>-->
-<!--                            <field name="active"/>-->
-<!--                            <field name="course_id"/>-->
-<!--                            <field name="subject_ids" invisible="1"/>-->
-<!--                            <field name="subject_id" domain="[('id','in',subject_ids)]"/>-->
-<!--                            <field name="limit"/>-->
+<!--                        <field name="active" invisible="1"/>-->
+<!--                        <widget name="web_ribbon" title="Archived" bg_color="bg-danger"-->
+<!--                                attrs="{'invisible': [('active', '=', True)]}"/>-->
+<!--                        <group col="4">-->
+<!--                            <field name="name"/>-->
+<!--                            <field name="code"/>-->
+<!--                            <field name="type"/>-->
+<!--                            <field name="subject_type"/>-->
+<!--                            <field name="grade_weightage"/>-->
+<!--                            <field name="department_id" groups="openeducat_core.group_multi_department"/>-->
 <!--                        </group>-->
 <!--                    </sheet>-->
+<!--                    <div class="oe_chatter">-->
+<!--                        <field name="message_follower_ids" widget="mail_followers" groups="base.group_user"/>-->
+<!--                        <field name="message_ids" widget="mail_thread"/>-->
+<!--                    </div>-->
 <!--                </form>-->
-<!--            </field>-->
-<!--        </record>-->
-
-<!--        <record id="view_op_subject_evaluation_limits_search" model="ir.ui.view">-->
-<!--            <field name="name">op.subject.evaluation.limits.search</field>-->
-<!--            <field name="model">op.subject.evaluation.limits</field>-->
-<!--            <field name="priority" eval="8"/>-->
-<!--            <field name="arch" type="xml">-->
-<!--                <search string="Subject Limits">-->
-<!--                    <field name="subject_id"/>-->
-<!--                    <field name="course_id"/>-->
-<!--                    <newline/>-->
-<!--                    <group expand="0" string="Group By...">-->
-<!--                        <filter string="Course" name="group_by_course_id"-->
-<!--                                domain="[]" context="{'group_by':'course_id'}"/>-->
-<!--                    </group>-->
-<!--                </search>-->
-<!--            </field>-->
-<!--        </record>-->
-
-<!--        <record model="ir.actions.act_window" id="op_subject_evaluation_limits_action_window">-->
-<!--            <field name="name">Subjects Limits</field>-->
-<!--            <field name="res_model">op.subject.evaluation.limits</field>-->
-<!--            <field name="view_mode">tree,form</field>-->
-<!--        </record>-->
-
-<!--        <menuitem id="menu_op_subject_evaluation_limits" name="Subjects Limits"-->
-<!--                  parent="openeducat_evaluation.menu_op_evaluation_configuration" sequence="10"-->
-<!--                  action="op_subject_evaluation_limits_action_window"-->
-<!--        />-->
+            </field>
+        </record>
     </data>
 </odoo>
