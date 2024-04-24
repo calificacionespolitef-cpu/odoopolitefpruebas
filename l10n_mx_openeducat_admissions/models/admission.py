@@ -23,7 +23,7 @@ from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
 from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError, UserError
+from odoo.exceptions import ValidationError, UserError, AccessError
 
 
 class OpAdmission(models.Model):
@@ -102,6 +102,31 @@ class OpAdmission(models.Model):
         # else:
         # self.name = str(self.last_name) + " " + str(self.first_name) + " " + str(self.middle_name)
         self.name = str(self.last_name) + " " + str(self.first_name)
+
+    @api.model_create_single
+    def create(self, vals_list):
+        if not self.env.user.has_group('l10n_mx_openeducat_admissions.group_op_admission_create'):
+            raise AccessError(
+                _('Usted no se encuentra habilitado para crear inscripciones de estudiantes en un grupo.'))
+        else:
+            return super(OpAdmission, self).create(vals_list)
+
+    def write(self, vals):
+        if 'state' in vals:
+            if vals['state'] in ['draft', 'submit', 'confirm']:
+                if not self.env.user.has_group('l10n_mx_openeducat_admissions.group_op_admission_confirm'):
+                    raise AccessError(
+                        _('Usted no se encuentra habilitado para confirmar inscripciones de estudiantes.'))
+                else:
+                    return super(OpAdmission, self).write(vals)
+            elif vals['state'] in ['admission', 'reject', 'pending', 'cancel', 'done']:
+                if not self.env.user.has_group('l10n_mx_openeducat_admissions.group_op_admission_inscribe'):
+                    raise AccessError(
+                        _('Usted no se encuentra habilitado para Inscribir estudiantes en los grupos.'))
+                else:
+                    return super(OpAdmission, self).write(vals)
+        else:
+            return super(OpAdmission, self).write(vals)
 
 
 class ResStateCity(models.Model):

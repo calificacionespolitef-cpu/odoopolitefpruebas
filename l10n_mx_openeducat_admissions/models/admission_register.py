@@ -22,6 +22,9 @@
 from dateutil.relativedelta import relativedelta
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
+from dateutil.relativedelta import relativedelta
+from odoo import models, fields, api, _
+from odoo.exceptions import ValidationError
 
 
 class OpAdmissionRegister(models.Model):
@@ -37,6 +40,12 @@ class OpAdmissionRegister(models.Model):
         if self.academic_years_id:
             self.start_date = self.academic_years_id.start_date
             self.end_date = self.academic_years_id.end_date
+
+    @api.onchange('course_id')
+    def _onchange_course_id(self):
+        if self.course_id:
+            self.fees_term_id = self.course_id.fees_term_id
+            self.product_id = self.course_id.product_id
 
 
 class RegistryFacultiesSubjects(models.Model):
@@ -73,4 +82,10 @@ class OpLearningLevels(models.Model):
     order = fields.Integer(string='Order', required=True)
     code_for_payment = fields.Char('Payment Code')
     # evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Evaluation Type')
+
+
+class Product(models.Model):
+    _inherit = 'product.product'
+    _order = 'default_code ASC'
+
 

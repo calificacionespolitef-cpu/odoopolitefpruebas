@@ -16,9 +16,9 @@
                 <field name="academic_years_id" position="attributes">
                     <attribute name="required">1</attribute>
                 </field>
-                <field name="name" position="attributes">
-                    <attribute name="readonly">0</attribute>
-                </field>
+                <xpath expr="//field[@name='name']" position="attributes">
+                    <attribute name="attrs">{'readonly': [('state', 'not in', ['draft', 'confirm', 'application', 'admission', 'done'])]}</attribute>
+                </xpath>
             </field>
         </record>
 
