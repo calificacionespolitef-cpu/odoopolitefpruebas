@@ -15,6 +15,12 @@
                 <xpath expr="//form/sheet/field[@name='line_ids']/form/group/field[@name='value']" position="before">
                     <field name="late_interest"/>
                 </xpath>
+                <xpath expr="//form/sheet/field[@name='line_ids']/tree/field[@name='fees_element_line']" position="before">
+                    <field name="percent_affected"/>
+                    <field name="product_id"/>
+                    <field name="account_journal_id"/>
+                    <field name="company_id"/>
+                </xpath>
             </field>
         </record>
     </data>
