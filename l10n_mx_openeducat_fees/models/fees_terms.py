@@ -27,20 +27,6 @@ class OpFeesTermsLine(models.Model):
     _order = "due_date ASC"
 
     late_interest = fields.Float(string='Interés demora')
-    product_id = fields.Many2one('product.product', string='Product', compute='compute_product_id')
-    company_id = fields.Many2one('res.company', string='Company')
-    account_journal_id = fields.Many2one('account.journal', string='Diario Contable')
-
-    def compute_product_id(self):
-        for record in self:
-            if len(record.fees_element_line) > 0:
-                self.product_id = record.fees_element_line[0].product_id
-                account_journals = self.env['account.journal'].search(['|', ('type', '=', 'sale'), ('default_account_id', '=', self.product_id.property_account_income_id.id)], limit=1)
-                if len(account_journals) > 0:
-                    self.account_journal_id = account_journals
-                    self.company_id = self.account_journal_id.company_id
-
-
 
 
 class OpFeesTerms(models.Model):
@@ -52,7 +38,6 @@ class OpFeesTerms(models.Model):
                                                                 'value': 100})
         line = self.env['op.fees.terms.line'].create({'due_days': 0,
                                                       'value': 100,
-                                                      'percent_affected': False,
                                                       'fees_element_line': [(6, 0, [fees_element_line.id])]})
         self.line_ids = [(6, False, [line.id])]
 
@@ -80,4 +65,3 @@ class OpFeesTerms(models.Model):
             raise exceptions.AccessError(
                 _("Fees terms must be divided as such sum up in 100%"))
         return res
-
