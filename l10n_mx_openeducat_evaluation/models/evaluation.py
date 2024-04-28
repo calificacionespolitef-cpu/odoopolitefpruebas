@@ -159,7 +159,7 @@ class OpEvaluationToFaculties(models.Model):
         valores = []
         if self.admission_register_id:
             for student in self.admission_register_id.admission_ids:
-                if student.student_id.state == 'Activo':
+                if student.student_id.state == 'Al corriente':
                     valores.append((0, 0, {'student_id': student.student_id.id,
                                            'grade': 0.0}))
         self.student_grades_ids = [(5, 0, 0)]
