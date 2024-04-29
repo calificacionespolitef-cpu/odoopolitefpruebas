@@ -17,7 +17,7 @@
                         <label for="failed_subjects" string="Failed Subjects"/>
                         <div class="o_row">
                             <span>
-                            <field name="failed_subjects" class="oe_inline"/> in Academic year <field name="academic_year_id" class="oe_inline"/>
+                            <field name="failed_subjects" class="oe_inline"/> > <field name="qty_failed_subjects" class="oe_inline"/> in Academic year <field name="academic_year_id" class="oe_inline"/>
                             </span>
                         </div>
                         <field name="apply_filters_var"/>

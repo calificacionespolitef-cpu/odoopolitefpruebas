@@ -34,6 +34,7 @@ class WizardMassiveChangeStatusReport(models.Model):
     amount_owed = fields.Float(string='Amount Owed')
     sign_amount_owed = fields.Selection([('>', '>'), ('<', '<')], string='Sign')
     failed_subjects = fields.Boolean(string='Failed Subjects', required=True, default=False)
+    qty_failed_subjects = fields.Integer(string='Quantity Failed')
     academic_year_id = fields.Many2one('op.academic.year', string='Academic Year')
     destiny_status = fields.Selection([('Al corriente', 'Activo'),
                               ('Baja temporal', 'Baja temporal'),
@@ -159,6 +160,8 @@ class WizardMassiveChangeStatusReport(models.Model):
         if self.academic_year_id or self.sign_amount_owed:
             if self.failed_subjects and not self.academic_year_id:
                 raise UserError(_('If you mark Failed Subject field you must select an Academic Year.'))
+            elif self.failed_subjects and not self.qty_failed_subjects:
+                raise UserError(_('If you mark Failed Subject field you must indicate how many failed subjects is the down limit  '))
             elif not self.sign_amount_owed and self.amount_owed > 0.0:
                 raise UserError(_('If you complete Amount owed field you must select a sign for comparison.'))
             else:
@@ -174,36 +177,50 @@ class WizardMassiveChangeStatusReport(models.Model):
                 students_owed = []
                 if self.amount_owed and self.sign_amount_owed:
                     if self.sign_amount_owed == '<':
-                        students_owed = self.env['op.student'].search([('id', 'in', students_state._ids),
-                                                                   ('debt', '<', self.amount_owed)])
+                        ids = []
+                        for std in students_state:
+                            if std.debt <= self.amount_owed:
+                                ids.append(std.id)
+                        students_owed = self.env['op.student'].search([('id', 'in', ids)])
+
                     elif self.sign_amount_owed == '>':
-                        students_owed = self.env['op.student'].search([('id', 'in', students_state._ids),
-                                                                       ('debt', '>', self.amount_owed)])
+                        ids = []
+                        for std in students_state:
+                            if std.debt >= self.amount_owed:
+                                ids.append(std.id)
+                        students_owed = self.env['op.student'].search([('id', 'in', ids)])
+
                 if self.failed_subjects and self.academic_year_id:
                     if len(students_owed) > 0:
                         for stud in students_owed:
+                            counter = 0
                             for evalua in stud.op_evaluation_ids:
                                 if evalua.academic_year_id.id == self.academic_year_id.id:
                                     for subject in evalua.op_subject_evaluation_ids:
                                         if subject.evaluation < 60:
-                                            if stud.id not in students_id:
-                                                vals.append((0, 0, {'student_id': stud.id,
-                                                                    'admission_id': evalua.admission_register_ids,
-                                                                    'subject_id': subject.subject_id.id,
-                                                                    'company_id': stud.partner_id.id}))
-                                                students_id.append(stud.id)
+                                            counter += 1
+                                            if counter >= self.qty_failed_subjects:
+                                                if stud.id not in students_id:
+                                                    vals.append((0, 0, {'student_id': stud.id,
+                                                                        'admission_id': evalua.admission_register_ids,
+                                                                        'subject_id': subject.subject_id.id,
+                                                                        'company_id': stud.partner_id.id}))
+                                                    students_id.append(stud.id)
                     else:
                         for stud in students_state:
+                            counter = 0
                             for evalua in stud.op_evaluation_ids:
                                 if evalua.academic_year_id.id == self.academic_year_id.id:
                                     for subject in evalua.op_subject_evaluation_ids:
                                         if subject.evaluation < 60:
-                                            if stud.id not in students_id:
-                                                vals.append((0, 0, {'student_id': stud.id,
-                                                                    'admission_id': evalua.admission_register_ids,
-                                                                    'subject_id': subject.subject_id.id,
-                                                                    'company_id': stud.partner_id.id}))
-                                                students_id.append(stud.id)
+                                            counter += 1
+                                            if counter >= self.qty_failed_subjects:
+                                                if stud.id not in students_id:
+                                                    vals.append((0, 0, {'student_id': stud.id,
+                                                                        'admission_id': evalua.admission_register_ids,
+                                                                        'subject_id': subject.subject_id.id,
+                                                                        'company_id': stud.partner_id.id}))
+                                                    students_id.append(stud.id)
 
                 if len(vals) == 0 and self.amount_owed and self.sign_amount_owed:
                     for student in students_owed:
