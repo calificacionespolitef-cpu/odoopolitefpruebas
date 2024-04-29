@@ -71,7 +71,7 @@ class WizardMigrateOneStudent(models.Model):
              admission_apl.write({'discount': aplicant.discount,
                                   'discount_type': aplicant.discount_type})
 
-        if admission_apl.discount_type == 'Permanente':
+        if admission_apl.discount_type == 'Permanente' or admission_apl.discount == 0.00:
             admission_apl.write({'state': 'done'})
 
         return True

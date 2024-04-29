@@ -94,7 +94,7 @@ class WizardMigrateMultiStudents(models.Model):
                                                                          'discount': apl.discount,
                                                                          'discount_type': apl.discount_type
                                                                          })
-                        if admission_apl.discount_type == 'Permanente':
+                        if admission_apl.discount_type == 'Permanente' or admission_apl.discount == 0.00:
                             admission_apl.write({'state': 'admission'})
                             admission_apl.enroll_student()
                 else:
