@@ -36,7 +36,10 @@
         'wizard/generate_multi_admissions_wizard_view.xml',
         'wizard/adding_faculties_asignaturas_wizard_view.xml',
         'wizard/change_close_admissions_dates_wizard_view.xml',
+        'wizard/masive_change_discount_type_wizard_view.xml',
         'security/op_security.xml',
+        'security/ir.model.access.csv',
+
     ],
     'demo': [],
     'installable': True,
