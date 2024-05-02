@@ -114,7 +114,8 @@ class OpAdmission(models.Model):
                         for iname in fees_detail.invoice_id.name:
                             if iname in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']:
                                 invoice_name += iname
-                        reference = str(gr_no)[1:5] + str(record.register_id.product_id.code_for_payment) + str(record.register_id.learning_levels_id.code_for_payment) + invoice_name
+                        reference = str(gr_no)[1:5] + str(record.register_id.product_id.code_for_payment) + invoice_name
+                        # reference = str(gr_no)[1:5] + str(record.register_id.product_id.code_for_payment) + str(record.register_id.learning_levels_id.code_for_payment) + invoice_name
                         fees_detail.write({'before_payment_reference': reference})
                         fees_detail.invoice_id.write({'state': 'draft'})
                         fees_detail.invoice_id.write({'before_payment_reference': reference})
