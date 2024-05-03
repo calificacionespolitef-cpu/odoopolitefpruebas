@@ -88,4 +88,4 @@ class Product(models.Model):
     _inherit = 'product.product'
     _order = 'default_code ASC'
 
-
+    one_field = fields.Boolean(string='None', defsault=True)
