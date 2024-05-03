@@ -277,8 +277,10 @@ class OpEvaluationToFaculties(models.Model):
 
 class OpStudentGrades(models.Model):
     _name = 'op.student.grades'
+    _order = 'last_name ASC'
 
     student_id = fields.Many2one('op.student', string='Student', required=True)
+    last_name = fields.Char(related='student_id.last_name')
     grade = fields.Integer(string='Grade', digits=2)
     evaluation_to_faculties_id = fields.Many2one('op.evaluation.to.faculties')
 
@@ -287,6 +289,11 @@ class OpStudentGrades(models.Model):
         if self.grade:
             if self.grade > 100:
                 raise UserError(_('Grades can not be bigger than 100'))
+
+    @api.onchange('student_id')
+    def _onchange_student_id(self):
+        if self.student_id:
+            return UserError(_('Usted no puede modificar el estudiante, solo su nota.'))
 
 
 # class OpSubjectEvaluationLimits(models.Model):
