@@ -79,6 +79,7 @@ class AcademicYearAux(models.Model):
 
 class OpStudent(models.Model):
     _inherit = "op.student"
+    _order = 'last_name ASC'
 
     academic_year_ids = fields.One2many('op.academic.year.aux', 'op_student_id',
                                         string='Academic Year', compute='_compute_academic_year', search='_value_search')
@@ -230,6 +231,7 @@ class AccountPayment(models.Model):
 
 class OpStudentFeesDetails(models.Model):
     _inherit = "op.student.fees.details"
+    _order = 'date ASC'
 
     op_student_id = fields.Many2one('op.student')
     invoice_payment_state = fields.Selection(related="invoice_id.payment_state",

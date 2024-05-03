@@ -180,14 +180,26 @@ class WizardMassiveChangeStatusReport(models.Model):
                         ids = []
                         for std in students_state:
                             if std.debt <= self.amount_owed:
-                                ids.append(std.id)
+                                if self.academic_year_id:
+                                    admiss = self.env['op.admission.register'].search([
+                                        ('academic_years_id', '=', self.academic_year_id.id)])
+                                    for adm in admiss:
+                                        for app in adm.admission_ids:
+                                            if app.student_id.id == std.id:
+                                                ids.append(std.id)
                         students_owed = self.env['op.student'].search([('id', 'in', ids)])
 
                     elif self.sign_amount_owed == '>':
                         ids = []
                         for std in students_state:
                             if std.debt >= self.amount_owed:
-                                ids.append(std.id)
+                                if self.academic_year_id:
+                                    admiss = self.env['op.admission.register'].search([
+                                        ('academic_years_id', '=', self.academic_year_id.id)])
+                                    for adm in admiss:
+                                        for app in adm.admission_ids:
+                                            if app.student_id.id == std.id:
+                                                ids.append(std.id)
                         students_owed = self.env['op.student'].search([('id', 'in', ids)])
 
                 if self.failed_subjects and self.academic_year_id:
