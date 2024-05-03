@@ -35,7 +35,7 @@ class OpFeesTermsLine(models.Model):
         for record in self:
             if len(record.fees_element_line) > 0:
                 record.product_id = record.fees_element_line[0].product_id
-                account_journals = self.env['account.journal'].search(['|', ('type', '=', 'sale'), ('default_account_id', '=', self.product_id.property_account_income_id.id)], limit=1)
+                account_journals = self.env['account.journal'].search(['|', ('type', '=', 'sale'), ('default_account_id', '=', record.product_id.property_account_income_id.id)], limit=1)
                 if len(account_journals) > 0:
                     self.account_journal_id = account_journals
                     self.company_id = self.account_journal_id.company_id
