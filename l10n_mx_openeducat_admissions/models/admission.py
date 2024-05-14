@@ -36,6 +36,12 @@ class OpAdmission(models.Model):
     curp = fields.Char('CURP')
     discount_type = fields.Selection([('Permanente', 'Permanente'), ('Temporal', 'Temporal')])
 
+    @api.constrains('register_id', 'admission_date', 'name')
+    def _check_unique_register_per_name(self):
+            elements = self.filtered(lambda adm: adm.register_id and adm.admission_date and adm.name)
+            if not elements:
+                raise ValidationError(_('No puede inscribirse dos veces en el mismo grupo'))
+
     @api.onchange('course_id')
     def onchange_course(self):
         self.batch_id = False
@@ -261,7 +267,7 @@ class Utils(object):
         """
         size = len(paterno) - 1
         paterno = paterno[1:size]
-
+        data = ''
         for item in paterno:
             if self.vocal(vocal=item):
                 data = item
