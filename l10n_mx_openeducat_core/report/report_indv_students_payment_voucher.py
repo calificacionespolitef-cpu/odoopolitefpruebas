@@ -15,12 +15,23 @@ class ReportStudentPaymentVoucher(models.AbstractModel):
     @api.model
     def _get_report_values(self, docids, data=None):
         model = self.env.context.get('active_model')
-        students = self.env['op.student'].search([('id', 'in', data['student_id'])])
+        students = self.env['op.student'].search([('id', 'in', docids)])
+        if 'student_id' in data:
+            students = self.env['op.student'].search([('id', 'in', data['student_id'])])
         docs_data = []
         for std in students:
             vouchers = []
             for pend_pay in std.pending_payment_ids:
-                if pend_pay.admission_register_id.id == data['admission_register_id']:
+                if 'admission_register_id' in data:
+                    if pend_pay.admission_register_id.id == data['admission_register_id']:
+                        dict_payment = {'concepto': pend_pay.invoice_description,
+                                        'referencia': pend_pay.invoice_id.before_payment_reference,
+                                        'importe': pend_pay.amount_total_invoice,
+                                        'fecha_limite': pend_pay.date}
+                        vouchers.append(dict_payment)
+                else:
+                    data['admission_register_id'] = pend_pay.admission_register_id.id
+                    data['academic_year_id'] = pend_pay.admission_register_id.academic_years_id.id
                     dict_payment = {'concepto': pend_pay.invoice_description,
                                     'referencia': pend_pay.invoice_id.before_payment_reference,
                                     'importe': pend_pay.amount_total_invoice,
