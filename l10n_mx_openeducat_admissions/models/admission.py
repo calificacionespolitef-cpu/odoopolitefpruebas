@@ -461,7 +461,12 @@ class CalculeCURP(BaseGenerator):
     def genera(self):
         curp = self._dato_parcial
         # Agregar genero de la persona
-        curp += self.genero.capitalize()
+        genero = self.genero.capitalize()
+        genero_fin = 'M'
+        if genero == 'M':
+            genero_fin = 'H'
+        curp += genero_fin
+        # curp += self.genero.capitalize()
         # Agregar clave de la entidad
         clave_estado = self.entidad_federativa(self.estado)
         curp += clave_estado
