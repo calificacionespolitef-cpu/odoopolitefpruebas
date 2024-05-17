@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="paperformat_individual_inscription" model="report.paperformat">
+            <field name="name">Ficha de Inscripcion</field>
+            <field name="default" eval="True"/>
+            <field name="format">custom</field>
+            <field name="page_height">297</field>
+            <field name="page_width">210</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">20</field>
+            <field name="margin_bottom">23</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">20</field>
+            <field name="dpi">90</field>
+    </record>
+    <data>
+        <record id="action_report_student_inscription_card" model="ir.actions.report">
+            <field name="name">Student Inscription Card</field>
+            <field name="model">op.admission</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="paperformat_id" ref="paperformat_individual_inscription"/>
+            <field name="report_name">l10n_mx_openeducat_admissions.report_student_inscriptioncard</field>
+            <field name="report_file">l10n_mx_openeducat_admissions.report_student_inscriptioncard</field>
+            <field name="print_report_name">'Student Inscription Card - %s' % (object.name)</field>
+            <field name="binding_model_id" ref="openeducat_admission.model_op_admission"/>
+            <field name="binding_type">report</field>
+        </record>
+    </data>
+</odoo>

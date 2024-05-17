@@ -39,6 +39,8 @@
         'wizard/masive_change_discount_type_wizard_view.xml',
         'security/op_security.xml',
         'security/ir.model.access.csv',
+        'report/report_menu.xml',
+        'report/report_student_inscription_card.xml',
 
     ],
     'demo': [],
