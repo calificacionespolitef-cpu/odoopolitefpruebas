@@ -32,7 +32,7 @@
                 'openeducat_fees_custom', 'account_edi', 'report_xlsx', 'l10n_mx_openeducat_admissions', 'product'],
     'data': [
         # 'security/op_security.xml',
-        # 'security/ir.model.access.csv',
+        'security/ir.model.access.csv',
         'report/report_menu.xml',
         'report/report_student_payment_history.xml',
         'report/report_students_list.xml',

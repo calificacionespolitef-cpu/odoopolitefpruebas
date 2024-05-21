@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import time
-from odoo import api, models, _
+from odoo import api, models, fields, _
 from odoo.exceptions import UserError
 from odoo.tools import float_is_zero
 from datetime import datetime
@@ -15,49 +15,46 @@ class ReportStudentBoletaNotas(models.AbstractModel):
     @api.model
     def _get_report_values(self, docids, data=None):
         model = self.env.context.get('active_model')
-        students = self.env['op.student'].search([('id', 'in', data['student_id'])])
+        students = self.env['op.student'].search([('id', '=', data['student_id'])])
         docs_data = []
-        # for std in students:
-        #     vouchers = []
-        #     for pend_pay in std.pending_payment_ids:
-        #         if pend_pay.admission_register_id.id == data['admission_register_id']:
-        #             dict_payment = {'concepto': pend_pay.invoice_description,
-        #                             'referencia': pend_pay.invoice_id.before_payment_reference,
-        #                             'importe': pend_pay.amount_total_invoice,
-        #                             'fecha_limite': pend_pay.date}
-        #             vouchers.append(dict_payment)
-        #     if len(vouchers) > 0:
-        #         grupo = self.env['op.admission.register'].search([('id', '=', data['admission_register_id'])]).name.split('-')
-        #         tipo = 'NO'
-        #         if self.env['op.admission.register'].search([('id', '=', data['admission_register_id'])]).learning_levels_id.evaluation_type_id.name == 'SEMESTRAL':
-        #             tipo = 'SI'
-        #         dict_student = {'nombre': std.name,
-        #                         'matricula': std.gr_no,
-        #                         'grupo': grupo[0],
-        #                         'ciclo': self.env['op.academic.year'].search(
-        #                             [('id', '=', data['academic_year_id'])]).name,
-        #                         'seccion': self.env['op.admission.register'].search(
-        #                             [('id', '=', data['admission_register_id'])]).course_id.parent_id.name,
-        #                         'vouchers': vouchers,
-        #                         'semestral': tipo}
-        #         if len(grupo) >= 2:
-        #             dict_student = {'nombre': std.name,
-        #                             'matricula': std.gr_no,
-        #                             'grupo': grupo[0] + '-' + grupo[1],
-        #                             'ciclo': self.env['op.academic.year'].search([('id', '=', data['academic_year_id'])]).name,
-        #                             'seccion': self.env['op.admission.register'].search([('id', '=', data['admission_register_id'])]).course_id.parent_id.name,
-        #                             'vouchers': vouchers,
-        #                             'semestral': tipo}
-        #         docs_data.append(dict_student)
-        #
-        # # Buscar Company y su numero de cuenta.
-        # data['no_cuenta'] = self.env.user.company_id.partner_id.bank_ids[0].l10n_mx_edi_clabe
         data['company_name'] = self.env.user.company_id.name
+
+        academic_year_id = self.env['op.academic.year'].search([('id', '=', data['academic_year_id'])])
+        admission_register_id = self.env['op.admission.register'].search([('id', '=', data['admission_register_id'])])
+        evaluation_config_id = data['evaluation_type']
+
+        today = fields.Date().from_string(fields.Date().today())
+        docs = [{'fecha': str(today.day) + '/' + str(today.month) + '/' + str(today.year),
+                 'evaluation_config': evaluation_config_id}]
+
+        # Buscar todos los estudiantes y recorrer los fees pagados
+        # students = self.env['op.student'].search([], order='name ASC')
+        lista_valores = []
+        for adm in admission_register_id.admission_ids:
+            if adm.student_id.id == students.id:
+                student_dict = {'student_name': adm.student_id.name,
+                                'matricula': adm.student_id.gr_no,
+                                'ciclo_escolar': admission_register_id.learning_levels_id.name,
+                                'materias': [],
+                                'evaluado': False}
+                eval_name = evaluation_config_id.upper() + '/' + adm.student_id.gr_no
+                evaluations = self.env['op.evaluation'].search(
+                    [('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
+                if len(evaluations) == 1:
+                    for asig in evaluations.op_subject_evaluation_ids:
+                        materia_dict = {'materia': asig.subject_id.name,
+                                        'eval': asig.evaluation}
+                        student_dict['materias'].append(materia_dict)
+                    if len(student_dict['materias']) > 0:
+                        student_dict['evaluado'] = True
+                lista_valores.append(student_dict)
 
         return {
             'doc_ids': self.ids,
             'doc_model': model,
             'data': data,
-            'docs': docs_data,
+            'docs_lista': lista_valores,
+            'docs': docs,
             'time': time,
         }
+

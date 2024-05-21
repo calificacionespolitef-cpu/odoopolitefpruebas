@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_wizard_op_student_boleta_notas_report_bof,wizard.op.student.boleta.notas.report,model_wizard_op_student_boleta_notas_report,openeducat_core.group_op_back_office_admin,1,1,1,1

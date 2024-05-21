@@ -2,123 +2,60 @@
 <odoo>
     <template id="report_studentboleta_notas">
         <t t-call="web.html_container">
+<!--            <t t-set="data_report_margin_top" t-value="12"/>-->
+<!--            <t t-set="data_report_header_spacing" t-value="9"/>-->
+<!--            <t t-set="data_report_dpi" t-value="110"/>-->
             <t t-call="web.external_layout">
-                <t t-foreach="docs" t-as="o">
+                <t t-foreach="docs_lista" t-as="o">
                     <div class="page">
-                        <h5 align="center">Boleta de Calificaciones</h5>
-<!--                        <h6 align="right"><b>MATRICULA</b>: <span t-esc="o['matricula']"/></h6>-->
-<!--                        <h6 align="right"><b>GRUPO</b>: <span t-esc="o['grupo']"/></h6>-->
-<!--                        <h6 align="right"><b>NOMBRE</b>: <span t-esc="o['nombre']"/></h6>-->
-<!--                        <h6 align="right"><b>CICLO</b>: <span t-esc="o['ciclo']"/></h6>-->
-<!--                        <h6 align="right"><b>SECCION</b>: <span t-esc="o['seccion']"/></h6>-->
-<!--                        <p align="left">* PAGO UNICAMENTE POR TRANSFERENCIA.  <br/>-->
-<!--                            Recargo 50 mensuales, después de la fecha limite <br/>-->
-<!--ASEGÚRESE DE INGRESAR CORRECTAMENTE LA REFERENCIA Y EL IMPORTE <br/>-->
-<!--LA INSTITUCIÓN NO SE HACE RESPONSABLE DE PERCANSES OCURRIDOS POR ERRORES MANUALES AL HACER LA TRANSFERENCIA</p>-->
-<!--                        <table width="100%" style="border: 0px;">-->
-<!--                            <tr>-->
-<!--                                <td align="center">-->
-<!--                                    CLABE: <span t-esc="data['no_cuenta']"/>-->
-<!--                                </td>-->
-<!--                                <td align="center">-->
-<!--                                    Cuenta a Nombre de: <span t-esc="data['company_name']"/>-->
-<!--                                </td>-->
-<!--                            </tr>-->
-<!--                        </table>-->
-<!--                        <br/>-->
-<!--                        <table width="100%" style="border: 1px solid black;">-->
-<!--                                    <thead>-->
-<!--                                        <tr style="border: 1px solid black;">-->
-<!--                                            <td width="25%" align="center" style="border: 1px solid black;"><strong>CONCEPTO</strong></td>-->
-<!--                                            <td width="25%" align="center" style="border: 1px solid black;"><strong>REFERENCIA</strong></td>-->
-<!--                                            <td width="25%" align="center" style="border: 1px solid black;"><strong>IMPORTE</strong></td>-->
-<!--                                            <td width="25%" align="center" style="border: 1px solid black;"><strong>FECHA LIMITE</strong></td>-->
-<!--                                        </tr>-->
-<!--                                    </thead>-->
-<!--                                    <tbody>-->
-<!--                                            <t t-foreach="o['vouchers']" t-as="v">-->
-<!--                                                    <tr style="border: 1px solid black;">-->
-<!--                                                        <td width="25%" style="border: 1px solid black;" align="left"><span t-esc="v['concepto']"/></td>-->
-<!--                                                        <td width="25%" style="border: 1px solid black;" align="center"><span t-esc="v['referencia']"/></td>-->
-<!--                                                        <td width="25%" style="border: 1px solid black;" align="center">$<span t-esc="v['importe']"/></td>-->
-<!--                                                        <td width="25%" style="border: 1px solid black;" align="left"><span t-esc="v['fecha_limite']"/></td>-->
-<!--                                                    </tr>-->
-<!--                                            </t>-->
-<!--                                    </tbody>-->
-<!--                                </table>-->
-<!--                        <br/>-->
-<!--                        <p align="left">NOTA: <br/>-->
-<!--<li>Asegúrese de agregar correctamente la referencia y el importe.</li>-->
-<!--<li>Los pagos son del 1-5 de cada mes, si pasa de la fecha límite, recuerde el recargo de 50 pesos, para que su colegiatura sea aplicada.</li>-->
-<!--<li>Los pagos se reflejan los viernes de cada semana.</li>-->
-<!--<t t-if="o['semestral'] == 'SI'">-->
-<!--    <li>Las dos últimas mensualidades se juntan, una el 5 y 15 para poder cerrar el ciclo escolar, que contiene 6 mensualidades</li>-->
-<!--</t>-->
-<!--Si tiene alguna duda, conforme al pago realizado, puede marcar al 647-0434, en área de control de pagos. </p>-->
+                        <h3 align="center">Boleta de Calificaciones</h3>
+                        <br></br>
+                        <table style="border: 0px;" width="100%">
+                            <tr>
+                                <td width="50%" align="left"><span t-esc="docs[0]['fecha']"/></td>
+                                <td width="50%" align="center">BACH SEMESTRAL</td>
+                            </tr>
+                        </table>
+                        <br></br>
+                        <br></br>
+                        <table width="100%" style="border: 0px;">
+                            <tr>
+                                <td width="25%" align="left"><span t-esc="o['matricula']"/></td>
+                                <td width="45%" align="left"><span t-esc="o['student_name']"/></td>
+                                <td width="30%" align="left"><span t-esc="o['ciclo_escolar']"/></td>
+                            </tr>
+                        </table>
+                        <br></br>
+                        <br></br>
+                        <br></br>
+                        <t t-if="o['evaluado'] == True">
+                            <table width="80%" style="border: 1px solid black;">
+                                <thead>
+                                    <tr style="border: 1px solid black;">
+                                        <td width="60%" align="center" style="border: 1px solid black;"><strong>MATERIAS</strong></td>
+                                        <td width="20%" align="center" style="border: 1px solid black;"><strong><span t-esc="docs[0]['evaluation_config']"/></strong></td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                        <t t-foreach="o['materias']" t-as="m">
+                                                <tr style="border: 1px solid black;">
+                                                    <td width="60%" style="border: 1px solid black;" align="left"><span t-esc="m['materia']"/></td>
+                                                    <td width="20%" style="border: 1px solid black;" align="left"><span t-esc="m['eval']"/></td>
+                                                </tr>
+                                        </t>
+                                </tbody>
+                        </table>
+                        </t>
+                        <t t-if="o['evaluado'] == False">
+                            <h1 align="center">NO EVALUADO</h1>
+                        </t>
+                        <br></br>
+                        <br></br>
+
                     </div>
+                    <p style="page-break-after:always;"> </p>
                 </t>
             </t>
         </t>
     </template>
-
-<!--    <template id="report_studentvoucher_mail">-->
-<!--        <t t-call="web.html_container">-->
-<!--            <t t-call="web.external_layout">-->
-<!--                <t t-foreach="docs" t-as="o">-->
-<!--                    <div class="page">-->
-<!--                        <h5 align="center">PAPELETA DE PAGOS</h5>-->
-<!--                        <h6 align="right"><b>MATRICULA</b>: <span t-esc="o.gr_no"/></h6>-->
-<!--                        <h6 align="right"><b>GRUPO</b>: <span t-esc="o.pending_payment_ids[0].admission_register_id.name"/></h6>-->
-<!--                        <h6 align="right"><b>NOMBRE</b>: <span t-esc="o.name"/></h6>-->
-<!--                        <h6 align="right"><b>CICLO</b>: <span t-esc="o.pending_payment_ids[0].admission_register_id.academic_years_id.name"/></h6>-->
-<!--                        <h6 align="right"><b>SECCION</b>: <span t-esc="o.pending_payment_ids[0].admission_register_id.course_id.parent_id.name"/></h6>-->
-<!--                        <p align="left">* PAGO UNICAMENTE POR TRANSFERENCIA.  <br/>-->
-<!--                            Recargo 50 mensuales, después de la fecha limite <br/>-->
-<!--ASEGÚRESE DE INGRESAR CORRECTAMENTE LA REFERENCIA Y EL IMPORTE <br/>-->
-<!--LA INSTITUCIÓN NO SE HACE RESPONSABLE DE PERCANSES OCURRIDOS POR ERRORES MANUALES AL HACER LA TRANSFERENCIA</p>-->
-<!--                        <table width="100%" style="border: 0px;">-->
-<!--                            <tr>-->
-<!--                                <td align="center">-->
-<!--                                    CLABE: <span t-esc="o.pending_payment_ids[0].company_id.partner_id.bank_ids[0].l10n_mx_edi_clabe"/>-->
-<!--                                </td>-->
-<!--                                <td align="center">-->
-<!--                                    Cuenta a Nombre de: <span t-esc="o.pending_payment_ids[0].company_id.name"/>-->
-<!--                                </td>-->
-<!--                            </tr>-->
-<!--                        </table>-->
-<!--                        <br/>-->
-<!--                        <table width="100%" style="border: 1px solid black;">-->
-<!--                                    <thead>-->
-<!--                                        <tr style="border: 1px solid black;">-->
-<!--                                            <td width="25%" align="center" style="border: 1px solid black;"><strong>CONCEPTO</strong></td>-->
-<!--                                            <td width="25%" align="center" style="border: 1px solid black;"><strong>REFERENCIA</strong></td>-->
-<!--                                            <td width="25%" align="center" style="border: 1px solid black;"><strong>IMPORTE</strong></td>-->
-<!--                                            <td width="25%" align="center" style="border: 1px solid black;"><strong>FECHA LIMITE</strong></td>-->
-<!--                                        </tr>-->
-<!--                                    </thead>-->
-<!--                                    <tbody>-->
-<!--                                            <t t-foreach="o.pending_payment_ids" t-as="v">-->
-<!--                                                    <tr style="border: 1px solid black;">-->
-<!--                                                        <td width="25%" style="border: 1px solid black;" align="left"><span t-esc="v.invoice_description"/></td>-->
-<!--                                                        <td width="25%" style="border: 1px solid black;" align="center"><span t-esc="v.invoice_id.before_payment_reference"/></td>-->
-<!--                                                        <td width="25%" style="border: 1px solid black;" align="center">$<span t-esc="v.amount"/></td>-->
-<!--                                                        <td width="25%" style="border: 1px solid black;" align="left"><span t-esc="v.date"/></td>-->
-<!--                                                    </tr>-->
-<!--                                            </t>-->
-<!--                                    </tbody>-->
-<!--                                </table>-->
-<!--                        <br/>-->
-<!--                        <p align="left">NOTA: <br/>-->
-<!--<li>Asegúrese de agregar correctamente la referencia y el importe.</li>-->
-<!--<li>Los pagos son del 1-5 de cada mes, si pasa de la fecha límite, recuerde el recargo de 50 pesos, para que su colegiatura sea aplicada.</li>-->
-<!--<li>Los pagos se reflejan los viernes de cada semana.</li>-->
-<!--<t t-if="o.pending_payment_ids[0].admission_register_id.learning_levels_id.evaluation_type_id.name == 'SEMESTRAL'">-->
-<!--    <li>Las dos últimas mensualidades se juntan, una el 5 y 15 para poder cerrar el ciclo escolar, que contiene 6 mensualidades</li>-->
-<!--</t>-->
-<!--Si tiene alguna duda, conforme al pago realizado, puede marcar al 647-0434, en área de control de pagos. </p>-->
-<!--                    </div>-->
-<!--                </t>-->
-<!--            </t>-->
-<!--        </t>-->
-<!--    </template>-->
 </odoo>
