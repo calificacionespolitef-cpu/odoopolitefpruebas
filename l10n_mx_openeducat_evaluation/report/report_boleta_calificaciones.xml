@@ -2,48 +2,39 @@
 <odoo>
     <template id="report_boletacalif">
         <t t-call="web.html_container">
-<!--            <t t-set="data_report_margin_top" t-value="12"/>-->
-<!--            <t t-set="data_report_header_spacing" t-value="9"/>-->
-<!--            <t t-set="data_report_dpi" t-value="110"/>-->
             <t t-call="web.external_layout">
-                <div class="page">
-                    <h4>Boleta de Calificaciones</h4>
-<!--                    <h5>Desde <span t-esc="docs[0]['start_date']"/> hasta <span t-esc="docs[0]['end_date']"/></h5>-->
-<!--                    <h5>Registrado por: <span t-esc="docs[0]['user']"/></h5>-->
-<!--                    <h5>Forma de pago: <span t-esc="docs[0]['payment_form']"/></h5>-->
+                    <div class="page">
+                        <h5 align="left">Concentrado de Alumnos</h5>
+                        <h5 align="left">Grupo: <span t-esc="docs[0]['grupo']"/> </h5>
+                        <br></br>
+                        <h5 align="center"> <span t-esc="docs[0]['evaluation_config']"/></h5>
+                        <br></br>
+                        <table width="100%" style="border: 0px;">
+                                <thead>
+                                    <tr style="border: 0px;">
+                                        <td width="5%" align="center" style="border: 0px;"><strong>No.</strong></td>
+                                        <td width="15%" align="center" style="border: 0px;"><strong>Matricula</strong></td>
+                                        <td width="30%" align="center" style="border: 0px;"><strong>Nombre del alumno</strong></td>
+                                        <t t-foreach="docs[0]['asignaturas']" t-as="asig">
+                                            <td width="5%" align="center" style="border: 0px;"><strong><span t-esc="asig['nombre']"/></strong></td>
+                                        </t>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="docs_lista" t-as="o">
+                                        <tr style="border: 0px;">
+                                            <td width="5%" align="center" style="border: 0px;"><span t-esc="o['no']"/></td>
+                                            <td width="15%" align="center" style="border: 0px;"><span t-esc="o['matricula']"/></td>
+                                            <td width="30%" align="left" style="border: 0px;"><span t-esc="o['student_name']"/></td>
+                                            <t t-foreach="o['materias']" t-as="a">
+                                                <td width="5%" align="center" style="border: 0px;"><span t-esc="a['eval']"/></td>
+                                            </t>
+                                        </tr>
+                                    </t>
 
-<!--                    <table width="100%" style="border: 1px solid black;">-->
-<!--                                <thead>-->
-<!--                                    <tr style="border: 1px solid black;">-->
-<!--                                        <td width="15%" align="center" style="border: 1px solid black;"><strong>Nombre</strong></td>-->
-<!--                                        <td width="5%" align="center" style="border: 1px solid black;"><strong>Matr.</strong></td>-->
-<!--                                        <td width="30%" align="center" style="border: 1px solid black;"><strong>Cuenta/Diario Cont.</strong></td>-->
-<!--                                        <td width="5%" align="center" style="border: 1px solid black;"><strong>Año</strong></td>-->
-<!--                                        <td width="5%" align="center" style="border: 1px solid black;"><strong>Mes</strong></td>-->
-<!--                                        <td width="5%" align="center" style="border: 1px solid black;"><strong>Día</strong></td>-->
-<!--                                        <td width="10%" align="center" style="border: 1px solid black;"><strong>Folio/No. Fact.</strong></td>-->
-<!--                                        <td width="15%" align="center" style="border: 1px solid black;"><strong>Concepto</strong></td>-->
-<!--                                        <td width="10%" align="center" style="border: 1px solid black;"><strong>Precio/Cantidad</strong></td>-->
-
-<!--                                    </tr>-->
-<!--                                </thead>-->
-<!--                                <tbody>-->
-<!--                                        <t t-foreach="docs_lista" t-as="o">-->
-<!--                                                <tr style="border: 1px solid black;">-->
-<!--                                                    <td width="15%" style="border: 1px solid black;" align="left"><span t-esc="o['nombre_matricula']"/></td>-->
-<!--                                                    <td width="5%" style="border: 1px solid black;" align="left"><span t-esc="o['gr_no']"/></td>-->
-<!--                                                    <td width="30%" style="border: 1px solid black;" align="left"><span t-esc="o['cuenta_diario']"/></td>-->
-<!--                                                    <td width="5%" style="border: 1px solid black;" align="center"><span t-esc="o['anno']"/></td>-->
-<!--                                                    <td width="5%" style="border: 1px solid black;" align="center"><span t-esc="o['mes']"/></td>-->
-<!--                                                    <td width="5%" style="border: 1px solid black;" align="center"><span t-esc="o['dia']"/></td>-->
-<!--                                                    <td width="10%" style="border: 1px solid black;" align="center"><span t-esc="o['num_fact']"/></td>-->
-<!--                                                    <td width="15%" style="border: 1px solid black;" align="left"><span t-esc="o['concepto']"/></td>-->
-<!--                                                    <td width="10%" style="border: 1px solid black;" align="right"><span t-esc="o['precio_cantidad']"/></td>-->
-<!--                                                </tr>-->
-<!--                                        </t>-->
-<!--                                </tbody>-->
-<!--                            </table>-->
-                </div>
+                                </tbody>
+                        </table>
+                    </div>
             </t>
         </t>
     </template>

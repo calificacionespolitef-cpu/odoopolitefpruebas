@@ -25,39 +25,45 @@ class ReportBoletaCalif(models.AbstractModel):
         academic_year_id = self.env['op.academic.year'].search([('id', '=', data['academic_year_id'])])
         admission_register_id = self.env['op.admission.register'].search([('id', '=', data['admission_register_id'])])
         evaluation_config_id = data['evaluation_config_id']
+        course = self.env['op.course'].search([('id', '=', admission_register_id.course_id.id)])
+
+        asignaturas = []
+        for asigna in course.subject_ids:
+            asignaturas.append({'nombre': asigna.abreviatura})
 
         today = fields.Date().from_string(fields.Date().today())
-        docs = [{'fecha': str(today.day) + '/' + str(today.month) + '/' + str(today.year)}]
+        docs = [{'fecha': str(today.day) + '/' + str(today.month) + '/' + str(today.year),
+                 'evaluation_config': evaluation_config_id,
+                 'grupo': admission_register_id.name,
+                 'asignaturas': asignaturas}]
 
         # Buscar todos los estudiantes y recorrer los fees pagados
         # students = self.env['op.student'].search([], order='name ASC')
         lista_valores = []
-        # for student in students:
-        #     for fees in student.fees_detail_ids:
-        #         if fees.invoice_payment_state == 'paid' and fees.company_id.id in company:
-        #                 # Buscar el pago correspondiente
-        #                 pago = self.env['account.payment'].search([('ref', '=', fees.invoice_id.payment_reference)],
-        #                                                           order='id DESC', limit=1)
-        #                 if len(user) > 0:
-        #                     pago = self.env['account.payment'].search([('ref', '=', fees.invoice_id.payment_reference),
-        #                                                                ('create_uid', '=', user.id)], order='id DESC',
-        #                                                               limit=1)
-        #                 if len(pago) > 0:
-        #                     if pago.journal_id.id == payment_form.id:
-        #                         if start_date <= fields.Date().from_string(pago.date) <= end_date:
-        #                             student_mat = 'No GR.'
-        #                             if student.gr_no:
-        #                                 student_mat = student.gr_no
-        #                             dict_lista = {'nombre_matricula': student.name,
-        #                                           'gr_no': student_mat,
-        #                                           'cuenta_diario': pago.destination_account_id.name + '/' + fees.invoice_id.journal_id.name,
-        #                                           'anno': fields.Date().from_string(pago.date).year,
-        #                                           'mes': fields.Date().from_string(pago.date).month,
-        #                                           'dia': fields.Date().from_string(pago.date).day,
-        #                                           'num_fact': fees.invoice_id.name,
-        #                                           'concepto': fees.invoice_description,
-        #                                           'precio_cantidad': pago.amount}
-        #                             lista_valores.append(dict_lista)
+        no = 1
+        for adm in admission_register_id.admission_ids:
+            student_dict = {'no': no,
+                            'student_name': adm.student_id.name,
+                            'matricula': adm.student_id.gr_no,
+                            'materias': [],
+                            'evaluado': False}
+            eval_name = evaluation_config_id + '/' + adm.student_id.gr_no
+            evaluations = self.env['op.evaluation'].search([('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
+            if len(evaluations) == 1:
+                for asigna in course.subject_ids:
+                    for asig in evaluations.op_subject_evaluation_ids:
+                        if asigna.id == asig.subject_id.id:
+                            materia_dict = {'materia': asig.subject_id.abreviatura,
+                                            'eval': asig.evaluation}
+                            student_dict['materias'].append(materia_dict)
+                    if len(student_dict['materias']) > 0:
+                        student_dict['evaluado'] = True
+            elif len(evaluations) == 0:
+                for asig in course.subject_ids:
+                    student_dict['materias'].append({'materia': asig.abreviatura,
+                                                     'eval': 'N/E'})
+            lista_valores.append(student_dict)
+            no += 1
 
         return {
             'doc_ids': self.ids,

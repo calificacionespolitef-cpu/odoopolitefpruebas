@@ -9,7 +9,7 @@
                     <group>
                         <field name="academic_year_id"/>
                         <field name="admission_register_id" domain="[('academic_years_id', '=', academic_year_id)]"/>
-                        <field name="evaluation_config_id"/>
+                        <field name="evaluation_configura_id"/>
                     </group>
                     <footer>
                         <button string="Generate PDF" name="generate_pdf" type="object" default_focus="1"
