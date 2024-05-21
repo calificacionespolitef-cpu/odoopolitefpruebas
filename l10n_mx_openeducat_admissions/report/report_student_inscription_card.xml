@@ -6,8 +6,8 @@
                 <t t-foreach="docs" t-as="o">
 <!--                    <t t-call="web.external_layout">-->
                         <div class="page">
-                            <div style="max-height: 292px; width: 400px; border: 1px solid black;">
-                                <table width="100%">
+<!--                            <div style="max-height: 292px; width: 400px; border: 1px solid black;">-->
+                                <table width="100%" style="border: 1px solid black;" align="center">
                                     <tbody>
                                         <tr style="float:left">
                                             <td>
@@ -16,10 +16,10 @@
                                                      style="max-width:2.5cm; margin:10px;"/>
                                             </td>
                                             <td>
-                                                <p style="font-size:16px; font-weight: 600; margin: 10px 10px 0;">
+                                                <p style="font-size:22px; font-weight: 800; margin: 10px 10px 0;">
                                                     Ficha de Inscripción
                                                 </p>
-                                                <p style="color: #3087c3;font-weight: 600;font-size: 14px;margin: 0px 10px 10px;"
+                                                <p style="color: #3087c3;font-weight: 800;font-size: 20px;margin: 0px 10px 10px;"
                                                    t-raw="'%s' % res_company.partner_id.name if res_company.partner_id.name else ''"/>
                                             </td>
                                         </tr>
@@ -32,31 +32,46 @@
                                                      style="max-height:2.5cm; max-width:4cm; margin-left: 10px; margin-right: 10px; margin-bottom: 3px; border: 1px solid #ccc;"/>
                                             </td>
                                             <td style="vertical-align: top;">
-                                                <div style="margin-left: 10px; margin-right: 10px; margin-bottom: 3px; font-size: 12px;">
-                                                    <span style="font-weight:600">
+                                                <div style="margin-left: 10px; margin-right: 10px; margin-bottom: 3px; font-size: 20px;">
+                                                    <span style="font-weight:800">
                                                         Nombre :
                                                     </span>
                                                     <span t-field='o.name'/>
                                                     <br></br>
-                                                    <span style="font-weight:600">
+                                                    <span style="font-weight:800">
                                                         Curp :
                                                     </span>
                                                     <span t-field='o.curp'/>
                                                     <br></br>
-                                                    <span style="font-weight:600">
+                                                    <span style="font-weight:800">
                                                         Fecha Nac :
                                                     </span>
                                                     <span t-field='o.birth_date' t-options="{'widget':'date'}"/>
                                                     <br></br>
-                                                    <span style="font-weight:600">
+                                                    <span style="font-weight:800">
                                                         Teléfono :
                                                     </span>
                                                     <span t-field='o.phone' t-options="{'widget':'phone'}"/> - <span t-field='o.mobile' t-options="{'widget':'phone'}"/>
                                                     <br></br>
-                                                    <span style="font-weight:600">
-                                                        Curso :
+                                                    <span style="font-weight:800">
+                                                        Dirección :
                                                     </span>
-                                                    <span class="student" t-field='o.course_id.name'/>
+                                                    <span t-field='o.street'/>. <span t-field='o.city'/>. <span t-field='o.state_id.name'/>
+                                                    <br></br>
+                                                    <span style="font-weight:800">
+                                                        País de Nacimiento :
+                                                    </span>
+                                                    <span t-field='o.birth_country_id.name'/>
+                                                    <br></br>
+                                                    <span style="font-weight:800">
+                                                        Estado de Nacimiento :
+                                                    </span>
+                                                    <span t-field='o.birth_state_id.name'/>
+                                                    <br></br>
+                                                    <span style="font-weight:800">
+                                                        Correo :
+                                                    </span>
+                                                    <span t-field='o.email'/>
                                                 </div>
                                             </td>
                                         </tr>
@@ -64,13 +79,13 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                            </div>
+<!--                            </div>-->
 <!--                            <div style="max-height: 297px; width: 210px; border: 1px solid black;">-->
                                 <table width="100%" style="border: 1px solid black;" align="center">
                                     <tbody>
                                         <tr style="float:left">
                                             <td>
-                                                <p style="font-size:16px; font-weight: 600; margin: 10px 10px 0;">
+                                                <p style="font-size:22px; font-weight: 800; margin: 10px 10px 0;">
                                                     Datos de Inscripción
                                                 </p>
                                             </td>
@@ -79,36 +94,41 @@
                                         </tr>
                                         <tr style="margin:10px 0;">
                                             <td style="vertical-align: top;">
-                                                <div style="margin-left: 10px; margin-right: 10px; margin-bottom: 3px; font-size: 12px;">
-                                                    <span style="font-weight:600">
+                                                <div style="margin-left: 10px; margin-right: 10px; margin-bottom: 3px; font-size: 20px;">
+                                                    <span style="font-weight:800">
                                                         Ciclo Escolar :
                                                     </span>
                                                     <span t-field='o.register_id.academic_years_id.name'/>
                                                     <br></br>
-                                                    <span style="font-weight:600">
+                                                    <span style="font-weight:800">
+                                                        Curso :
+                                                    </span>
+                                                    <span class="student" t-field='o.course_id.name'/>
+                                                    <br></br>
+                                                    <span style="font-weight:800">
                                                         Matrícula :
                                                     </span>
                                                     <span t-field='o.application_number'/>
                                                     <br></br>
-                                                    <span style="font-weight:600">
+                                                    <span style="font-weight:800">
                                                         Grupo :
                                                     </span>
                                                     <span t-field='o.register_id.name'/>
                                                     <br></br>
-                                                    <span style="font-weight:600">
+                                                    <span style="font-weight:800">
                                                         Fecha Admisión :
                                                     </span>
                                                     <span t-field='o.admission_date'/>
                                                     <br></br>
-                                                    <span style="font-weight:600">
-                                                        Descuento :
-                                                    </span>
-                                                    <span t-field='o.discount'/> % - <span t-field="o.discount_type"/>
-                                                    <br></br>
-                                                    <span style="font-weight:600">
-                                                        Valor Total :
-                                                    </span>
-                                                    <span t-field='o.fees'/>
+<!--                                                    <span style="font-weight:600">-->
+<!--                                                        Descuento :-->
+<!--                                                    </span>-->
+<!--                                                    <span t-field='o.discount'/> % - <span t-field="o.discount_type"/>-->
+<!--                                                    <br></br>-->
+<!--                                                    <span style="font-weight:600">-->
+<!--                                                        Valor Total :-->
+<!--                                                    </span>-->
+<!--                                                    <span t-field='o.fees'/>-->
 <!--                                                    <br></br>-->
 <!--                                                    <span style="font-weight:600">-->
 <!--                                                        Curso :-->
