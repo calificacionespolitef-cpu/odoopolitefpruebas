@@ -353,6 +353,7 @@
             <field name="arch" type="xml">
                 <field name="fees_terms" position="after">
                     <field name="percentage_interest"/>
+                    <field name="product_id"/>
                 </field>
                 <field name="line_ids" position="replace">
                     <field name="line_ids">

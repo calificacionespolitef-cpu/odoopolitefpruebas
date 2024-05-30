@@ -23,4 +23,4 @@ from . import student
 from . import admission
 from . import admission_register
 from . import account_move
-from . import course
+# from . import course

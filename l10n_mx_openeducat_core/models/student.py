@@ -332,7 +332,9 @@ class OpFeesTerms(models.Model):
 
     # percentage_interest = fields.Float('Interest (%)')
     percentage_interest = fields.Selection([('Tiene', 'Tiene'), ('No tiene', 'No tiene')], string='Interés')
-
+    product_id = fields.Many2one(
+        'product.product', 'Precio del curso', required=True,
+        domain=[('type', '=', 'service')])
 
 class OpFeesTermsLine(models.Model):
     _inherit = "op.fees.terms.line"

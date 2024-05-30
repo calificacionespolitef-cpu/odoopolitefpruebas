@@ -61,7 +61,7 @@
 
         'wizard/students_other_payments_invoice_wizard_view.xml',
 
-        'views/course_view.xml',
+        # 'views/course_view.xml',
 
         'wizard/student_individual_boleta_report_wizard_view.xml',
         'report/report_indv_student_boleta_notas.xml'
