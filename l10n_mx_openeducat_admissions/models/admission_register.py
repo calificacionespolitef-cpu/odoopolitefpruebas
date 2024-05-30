@@ -32,7 +32,7 @@ class OpAdmissionRegister(models.Model):
     _order = 'grade_order ASC'
 
     grade_order = fields.Integer(string='No. Orden')
-    fees_term_id = fields.Many2one('op.fees.terms', 'Fees Term')
+    fees_term_id = fields.Many2one('op.fees.terms', 'Tazas de pago')
     learning_levels_id = fields.Many2one('op.learning.levels', string='Learning Level', required=True)
 
     @api.onchange('academic_years_id')
@@ -41,11 +41,10 @@ class OpAdmissionRegister(models.Model):
             self.start_date = self.academic_years_id.start_date
             self.end_date = self.academic_years_id.end_date
 
-    @api.onchange('course_id')
-    def _onchange_course_id(self):
-        if self.course_id:
-            self.fees_term_id = self.course_id.fees_term_id
-            self.product_id = self.course_id.product_id
+    @api.onchange('fees_term_id')
+    def _onchange_fees_term_id(self):
+        if self.fees_term_id:
+            self.product_id = self.fees_term_id.product_id
 
 
 class RegistryFacultiesSubjects(models.Model):
