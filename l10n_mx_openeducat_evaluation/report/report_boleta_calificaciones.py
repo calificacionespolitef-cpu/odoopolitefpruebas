@@ -41,29 +41,30 @@ class ReportBoletaCalif(models.AbstractModel):
         # students = self.env['op.student'].search([], order='name ASC')
         lista_valores = []
         no = 1
-        for adm in admission_register_id.admission_ids:
-            student_dict = {'no': no,
-                            'student_name': adm.student_id.name,
-                            'matricula': adm.student_id.gr_no,
-                            'materias': [],
-                            'evaluado': False}
-            eval_name = evaluation_config_id + '/' + adm.student_id.gr_no
-            evaluations = self.env['op.evaluation'].search([('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
-            if len(evaluations) == 1:
-                for asigna in course.subject_ids:
-                    for asig in evaluations.op_subject_evaluation_ids:
-                        if asigna.id == asig.subject_id.id:
-                            materia_dict = {'materia': asig.subject_id.abreviatura,
-                                            'eval': asig.evaluation}
-                            student_dict['materias'].append(materia_dict)
-                    if len(student_dict['materias']) > 0:
-                        student_dict['evaluado'] = True
-            elif len(evaluations) == 0:
-                for asig in course.subject_ids:
-                    student_dict['materias'].append({'materia': asig.abreviatura,
-                                                     'eval': 'N/E'})
-            lista_valores.append(student_dict)
-            no += 1
+        for adm in admission_register_id.admission_ids.sorted(key=lambda r: r.student_id.last_name):
+            if adm.student_id.state == 'Al corriente':
+                student_dict = {'no': no,
+                                'student_name': adm.student_id.name,
+                                'matricula': adm.student_id.gr_no,
+                                'materias': [],
+                                'evaluado': False}
+                eval_name = evaluation_config_id + '/' + adm.student_id.gr_no
+                evaluations = self.env['op.evaluation'].search([('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
+                if len(evaluations) == 1:
+                    for asigna in course.subject_ids:
+                        for asig in evaluations.op_subject_evaluation_ids:
+                            if asigna.id == asig.subject_id.id:
+                                materia_dict = {'materia': asig.subject_id.abreviatura,
+                                                'eval': asig.evaluation}
+                                student_dict['materias'].append(materia_dict)
+                        if len(student_dict['materias']) > 0:
+                            student_dict['evaluado'] = True
+                elif len(evaluations) == 0:
+                    for asig in course.subject_ids:
+                        student_dict['materias'].append({'materia': asig.abreviatura,
+                                                         'eval': 'N/E'})
+                lista_valores.append(student_dict)
+                no += 1
 
         return {
             'doc_ids': self.ids,
