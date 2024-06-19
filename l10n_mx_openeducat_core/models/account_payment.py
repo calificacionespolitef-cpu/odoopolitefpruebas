@@ -9,6 +9,7 @@ class AccountPayment(models.Model):
 
     # -------------------------------------------------------------------------
     # BUSINESS METHODS
+    # BUSINESS METHODS
     # -------------------------------------------------------------------------
     def action_post(self):
         ''' draft -> posted and print Payment Receipt '''

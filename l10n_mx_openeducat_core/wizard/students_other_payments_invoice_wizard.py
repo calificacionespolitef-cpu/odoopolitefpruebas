@@ -72,6 +72,7 @@ class WizardStudentOtherPayInvoice(models.Model):
                         invoice_name += iname
                 reference = str(self.student_id.gr_no)[1:5] + str(product.code_for_payment) + invoice_name
                 invoice.write({'before_payment_reference': reference})
+                invoice.write({'state': 'posted'})
 
     def _get_company_currency(self):
         for partner in self:

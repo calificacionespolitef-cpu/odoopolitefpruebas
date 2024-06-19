@@ -52,7 +52,7 @@ class ReportStudentsDebtsReporttView(models.AbstractModel):
             states_list.append('Baja definitiva')
 
         for adm_obj in admission_register:
-            for ar in adm_obj.admission_ids:
+            for ar in adm_obj.admission_ids.sorted(key=lambda r: r.student_id.last_name):
                 student = self.env['op.student'].search([('state', 'in', states_list),
                                                          ('id', '=', ar.student_id.id)])
                 if len(student) > 0:

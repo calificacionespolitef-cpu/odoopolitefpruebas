@@ -39,7 +39,7 @@ class ReportStudentsDebts(models.AbstractModel):
 
         students_list = []
         for adm_reg in admission_register:
-            for ar in adm_reg.admission_ids:
+            for ar in adm_reg.admission_ids.sorted(key=lambda r: r.student_id.last_name):
                 student = self.env['op.student'].search([('state', 'in', states_list),
                                                          ('id', '=', ar.student_id.id)])
                 if len(student) > 0:
@@ -71,6 +71,7 @@ class ReportStudentsDebts(models.AbstractModel):
                                                           'curso_admission': adm_reg.name,
                                                           'adeudo': adeudo,
                                                           'telefono_celular': student.mobile})
+
         return {
             'doc_ids': self.ids,
             'doc_model': model,

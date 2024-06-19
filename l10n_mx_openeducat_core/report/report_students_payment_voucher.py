@@ -15,7 +15,7 @@ class ReportStudentsPaymentVoucher(models.AbstractModel):
     @api.model
     def _get_report_values(self, docids, data=None):
         model = self.env.context.get('active_model')
-        students = self.env['op.student'].search([('id', 'in', data['student_ids'])])
+        students = self.env['op.student'].search([('id', 'in', data['student_ids']), ('state', 'in', ['Al corriente', 'Baja temporal'])], order='last_name ASC')
         docs_data = []
         for std in students:
             vouchers = []
