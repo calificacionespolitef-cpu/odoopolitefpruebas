@@ -68,7 +68,8 @@ class WizardGenerateMultiAdmissions(models.Model):
                                                                             'end_date': self.end_date,
                                                                             'product_id': adm.product_id.id,
                                                                             'academic_years_id': self.academic_year_id.id,
-                                                                            'learning_levels_id': adm.name.id})
+                                                                            'learning_levels_id': adm.name.id,
+                                                                            'max_count': 100})
                 object_register.confirm_register()
                 object_register.start_application()
                 object_register.start_admission()
