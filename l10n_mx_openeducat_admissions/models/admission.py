@@ -35,6 +35,9 @@ class OpAdmission(models.Model):
     # birth_city_id = fields.Many2one('res.state.city', string='Ciudad de Nacimiento')
     curp = fields.Char('CURP')
     discount_type = fields.Selection([('Permanente', 'Permanente'), ('Temporal', 'Temporal')])
+    group_type = fields.Selection([('Grupo SIE', 'Grupo SIE'), ('A,B,C,F,E', 'A,B,C,F,E')])
+    birth_paper = fields.Boolean(string='Acta de nacimiento')
+    certified_paper = fields.Boolean(string='Certificado')
 
     @api.constrains('register_id', 'admission_date', 'name')
     def _check_unique_register_per_name(self):

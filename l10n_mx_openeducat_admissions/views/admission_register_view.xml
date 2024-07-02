@@ -9,6 +9,9 @@
                 <field name="name" position="before">
                     <field name="grade_order"/>
                 </field>
+                <field name="name" position="after">
+                    <field name="op_admission_register_category_id"/>
+                </field>
                 <xpath expr="//field[@name='course_id']" position="after">
                     <field name="fees_term_id" required="1"/>
                     <field name="learning_levels_id"/>
@@ -41,6 +44,8 @@
                 <xpath expr="//group/filter[@name='group_by_adm_reg_course_id']" position="before">
                     <filter string="Academic year" name="group_by_adm_academic_year_id"
                                 domain="[]" context="{'group_by':'academic_years_id'}"/>
+                    <filter string="Categoria" name="group_by_adm_category"
+                                domain="[]" context="{'group_by':'op_admission_register_category_id'}"/>
                 </xpath>
             </field>
         </record>
@@ -128,6 +133,7 @@
                             <field name="order"/>
                             <field name="name"/>
                             <field name="code_for_payment"/>
+                            <field name="op_learning_levels_category_id"/>
 <!--                            <field name="evaluation_type_id"/>-->
                         </group>
                     </sheet>
@@ -143,6 +149,11 @@
                 <search string="Learning Levels">
                     <field name="name"/>
 <!--                    <field name="evaluation_type_id"/>-->
+                    <newline/>
+                    <group expand="0" string="Group By...">
+                        <filter string="Categoria" name="group_by_adm_category_id"
+                                domain="[]" context="{'group_by':'op_learning_levels_category_id'}"/>
+                    </group>
                 </search>
             </field>
         </record>
@@ -166,6 +177,14 @@
                 </xpath>
                 <xpath expr="//form/sheet/notebook/page[@name='personal_detail']/group/field[@name='email']" position="after">
                     <field name="curp"/>
+                </xpath>
+                <xpath expr="//form/sheet/notebook/page[last()]" position="after">
+                    <page name="documentation" string="Documentacion Entregada">
+                        <group>
+                            <field name="birth_paper"/>
+                            <field name="certified_paper"/>
+                        </group>
+                    </page>
                 </xpath>
                 <xpath expr="//form/sheet/div/h1/table" position="replace">
                     <table>
@@ -205,6 +224,9 @@
                 </field>
                 <field name="register_id" position="replace">
                     <field name="register_id"/>
+                </field>
+                <field name="course_id" position="after">
+                    <field name="group_type"/>
                 </field>
             </field>
         </record>

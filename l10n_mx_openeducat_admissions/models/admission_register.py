@@ -29,11 +29,12 @@ from odoo.exceptions import ValidationError
 
 class OpAdmissionRegister(models.Model):
     _inherit = "op.admission.register"
-    _order = 'grade_order ASC'
+    _order = 'op_admission_register_category_id ASC'
 
     grade_order = fields.Integer(string='No. Orden')
     fees_term_id = fields.Many2one('op.fees.terms', 'Tazas de pago')
     learning_levels_id = fields.Many2one('op.learning.levels', string='Learning Level', required=True)
+    op_admission_register_category_id = fields.Many2one('op.admission.register.category', string='Categoria')
 
     @api.onchange('academic_years_id')
     def _onchange_academic_years_id(self):
@@ -76,11 +77,25 @@ class OpFacultiesSubjectAssignment(models.Model):
 
 class OpLearningLevels(models.Model):
     _name = 'op.learning.levels'
+    _order = 'op_learning_levels_category_id ASC'
 
     name = fields.Char('Learning Level', required=True)
     order = fields.Integer(string='Order', required=True)
     code_for_payment = fields.Char('Payment Code')
+    op_learning_levels_category_id = fields.Many2one('op.learning.levels.category', string='Categoria')
     # evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Evaluation Type')
+
+
+class OpAdmissionRegisterCategory(models.Model):
+    _name = 'op.admission.register.category'
+
+    name = fields.Char(string='Categoria', required=True)
+
+
+class OpLearningLevelsCategory(models.Model):
+    _name = 'op.learning.levels.category'
+
+    name = fields.Char(string='Categoria', required=True)
 
 
 class Product(models.Model):
