@@ -25,52 +25,109 @@ class ReportBoletaCalif(models.AbstractModel):
         academic_year_id = self.env['op.academic.year'].search([('id', '=', data['academic_year_id'])])
         admission_register_id = self.env['op.admission.register'].search([('id', '=', data['admission_register_id'])])
         evaluation_config_id = data['evaluation_config_id']
-        course = self.env['op.course'].search([('id', '=', admission_register_id.course_id.id)])
+        docs = []
+        if len(admission_register_id) == 0:
+            admission_register_ids = self.env['op.admission.register'].search([
+                ('academic_years_id', '=', academic_year_id.id)])
+            for admission_register_id in admission_register_ids:
+                course = self.env['op.course'].search([('id', '=', admission_register_id.course_id.id)])
 
-        asignaturas = []
-        for asigna in course.subject_ids:
-            asignaturas.append({'nombre': asigna.abreviatura})
+                asignaturas = []
+                for asigna in course.subject_ids:
+                    asignaturas.append({'nombre': asigna.abreviatura})
 
-        today = fields.Date().from_string(fields.Date().today())
-        docs = [{'fecha': str(today.day) + '/' + str(today.month) + '/' + str(today.year),
-                 'evaluation_config': evaluation_config_id,
-                 'grupo': admission_register_id.name,
-                 'asignaturas': asignaturas}]
+                today = fields.Date().from_string(fields.Date().today())
+                # docs = [{'fecha': str(today.day) + '/' + str(today.month) + '/' + str(today.year),
+                #          'evaluation_config': evaluation_config_id,
+                #          'grupo': admission_register_id.name,
+                #          'asignaturas': asignaturas}]
 
-        # Buscar todos los estudiantes y recorrer los fees pagados
-        # students = self.env['op.student'].search([], order='name ASC')
-        lista_valores = []
-        no = 1
-        for adm in admission_register_id.admission_ids.sorted(key=lambda r: r.student_id.last_name):
-            if adm.student_id.state == 'Al corriente':
-                student_dict = {'no': no,
-                                'student_name': adm.student_id.name,
-                                'matricula': adm.student_id.gr_no,
-                                'materias': [],
-                                'evaluado': False}
-                eval_name = evaluation_config_id + '/' + adm.student_id.gr_no
-                evaluations = self.env['op.evaluation'].search([('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
-                if len(evaluations) == 1:
-                    for asigna in course.subject_ids:
-                        for asig in evaluations.op_subject_evaluation_ids:
-                            if asigna.id == asig.subject_id.id:
-                                materia_dict = {'materia': asig.subject_id.abreviatura,
-                                                'eval': asig.evaluation}
-                                student_dict['materias'].append(materia_dict)
-                        if len(student_dict['materias']) > 0:
-                            student_dict['evaluado'] = True
-                elif len(evaluations) == 0:
-                    for asig in course.subject_ids:
-                        student_dict['materias'].append({'materia': asig.abreviatura,
-                                                         'eval': 'N/E'})
-                lista_valores.append(student_dict)
-                no += 1
+                # Buscar todos los estudiantes y recorrer los fees pagados
+                # students = self.env['op.student'].search([], order='name ASC')
+                lista_valores = []
+                no = 1
+                for adm in admission_register_id.admission_ids.sorted(key=lambda r: r.student_id.last_name):
+                    if adm.student_id.state == 'Al corriente':
+                        student_dict = {'no': no,
+                                        'student_name': adm.student_id.name,
+                                        'matricula': adm.student_id.gr_no,
+                                        'materias': [],
+                                        'evaluado': False}
+                        eval_name = evaluation_config_id + '/' + adm.student_id.gr_no
+                        evaluations = self.env['op.evaluation'].search(
+                            [('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
+                        if len(evaluations) == 1:
+                            for asigna in course.subject_ids:
+                                for asig in evaluations.op_subject_evaluation_ids:
+                                    if asigna.id == asig.subject_id.id:
+                                        materia_dict = {'materia': asig.subject_id.abreviatura,
+                                                        'eval': asig.evaluation}
+                                        student_dict['materias'].append(materia_dict)
+                                if len(student_dict['materias']) > 0:
+                                    student_dict['evaluado'] = True
+                        elif len(evaluations) == 0:
+                            for asig in course.subject_ids:
+                                student_dict['materias'].append({'materia': asig.abreviatura,
+                                                                 'eval': 'N/E'})
+                        lista_valores.append(student_dict)
+                        no += 1
+
+                docs.append({'fecha': str(today.day) + '/' + str(today.month) + '/' + str(today.year),
+                             'evaluation_config': evaluation_config_id,
+                             'grupo': admission_register_id.name,
+                             'asignaturas': asignaturas,
+                             'lista_valores': lista_valores})
+
+        else:
+            course = self.env['op.course'].search([('id', '=', admission_register_id.course_id.id)])
+
+            asignaturas = []
+            for asigna in course.subject_ids:
+                asignaturas.append({'nombre': asigna.abreviatura})
+
+            today = fields.Date().from_string(fields.Date().today())
+
+            # Buscar todos los estudiantes y recorrer los fees pagados
+            # students = self.env['op.student'].search([], order='name ASC')
+            lista_valores = []
+            no = 1
+            for adm in admission_register_id.admission_ids.sorted(key=lambda r: r.student_id.last_name):
+                if adm.student_id.state == 'Al corriente':
+                    student_dict = {'no': no,
+                                    'student_name': adm.student_id.name,
+                                    'matricula': adm.student_id.gr_no,
+                                    'materias': [],
+                                    'evaluado': False}
+                    eval_name = evaluation_config_id + '/' + adm.student_id.gr_no
+                    evaluations = self.env['op.evaluation'].search(
+                        [('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
+                    if len(evaluations) == 1:
+                        for asigna in course.subject_ids:
+                            for asig in evaluations.op_subject_evaluation_ids:
+                                if asigna.id == asig.subject_id.id:
+                                    materia_dict = {'materia': asig.subject_id.abreviatura,
+                                                    'eval': asig.evaluation}
+                                    student_dict['materias'].append(materia_dict)
+                            if len(student_dict['materias']) > 0:
+                                student_dict['evaluado'] = True
+                    elif len(evaluations) == 0:
+                        for asig in course.subject_ids:
+                            student_dict['materias'].append({'materia': asig.abreviatura,
+                                                             'eval': 'N/E'})
+                    lista_valores.append(student_dict)
+                    no += 1
+
+            docs.append({'fecha': str(today.day) + '/' + str(today.month) + '/' + str(today.year),
+                         'evaluation_config': evaluation_config_id,
+                         'grupo': admission_register_id.name,
+                         'asignaturas': asignaturas,
+                         'lista_valores': lista_valores})
 
         return {
             'doc_ids': self.ids,
             'doc_model': model,
             'data': data,
-            'docs_lista': lista_valores,
+            # 'docs_lista': lista_valores,
             'docs': docs,
             'time': time,
         }

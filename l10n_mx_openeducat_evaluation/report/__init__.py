@@ -23,3 +23,4 @@
 # from . import report_income_openeducat
 from . import template_evaluation_report_excel
 from . import report_boleta_calificaciones
+from . import report_grupo_student_boleta_notas

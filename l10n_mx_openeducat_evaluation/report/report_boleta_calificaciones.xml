@@ -3,11 +3,12 @@
     <template id="report_boletacalif">
         <t t-call="web.html_container">
             <t t-call="web.external_layout">
+                <t t-foreach="docs" t-as="h">
                     <div class="page">
                         <h5 align="left">Concentrado de Alumnos</h5>
-                        <h5 align="left">Grupo: <span t-esc="docs[0]['grupo']"/> </h5>
+                        <h5 align="left">Grupo: <span t-esc="h['grupo']"/> </h5>
                         <br></br>
-                        <h5 align="center"> <span t-esc="docs[0]['evaluation_config']"/></h5>
+                        <h5 align="center"> <span t-esc="h['evaluation_config']"/></h5>
                         <br></br>
                         <table width="100%" style="border: 0px;">
                                 <thead>
@@ -15,13 +16,13 @@
                                         <td width="5%" align="center" style="border: 0px;"><strong>No.</strong></td>
                                         <td width="15%" align="center" style="border: 0px;"><strong>Matricula</strong></td>
                                         <td width="30%" align="center" style="border: 0px;"><strong>Nombre del alumno</strong></td>
-                                        <t t-foreach="docs[0]['asignaturas']" t-as="asig">
+                                        <t t-foreach="h['asignaturas']" t-as="asig">
                                             <td width="5%" align="center" style="border: 0px;"><strong><span t-esc="asig['nombre']"/></strong></td>
                                         </t>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <t t-foreach="docs_lista" t-as="o">
+                                    <t t-foreach="h['lista_valores']" t-as="o">
                                         <tr style="border: 0px;">
                                             <td width="5%" align="center" style="border: 0px;"><span t-esc="o['no']"/></td>
                                             <td width="15%" align="center" style="border: 0px;"><span t-esc="o['matricula']"/></td>
@@ -35,6 +36,7 @@
                                 </tbody>
                         </table>
                     </div>
+                </t>
             </t>
         </t>
     </template>

@@ -1,0 +1,35 @@
+<odoo>
+    <data>
+        <record id="boleta_est_califica_report_view" model="ir.ui.view">
+            <field name="name">wizard.boleta.est.califica.report.form</field>
+            <field name="model">wizard.boleta.est.califica.report</field>
+            <field name="arch" type="xml">
+                <form string="Boleta de Estudiantes Masivas">
+                    <p class="oe_grey">Por favor seleccione los datos adecuados para generar las boletas de calificaciones</p>
+                    <group>
+                        <field name="academic_year_id"/>
+                        <field name="admission_register_id" domain="[('academic_years_id', '=', academic_year_id)]"/>
+                        <field name="evaluation_configura_id"/>
+                    </group>
+                    <footer>
+                        <button string="Generate PDF" name="generate_pdf" type="object" default_focus="1"
+                                class="oe_highlight"/>
+                        or
+                        <button string="Cancel" class="oe_link" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="boleta_est_califica_report_view_act">
+            <field name="name">Boletas por Estudiantes Calif.</field>
+            <field name="res_model">wizard.boleta.est.califica.report</field>
+            <field name="binding_view_types">form</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="l10n_mx_openeducat_evaluation_reports_boleta_est_calif_menu" name="Boletas por Estudiantes Calif." action="boleta_est_califica_report_view_act" parent="menu_op_evaluation_reports" sequence="23" groups="base.group_user"/>
+
+    </data>
+</odoo>

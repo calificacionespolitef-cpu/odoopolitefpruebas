@@ -23,4 +23,5 @@ from . import generate_evaluation_schedule_wizard
 from . import capture_masive_evaluation_wizard
 from . import template_evaluation_openeducat_report_wizard
 from . import boleta_calificaciones_report_wizard
+from . import boleta_est_calificaciones_report_wizard
 

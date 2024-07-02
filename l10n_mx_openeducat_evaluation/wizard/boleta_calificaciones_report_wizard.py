@@ -27,7 +27,8 @@ class WizardBoletaCalificacionesReport(models.TransientModel):
     _description = "Boleta de Calificaciones"
 
     academic_year_id = fields.Many2one('op.academic.year', string='Academic Year', required=True)
-    admission_register_id = fields.Many2one('op.admission.register', string='Admision', required=True)
+    admission_register_id = fields.Many2one('op.admission.register', string='Admision')
+    # admission_register_id = fields.Many2one('op.admission.register', string='Admision', required=True)
     # # evaluation_config_id = fields.Many2one('openeducat.evaluation.configuration', string='Evaluacion', required=True)
     # evaluation_config_id = fields.Selection([('PARCIAL 1', 'PARCIAL 1'), ('PARCIAL 2', 'PARCIAL 2'),
     #                                          ('PARCIAL 3', 'PARCIAL 3'), ('FINAL', 'FINAL')], string='Evaluacion',

@@ -19,9 +19,11 @@
         'wizard/generate_evaluation_schedule_wizard_view.xml',
         'wizard/capture_masive_evaluation_wizard_view.xml',
         'wizard/boleta_calificaciones_report_wizard_view.xml',
+        'wizard/boleta_est_calificaciones_report_wizard_view.xml',
         'report/report_excel.xml',
         'report/report_menu.xml',
         'report/report_boleta_calificaciones.xml',
+        'report/report_grupo_student_boleta_notas.xml',
         'wizard/template_evaluation_openeducat_report_wizard_view.xml',
     ],
 
