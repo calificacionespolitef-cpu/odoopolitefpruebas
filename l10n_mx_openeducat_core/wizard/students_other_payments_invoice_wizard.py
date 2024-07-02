@@ -44,10 +44,16 @@ class WizardStudentOtherPayInvoice(models.Model):
             raise UserError(_('No existen cuentas bancarias configuradas para Pagos'))
         return bank
 
+    def _get_journal(self):
+        journal = self.env['account.journal'].search([('name', '=', 'Customer Invoices')], limit=1)
+        if len(journal) == 0:
+            journal = self.env['account.journal'].search([], order='id ASC', limit=1)
+        return journal
+
     student_id = fields.Many2one('op.student', default=_get_students, string='Students')
     product_ids = fields.Many2many('product.product')
-    date_invoice = fields.Date(string='Date')
-    journal_id = fields.Many2one('account.journal', string='Journal', required=True)
+    date_invoice = fields.Date(string='Date', default=lambda self: fields.Date.today())
+    journal_id = fields.Many2one('account.journal', string='Journal', default=_get_journal, required=True)
     currency_id = fields.Many2one('res.currency', compute='_get_company_currency', readonly=True,
                                   string="Currency", help='Utility field to express amount currency')
     company_id = fields.Many2one('res.company', string='Company', related='student_id.company_id', store=True)

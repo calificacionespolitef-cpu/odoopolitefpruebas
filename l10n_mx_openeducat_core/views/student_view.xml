@@ -354,6 +354,7 @@
                 <field name="fees_terms" position="after">
                     <field name="percentage_interest"/>
                     <field name="product_id"/>
+                    <field name="op_fees_terms_category_id"/>
                 </field>
                 <field name="line_ids" position="replace">
                     <field name="line_ids">
@@ -383,6 +384,22 @@
                             </form>
                         </field>
                 </field>
+            </field>
+        </record>
+
+        <record id="view_fees_terms_search_inherit" model="ir.ui.view">
+            <field name="name">op.fees.terms.search.inherit</field>
+            <field name="model">op.fees.terms</field>
+            <field name="type">search</field>
+            <field name="inherit_id" ref="openeducat_fees.view_fees_terms_search"/>
+            <field name="arch" type="xml">
+                <xpath expr="//search/filter[@name='inactive']" position="after">
+                    <newline/>
+                    <group expand="0" string="Group By...">
+                        <filter string="Category" name="group_by_op_fees_terms_category_id"
+                                domain="[]" context="{'group_by':'op_fees_terms_category_id'}"/>
+                    </group>
+                </xpath>
             </field>
         </record>
 

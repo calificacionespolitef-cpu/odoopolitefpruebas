@@ -335,6 +335,14 @@ class OpFeesTerms(models.Model):
     product_id = fields.Many2one(
         'product.product', 'Precio del curso', required=True,
         domain=[('type', '=', 'service')])
+    op_fees_terms_category_id = fields.Many2one('op.fees.terms.category', string='Categoria')
+
+
+class OpFeesTermsCategory(models.Model):
+    _name = 'op.fees.terms.category'
+
+    name = fields.Char(string='Categoria')
+
 
 class OpFeesTermsLine(models.Model):
     _inherit = "op.fees.terms.line"
