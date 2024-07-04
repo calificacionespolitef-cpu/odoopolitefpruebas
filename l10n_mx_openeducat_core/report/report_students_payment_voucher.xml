@@ -11,11 +11,11 @@
                         <h6 align="right"><b>NOMBRE</b>: <span t-esc="o['nombre']"/></h6>
                         <h6 align="right"><b>CICLO</b>: <span t-esc="o['ciclo']"/></h6>
                         <h6 align="right"><b>SECCION</b>: <span t-esc="o['seccion']"/></h6>
-                        <p align="left">* PAGO UNICAMENTE POR TRANSFERENCIA.  <br/>
+                        <p align="left" style="font-size:11px;">* PAGO UNICAMENTE POR TRANSFERENCIA.  <br/>
                             Recargo 50 mensuales, después de la fecha limite <br/>
 ASEGÚRESE DE INGRESAR CORRECTAMENTE LA REFERENCIA Y EL IMPORTE <br/>
 LA INSTITUCIÓN NO SE HACE RESPONSABLE DE PERCANSES OCURRIDOS POR ERRORES MANUALES AL HACER LA TRANSFERENCIA</p>
-                        <table width="100%" style="border: 0px;">
+                        <table width="100%" style="border: 0px; font-size:11px;">
                             <tr>
                                 <td align="center">
                                     CLABE: <span t-esc="data['no_cuenta']"/>
@@ -26,11 +26,11 @@ LA INSTITUCIÓN NO SE HACE RESPONSABLE DE PERCANSES OCURRIDOS POR ERRORES MANUAL
                             </tr>
                         </table>
                         <br/>
-                        <table width="100%" style="border: 1px solid black;">
+                        <table width="100%" style="border: 1px solid black; font-size:11px;">
                                     <thead>
                                         <tr style="border: 1px solid black;">
+                                            <td width="25%" align="center" style="border: 1px solid black;"><strong>LINEA DE PAGO</strong></td>
                                             <td width="25%" align="center" style="border: 1px solid black;"><strong>CONCEPTO</strong></td>
-                                            <td width="25%" align="center" style="border: 1px solid black;"><strong>REFERENCIA</strong></td>
                                             <td width="25%" align="center" style="border: 1px solid black;"><strong>IMPORTE</strong></td>
                                             <td width="25%" align="center" style="border: 1px solid black;"><strong>FECHA LIMITE</strong></td>
                                         </tr>
@@ -47,7 +47,7 @@ LA INSTITUCIÓN NO SE HACE RESPONSABLE DE PERCANSES OCURRIDOS POR ERRORES MANUAL
                                     </tbody>
                                 </table>
                         <br/>
-                        <p align="left">NOTA: <br/>
+                        <p align="left" style="font-size:11px;">NOTA: <br/>
 <li>Asegúrese de agregar correctamente la referencia y el importe.</li>
 <li>Los pagos son del 1-5 de cada mes, si pasa de la fecha límite, recuerde el recargo de 50 pesos, para que su colegiatura sea aplicada.</li>
 <li>Los pagos se reflejan los viernes de cada semana.</li>
