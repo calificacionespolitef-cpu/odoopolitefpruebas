@@ -180,9 +180,16 @@
                 </xpath>
                 <xpath expr="//form/sheet/notebook/page[last()]" position="after">
                     <page name="documentation" string="Documentacion Entregada">
-                        <group>
+                        <group string="Común">
                             <field name="birth_paper"/>
-                            <field name="certified_paper"/>
+                            <field name="curp_paper"/>
+                        </group>
+                        <group string="Preparatoria">
+                            <field name="certified_high_paper"/>
+                        </group>
+                        <group string="Universidad">
+                            <field name="certified_prepa_paper"/>
+                            <field name="letter_valida_certified"/>
                         </group>
                     </page>
                 </xpath>
@@ -226,7 +233,7 @@
                     <field name="register_id"/>
                 </field>
                 <field name="course_id" position="after">
-                    <field name="group_type"/>
+                    <field name="group_sie"/>
                 </field>
             </field>
         </record>

@@ -35,9 +35,16 @@ class OpAdmission(models.Model):
     # birth_city_id = fields.Many2one('res.state.city', string='Ciudad de Nacimiento')
     curp = fields.Char('CURP')
     discount_type = fields.Selection([('Permanente', 'Permanente'), ('Temporal', 'Temporal')])
-    group_type = fields.Selection([('Grupo SIE', 'Grupo SIE'), ('A,B,C,F,E', 'A,B,C,F,E')])
+    group_sie = fields.Selection([('A', 'A'), ('B', 'B'),
+                                   ('C', 'C'), ('D', 'D'),
+                                   ('E', 'E'), ('F', 'F'),
+                                   ('G', 'G'), ('H', 'H'),
+                                   ('I', 'I'), ('J', 'J')], string='Grupo SIE')
     birth_paper = fields.Boolean(string='Acta de nacimiento')
-    certified_paper = fields.Boolean(string='Certificado')
+    curp_paper = fields.Boolean(string='Documento Curp')
+    certified_high_paper = fields.Boolean(string='Certificado Secundaria')
+    certified_prepa_paper = fields.Boolean(string='Certificado Preparatoria')
+    letter_valida_certified = fields.Boolean(string='Carta Validacion Certif.')
 
     @api.constrains('register_id', 'admission_date', 'name')
     def _check_unique_register_per_name(self):
@@ -104,12 +111,11 @@ class OpAdmission(models.Model):
 
                 record.curp = curp
 
+    def _get_name(self):
+        return str(self.last_name) + " " + str(self.first_name)
+
     @api.onchange('first_name', 'last_name')
     def _onchange_name(self):
-        # if not self.middle_name:
-        #     self.name = str(self.last_name) + " " + str(self.first_name)
-        # else:
-        # self.name = str(self.last_name) + " " + str(self.first_name) + " " + str(self.middle_name)
         self.name = str(self.last_name) + " " + str(self.first_name)
 
     @api.model_create_single
@@ -136,6 +142,31 @@ class OpAdmission(models.Model):
                     return super(OpAdmission, self).write(vals)
         else:
             return super(OpAdmission, self).write(vals)
+
+    @api.onchange('letter_valida_certified')
+    def _onchange_letter_valida_certified(self):
+        if self.student_id:
+            self.student_id.write({'letter_valida_certified': self.letter_valida_certified})
+
+    @api.onchange('birth_paper')
+    def _onchange_birth_paper(self):
+        if self.student_id:
+            self.student_id.write({'birth_paper': self.birth_paper})
+
+    @api.onchange('curp_paper')
+    def _onchange_curp_paper(self):
+        if self.student_id:
+            self.student_id.write({'curp_paper': self.curp_paper})
+
+    @api.onchange('certified_high_paper')
+    def _onchange_certified_high_paper(self):
+        if self.student_id:
+            self.student_id.write({'certified_high_paper': self.certified_high_paper})
+
+    @api.onchange('certified_prepa_paper')
+    def _onchange_certified_prepa_paper(self):
+        if self.student_id:
+            self.student_id.write({'certified_prepa_paper': self.certified_prepa_paper})
 
 
 class ResStateCity(models.Model):
