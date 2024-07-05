@@ -5,6 +5,7 @@
             <t t-call="web.external_layout">
                 <t t-foreach="docs" t-as="o">
                     <div class="page">
+                        <br/>
                         <h5 align="center">PAPELETA DE PAGOS</h5>
                         <h6 align="right"><b>MATRICULA</b>: <span t-esc="o['matricula']"/></h6>
                         <h6 align="right"><b>GRUPO</b>: <span t-esc="o['grupo']"/></h6>
