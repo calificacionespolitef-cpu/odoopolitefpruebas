@@ -110,6 +110,21 @@
                         </field>
                     </page>
                 </xpath>
+                <xpath expr="//notebook/page[@name='educational']" position="inside">
+                    <group string="Documentación Entregada">
+                        <group string="Común">
+                            <field name="birth_paper"/>
+                            <field name="curp_paper"/>
+                        </group>
+                        <group string="Preparatoria">
+                            <field name="certified_high_paper"/>
+                        </group>
+                        <group string="Universidad">
+                            <field name="certified_prepa_paper"/>
+                            <field name="letter_valida_certified"/>
+                        </group>
+                    </group>
+                </xpath>
                 <xpath expr="//div[@name='smart_button']" position="inside">
                     <button class="btn oe_stat_button" type="object"
                                 name="get_debt"

@@ -97,6 +97,52 @@ class OpStudent(models.Model):
     view_payments = fields.Boolean('View Payments', default=True)
     observations = fields.Text(string='Observations')
 
+    birth_paper = fields.Boolean(string='Acta de nacimiento')
+    curp_paper = fields.Boolean(string='Documento Curp')
+    certified_high_paper = fields.Boolean(string='Certificado Secundaria')
+    certified_prepa_paper = fields.Boolean(string='Certificado Preparatoria')
+    letter_valida_certified = fields.Boolean(string='Carta Validacion Certif.')
+
+    @api.onchange('letter_valida_certified')
+    def _onchange_letter_valida_certified(self):
+        if self.gr_no:
+            number = self.gr_no[0] + 'D' + self.gr_no[1:]
+            admission = self.env['op.admission'].search([('application_number', '=', number)])
+            if len(admission) > 0:
+                admission.write({'letter_valida_certified': self.letter_valida_certified})
+
+    @api.onchange('birth_paper')
+    def _onchange_birth_paper(self):
+        if self.gr_no:
+            number = self.gr_no[0] + 'D' + self.gr_no[1:]
+            admission = self.env['op.admission'].search([('application_number', '=', number)])
+            if len(admission) > 0:
+                admission.write({'birth_paper': self.birth_paper})
+
+    @api.onchange('curp_paper')
+    def _onchange_curp_paper(self):
+        if self.gr_no:
+            number = self.gr_no[0] + 'D' + self.gr_no[1:]
+            admission = self.env['op.admission'].search([('application_number', '=', number)])
+            if len(admission) > 0:
+                admission.write({'curp_paper': self.curp_paper})
+
+    @api.onchange('certified_high_paper')
+    def _onchange_certified_high_paper(self):
+        if self.gr_no:
+            number = self.gr_no[0] + 'D' + self.gr_no[1:]
+            admission = self.env['op.admission'].search([('application_number', '=', number)])
+            if len(admission) > 0:
+                admission.write({'certified_high_paper': self.certified_high_paper})
+
+    @api.onchange('certified_prepa_paper')
+    def _onchange_certified_prepa_paper(self):
+        if self.gr_no:
+            number = self.gr_no[0] + 'D' + self.gr_no[1:]
+            admission = self.env['op.admission'].search([('application_number', '=', number)])
+            if len(admission) > 0:
+                admission.write({'certified_prepa_paper': self.certified_prepa_paper})
+
     def _compute_academic_year(self):
         for student in self:
             # academic_years = [(6, False, [])]
@@ -194,6 +240,17 @@ class OpStudent(models.Model):
                     x.invoice_id.write({'state': 'draft'})
                     x.invoice_id.unlink()
                     x.unlink()
+
+    def _get_name(self):
+        name = ''
+        if not self.middle_name:
+            name = str(self.last_name) + " " + str(
+                self.first_name
+            )
+        else:
+            name = str(self.last_name) + " " + str(self.first_name) + " " + str(
+                self.middle_name)
+        return name
 
 
 class AccountPayment(models.Model):

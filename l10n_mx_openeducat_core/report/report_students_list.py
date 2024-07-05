@@ -34,7 +34,7 @@ class ReportStudentsList(models.AbstractModel):
                 if len(student_obj) > 0:
                     student_dict = {'numero': no,
                                     'matricula': student_obj.gr_no,
-                                    'nombre_estudiante': student_obj.name}
+                                    'nombre_estudiante': student_obj._get_name()}
 
                     students_list.append(student_dict)
                     no = no + 1
