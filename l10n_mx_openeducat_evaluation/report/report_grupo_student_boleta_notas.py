@@ -29,8 +29,8 @@ class ReportBoletaEstCalifica(models.AbstractModel):
         # Buscar todos los estudiantes y recorrer los fees pagados
         # students = self.env['op.student'].search([], order='name ASC')
         lista_valores = []
-        for adm in admission_register_id.admission_ids:
-                student_dict = {'student_name': adm.student_id.name,
+        for adm in admission_register_id.admission_ids.sorted(key=lambda r: r.student_id.last_name):
+                student_dict = {'student_name': adm.student_id._get_name(),
                                 'matricula': adm.student_id.gr_no,
                                 'ciclo_escolar': admission_register_id.learning_levels_id.name,
                                 'materias': [],

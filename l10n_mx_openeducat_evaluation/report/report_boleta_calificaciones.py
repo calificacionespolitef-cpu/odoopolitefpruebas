@@ -49,7 +49,7 @@ class ReportBoletaCalif(models.AbstractModel):
                 for adm in admission_register_id.admission_ids.sorted(key=lambda r: r.student_id.last_name):
                     if adm.student_id.state == 'Al corriente':
                         student_dict = {'no': no,
-                                        'student_name': adm.student_id.name,
+                                        'student_name': adm.student_id._get_name(),
                                         'matricula': adm.student_id.gr_no,
                                         'materias': [],
                                         'evaluado': False}
@@ -94,7 +94,7 @@ class ReportBoletaCalif(models.AbstractModel):
             for adm in admission_register_id.admission_ids.sorted(key=lambda r: r.student_id.last_name):
                 if adm.student_id.state == 'Al corriente':
                     student_dict = {'no': no,
-                                    'student_name': adm.student_id.name,
+                                    'student_name': adm.student_id._get_name(),
                                     'matricula': adm.student_id.gr_no,
                                     'materias': [],
                                     'evaluado': False}
