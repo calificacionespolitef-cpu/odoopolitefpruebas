@@ -160,11 +160,12 @@ class LoadPaymentBankFile(models.Model):
             if len(invoice) == 0:
                 no_reference_lines += 1
                 state_model = self.env['load.payment.bank.state.model'].create({'student_id': student,
-                                                                 'state': 'Error',
-                                                                 'date': date,
-                                                                 'reference': referencia_column[0],
-                                                                 'amount': r[2],
-                                                                  'load_payment_bank_file_id': False})
+                                                                                'state': 'Error',
+                                                                                'date': date,
+                                                                                'reference': referencia_column[0],
+                                                                                'amount': r[2],
+                                                                                'load_payment_bank_file_id': False,
+                                                                                'payment_id': False})
                 campos_show.append(state_model.id)
                 rows_no.append(r)
             else:
@@ -201,7 +202,8 @@ class LoadPaymentBankFile(models.Model):
                                                                                     'date': date,
                                                                                     'reference': referencia_column[0],
                                                                                     'amount': r[2],
-                                                                                    'load_payment_bank_file_id': False})
+                                                                                    'load_payment_bank_file_id': False,
+                                                                                    'payment_id': payment.id})
                     campos_show.append(state_model.id)
                     aux_payment = payment.amount
                     if payment:
@@ -209,9 +211,9 @@ class LoadPaymentBankFile(models.Model):
                         # counter = 0
                         if invoice.payment_state == 'not_paid':
                             payment.action_post()
-                            template = payment.env.ref('account.mail_template_data_payment_receipt',
-                                                       raise_if_not_found=False)
-                            template.sudo().send_mail(payment.id, force_send=True)
+                            # template = payment.env.ref('account.mail_template_data_payment_receipt',
+                            #                            raise_if_not_found=False)
+                            # template.sudo().send_mail(payment.id, force_send=True)
                             if payment.amount == invoice.amount_total:
                                 invoice.write({'payment_id': payment.id,
                                                'payment_state': 'paid'})
@@ -242,16 +244,17 @@ class LoadPaymentBankFile(models.Model):
                                                                                     'date': date,
                                                                                     'reference': referencia_column[0],
                                                                                     'amount': r[2],
-                                                                                    'load_payment_bank_file_id': False})
+                                                                                    'load_payment_bank_file_id': False,
+                                                                                    'payment_id': payment.id})
                     campos_show.append(state_model.id)
                     # aux_payment = payment.amount
                     if payment:
                         # counter = 0
                         if invoice.payment_state == 'partial':
                             payment.action_post()
-                            template = payment.env.ref('account.mail_template_data_payment_receipt',
-                                                       raise_if_not_found=False)
-                            template.sudo().send_mail(payment.id, force_send=True)
+                            # template = payment.env.ref('account.mail_template_data_payment_receipt',
+                            #                            raise_if_not_found=False)
+                            # template.sudo().send_mail(payment.id, force_send=True)
                             # payments_patial = json.loads(
                             #     invoice.invoice_payments_widget)
                             # # invoice.write({'payment_id': payment.id,
@@ -281,6 +284,12 @@ class LoadPaymentBankFile(models.Model):
         vals['state_model_ids'] = [(6, False, campos_show)]
 
         return super(LoadPaymentBankFile, self).create(vals)
+
+    def action_send_notification(self):
+        for state_id in self.state_model_ids:
+            template = state_id.payment_id.env.ref('account.mail_template_data_payment_receipt',
+                                                    raise_if_not_found=False)
+            template.sudo().send_mail(state_id.payment_id.id, force_send=True)
 
     # Review Attach and Send
 
@@ -384,4 +393,5 @@ class LoadPaymentBankStateModel(models.Model):
     date = fields.Date(string='Payment Date')
     reference = fields.Char('Reference')
     amount = fields.Float('Amount')
+    payment_id = fields.Many2one('account.payment', string='Pago')
     load_payment_bank_file_id = fields.Many2one('load.payment.bank.file')
