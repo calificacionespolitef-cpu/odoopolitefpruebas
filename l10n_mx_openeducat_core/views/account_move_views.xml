@@ -63,6 +63,9 @@
             <field name="arch" type="xml">
                 <form string="Payment Bank Account State">
                     <sheet>
+                        <header>
+                            <button string="Enviar Notificaciones" class="btn btn-primary" type="object" name="action_send_notification" />
+                        </header>
                         <group>
                             <field name="create_date" readonly="1"/>
                             <field name="file_upload"/>
