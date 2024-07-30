@@ -44,12 +44,12 @@ class OpAdmission(models.Model):
                 record.partner_id = vals.get('partner_id')
                 record.student_id = student_id = self.env[
                     'op.student'].create(vals).id
-                record.student_id.write({'gr_no': 'A' + str(record.application_number[2:6])})
+                record.student_id.write({'gr_no': 'A' + str(record.application_number[2:])})
 
             else:
                 student_id = record.student_id.id
                 if not record.student_id.gr_no:
-                    record.student_id.write({'gr_no': 'A' + str(record.application_number[2:6])})
+                    record.student_id.write({'gr_no': 'A' + str(record.application_number[2:])})
                 record.student_id.write({
                     'course_detail_ids': [[0, False, {
                         'course_id':
@@ -109,12 +109,12 @@ class OpAdmission(models.Model):
                         fees_detail.get_invoice()
                         gr_no = record.student_id.gr_no
                         if not record.student_id.gr_no:
-                            gr_no = 'A' + str(record.application_number[2:6])
+                            gr_no = 'A' + str(record.application_number[2:])
                         invoice_name = ''
                         for iname in fees_detail.invoice_id.name:
                             if iname in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']:
                                 invoice_name += iname
-                        reference = str(gr_no)[1:5] + invoice_name[4:]
+                        reference = str(gr_no)[1:] + invoice_name[4:]
                         # reference = str(gr_no)[1:5] + str(record.register_id.product_id.code_for_payment) + invoice_name
                         # reference = str(gr_no)[1:5] + str(record.register_id.product_id.code_for_payment) + str(record.register_id.learning_levels_id.code_for_payment) + invoice_name
                         fees_detail.write({'before_payment_reference': reference})
