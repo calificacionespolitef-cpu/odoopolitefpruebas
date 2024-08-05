@@ -526,9 +526,13 @@ class AccountMove(models.Model):
                 self.interest = False
 
     def _cron_interest_amount(self):
-        for record in self.search([('move_type', '=', 'out_invoice')], order='id DESC', limit=50):
+        accounts = self.search([('move_type', '=', 'out_invoice'),
+                                   ('state', '=', 'posted'),
+                                   ('payment_state', 'in', ['not_paid']),
+                                   ('invoice_date_due', '<=', fields.Date().today())], order='id DESC')
+        for record in accounts:
             if record.invoice_date_due and not record.interest_store:
-                if fields.Date().from_string(record.invoice_date_due) < fields.Date().from_string(fields.Date().today()) and record.payment_state != 'paid':
+                if fields.Date().from_string(record.invoice_date_due) <= fields.Date().from_string(fields.Date().today()) and record.payment_state != 'paid':
                     amount_interest = 0.0
                     for invoice_line in record.invoice_line_ids:
                         product_id = invoice_line.product_id.id
@@ -580,7 +584,7 @@ class AccountMove(models.Model):
                     record.interest = True
                     # Buscar la diferencia entre los productos ya puestos y el tiempo que hace del vencimiento
                     # para incorporar los nuevos productos INTERES DE DEMORA.
-                    if record.invoice_date_due < fields.Date().today() and record.payment_state != 'paid':
+                    if record.invoice_date_due <= fields.Date().today() and record.payment_state != 'paid':
                         amount_interest = 0.0
                         count_invoice_line = 0
                         for invoice_line in record.invoice_line_ids:
