@@ -46,7 +46,7 @@ class ReportBoletaCalif(models.AbstractModel):
                 # students = self.env['op.student'].search([], order='name ASC')
                 lista_valores = []
                 no = 1
-                for adm in admission_register_id.admission_ids.sorted(key=lambda r: r.student_id.last_name):
+                for adm in admission_register_id.admission_ids.sorted(key=lambda r: r.student_id.last_name or 'ZZZ'):
                     if adm.student_id.state == 'Al corriente':
                         student_dict = {'no': no,
                                         'student_name': adm.student_id._get_name(),
@@ -91,7 +91,7 @@ class ReportBoletaCalif(models.AbstractModel):
             # students = self.env['op.student'].search([], order='name ASC')
             lista_valores = []
             no = 1
-            for adm in admission_register_id.admission_ids.sorted(key=lambda r: r.student_id.last_name):
+            for adm in admission_register_id.admission_ids.sorted(key=lambda r: r.student_id.last_name or 'ZZZ'):
                 if adm.student_id.state == 'Al corriente':
                     student_dict = {'no': no,
                                     'student_name': adm.student_id._get_name(),
