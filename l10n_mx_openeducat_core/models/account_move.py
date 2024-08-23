@@ -156,125 +156,122 @@ class LoadPaymentBankFile(models.Model):
             date = xlrd.xldate_as_datetime(r[0], 0)
             # Buscar invoice
             invoice = self.env['account.move'].search([('before_payment_reference', '=', referencia_column[0])])
+
             student = False
             if len(invoice) == 0:
-                no_reference_lines += 1
-                state_model = self.env['load.payment.bank.state.model'].create({'student_id': student,
-                                                                                'state': 'Error',
-                                                                                'date': date,
-                                                                                'reference': referencia_column[0],
-                                                                                'amount': r[2],
-                                                                                'load_payment_bank_file_id': False,
-                                                                                'payment_id': False})
-                campos_show.append(state_model.id)
-                rows_no.append(r)
-            else:
-                student = self.env['op.student'].search([('partner_id', '=', invoice.partner_id.id)])
-                journal_bank = self.env['account.journal'].search([('type', '=', 'bank')], limit=1)
-                valores = {
-                    'amount': r[2],
-                    'currency_id': invoice.currency_id.id,
-                    'journal_id': journal_bank.id,
-                    'company_id': invoice.company_id.id,
-                    'date': date,
-                    'ref': invoice.name,
-                    'partner_id': invoice.partner_id.id,
-                }
-                # Verificar si existe el pago
-                payment_existe = self.env['account.payment'].search([
-                    ('amount', '=', valores['amount']),
-                    ('ref', '=', valores['ref']),
-                    ('partner_id', '=', valores['partner_id']),
-                    ('date', '=', valores['date'])])
-                # Verificar si existe un pago con esa referencia para ese partner, pero no con el mismo valor.
-                payment_similar = self.env['account.payment'].search([
-                    ('ref', '=', valores['ref']),
-                    ('partner_id', '=', valores['partner_id'])])
-
-                if len(payment_existe) == 0 and len(payment_similar) == 0:
-                    # SI no existe el pago. Verificar si existe un pago anterior asociado a esa factura.
-                    new_lines += 1
-                    rows_new.append(r)
-                    payment = self.env['account.payment'].create(valores)
-
-                    state_model = self.env['load.payment.bank.state.model'].create({'student_id': student.id,
-                                                                                    'state': 'Nuevo',
+                    no_reference_lines += 1
+                    state_model = self.env['load.payment.bank.state.model'].create({'student_id': student,
+                                                                                    'state': 'Error',
                                                                                     'date': date,
                                                                                     'reference': referencia_column[0],
                                                                                     'amount': r[2],
                                                                                     'load_payment_bank_file_id': False,
-                                                                                    'payment_id': payment.id})
+                                                                                    'payment_id': False})
                     campos_show.append(state_model.id)
-                    aux_payment = payment.amount
-                    if payment:
-                        # Montar idem al de abajo, para que haga los pagos parciales
-                        # counter = 0
-                        if invoice.payment_state == 'not_paid':
-                            payment.action_post()
-                            # template = payment.env.ref('account.mail_template_data_payment_receipt',
-                            #                            raise_if_not_found=False)
-                            # template.sudo().send_mail(payment.id, force_send=True)
-                            if payment.amount == invoice.amount_total:
-                                invoice.write({'payment_id': payment.id,
-                                               'payment_state': 'paid'})
-                                to_reconcile_payments_widget_vals = json.loads(
-                                    invoice.invoice_outstanding_credits_debits_widget)
-                                if to_reconcile_payments_widget_vals['outstanding']:
-                                    for c in to_reconcile_payments_widget_vals['content']:
-                                        if c['amount'] == invoice.amount_total:
-                                            invoice.js_assign_outstanding_line(c['id'])
+                    rows_no.append(r)
+            else:
+                if len(invoice._get_reconciled_invoices_partials()) > 0:
+                    student = self.env['op.student'].search([('partner_id', '=', invoice.partner_id.id)])
+                    no_reference_lines += 1
+                    state_model = self.env['load.payment.bank.state.model'].create({'student_id': student.id,
+                                                                                    'state': 'Ya conciliado',
+                                                                                    'date': date,
+                                                                                    'reference': referencia_column[0],
+                                                                                    'amount': r[2],
+                                                                                    'load_payment_bank_file_id': False,
+                                                                                    'payment_id': False})
+                    campos_show.append(state_model.id)
+                    rows_no.append(r)
 
-                            elif payment.amount < invoice.amount_total and invoice.payment_state == 'not_paid':
-                                invoice.write({'payment_id': payment.id,
-                                               'payment_state': 'partial'})
+                else:
+                    student = self.env['op.student'].search([('partner_id', '=', invoice.partner_id.id)])
+                    journal_bank = self.env['account.journal'].search([('type', '=', 'bank')], limit=1)
+                    valores = {
+                        'amount': r[2],
+                        'currency_id': invoice.currency_id.id,
+                        'journal_id': journal_bank.id,
+                        'company_id': invoice.company_id.id,
+                        'date': date,
+                        'ref': invoice.name,
+                        'partner_id': invoice.partner_id.id,
+                    }
+                    # Verificar si existe el pago
+                    payment_existe = self.env['account.payment'].search([
+                        ('amount', '=', valores['amount']),
+                        ('ref', '=', valores['ref']),
+                        ('partner_id', '=', valores['partner_id']),
+                        ('date', '=', valores['date'])])
+                    # Verificar si existe un pago con esa referencia para ese partner, pero no con el mismo valor.
+                    payment_similar = self.env['account.payment'].search([
+                        ('ref', '=', valores['ref']),
+                        ('partner_id', '=', valores['partner_id'])])
+
+                    if len(payment_existe) == 0 and len(payment_similar) == 0:
+                        # SI no existe el pago. Verificar si existe un pago anterior asociado a esa factura.
+                        new_lines += 1
+                        rows_new.append(r)
+                        payment = self.env['account.payment'].create(valores)
+
+                        state_model = self.env['load.payment.bank.state.model'].create({'student_id': student.id,
+                                                                                        'state': 'Nuevo',
+                                                                                        'date': date,
+                                                                                        'reference': referencia_column[0],
+                                                                                        'amount': r[2],
+                                                                                        'load_payment_bank_file_id': False,
+                                                                                        'payment_id': payment.id})
+                        campos_show.append(state_model.id)
+                        aux_payment = payment.amount
+                        if payment:
+                            # Montar idem al de abajo, para que haga los pagos parciales
+                            # counter = 0
+                            if invoice.payment_state == 'not_paid':
+                                payment.action_post()
+                                # template = payment.env.ref('account.mail_template_data_payment_receipt',
+                                #                            raise_if_not_found=False)
+                                # template.sudo().send_mail(payment.id, force_send=True)
+                                if payment.amount == invoice.amount_total:
+                                    invoice.write({'payment_id': payment.id,
+                                                   'payment_state': 'paid'})
+                                    to_reconcile_payments_widget_vals = json.loads(
+                                        invoice.invoice_outstanding_credits_debits_widget)
+                                    if to_reconcile_payments_widget_vals['outstanding']:
+                                        for c in to_reconcile_payments_widget_vals['content']:
+                                            if c['amount'] == invoice.amount_total:
+                                                invoice.js_assign_outstanding_line(c['id'])
+
+                                elif payment.amount < invoice.amount_total and invoice.payment_state == 'not_paid':
+                                    invoice.write({'payment_id': payment.id,
+                                                   'payment_state': 'partial'})
+                                    to_reconcile_payments_widget_vals = json.loads(
+                                        invoice.invoice_outstanding_credits_debits_widget)
+                                    if to_reconcile_payments_widget_vals['outstanding']:
+                                        for c in to_reconcile_payments_widget_vals['content']:
+                                            if c['amount'] < invoice.amount_total:
+                                                invoice.js_assign_outstanding_line(c['id'])
+
+                    if len(payment_existe) == 0 and len(payment_similar) > 0:
+                        # Agregar otro pago y verificar si entre todos cubren la factura que debe estar partially_paid
+                        modified_lines += 1
+                        rows_updated.append(r)
+                        payment = self.env['account.payment'].create(valores)
+                        state_model = self.env['load.payment.bank.state.model'].create({'student_id': student.id,
+                                                                                        'state': 'Actualizado',
+                                                                                        'date': date,
+                                                                                        'reference': referencia_column[0],
+                                                                                        'amount': r[2],
+                                                                                        'load_payment_bank_file_id': False,
+                                                                                        'payment_id': payment.id})
+                        campos_show.append(state_model.id)
+                        # aux_payment = payment.amount
+                        if payment:
+                            if invoice.payment_state == 'partial':
+                                payment.action_post()
                                 to_reconcile_payments_widget_vals = json.loads(
                                     invoice.invoice_outstanding_credits_debits_widget)
                                 if to_reconcile_payments_widget_vals['outstanding']:
                                     for c in to_reconcile_payments_widget_vals['content']:
                                         if c['amount'] < invoice.amount_total:
                                             invoice.js_assign_outstanding_line(c['id'])
-
-                if len(payment_existe) == 0 and len(payment_similar) > 0:
-                    # Agregar otro pago y verificar si entre todos cubren la factura que debe estar partially_paid
-                    modified_lines += 1
-                    rows_updated.append(r)
-                    payment = self.env['account.payment'].create(valores)
-                    state_model = self.env['load.payment.bank.state.model'].create({'student_id': student.id,
-                                                                                    'state': 'Actualizado',
-                                                                                    'date': date,
-                                                                                    'reference': referencia_column[0],
-                                                                                    'amount': r[2],
-                                                                                    'load_payment_bank_file_id': False,
-                                                                                    'payment_id': payment.id})
-                    campos_show.append(state_model.id)
-                    # aux_payment = payment.amount
-                    if payment:
-                        # counter = 0
-                        if invoice.payment_state == 'partial':
-                            payment.action_post()
-                            # template = payment.env.ref('account.mail_template_data_payment_receipt',
-                            #                            raise_if_not_found=False)
-                            # template.sudo().send_mail(payment.id, force_send=True)
-                            # payments_patial = json.loads(
-                            #     invoice.invoice_payments_widget)
-                            # # invoice.write({'payment_id': payment.id,
-                            # #                'payment_state': 'partial'})
-                            to_reconcile_payments_widget_vals = json.loads(
-                                invoice.invoice_outstanding_credits_debits_widget)
-                            if to_reconcile_payments_widget_vals['outstanding']:
-                                for c in to_reconcile_payments_widget_vals['content']:
-                                    if c['amount'] < invoice.amount_total:
-                                        invoice.js_assign_outstanding_line(c['id'])
-                        #     for line in invoice.line_ids:
-                        #         if not line.payment_id and aux_payment > 0:
-                        #             if line.price_subtotal <= payment.amount:
-                        #                 line.write({'payment_id': payment.id})
-                        #                 aux_payment -= line.price_subtotal
-                        #     for li in invoice.line_ids:
-                        #         if li.payment_id:
-                        #             counter += 1
-                        # if len(invoice.line_ids) == counter:
-                        #     invoice.write({'payment_state': 'paid'})
 
         # Aqui se carga el archivo y se contabilizan los valores para almacenar.
         # Se adjunta archivo al modelo como en las facturas xml.
@@ -389,7 +386,7 @@ class LoadPaymentBankStateModel(models.Model):
     _name = 'load.payment.bank.state.model'
 
     student_id = fields.Many2one('op.student', string='Student')
-    state = fields.Selection([('Nuevo', 'Nuevo'), ('Actualizado', 'Actualizado'), ('Error', 'Error')])
+    state = fields.Selection([('Nuevo', 'Nuevo'), ('Actualizado', 'Actualizado'), ('Error', 'Error'), ('Ya conciliado', 'Ya conciliado')])
     date = fields.Date(string='Payment Date')
     reference = fields.Char('Reference')
     amount = fields.Float('Amount')
