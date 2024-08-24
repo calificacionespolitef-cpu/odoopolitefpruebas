@@ -28,18 +28,28 @@ class WizardOpStudentsList(models.TransientModel):
 
     # admission_id = fields.Many2one('op.admission', string='Course/Admission')
     admission_register_id = fields.Many2one('op.admission.register', string='Course/Admission')
+    academic_year_id = fields.Many2one('op.academic.year', string='Año Acádemico')
+    learning_level_id = fields.Many2one('op.learning.levels', string='Nivel de enseñanza')
+    tipo_seleccion = fields.Selection([('admission', 'admission'), ('academic_year', 'academic_year'), ('learning_level', 'learning_level')], string='Tipo Seleccion')
 
     def generate_pdf(self):
-        data = {'form': False}
-        if self.admission_register_id:
+        data = {'form': False,
+                'tipo_seleccion': self.tipo_seleccion}
+        if self.tipo_seleccion == 'admission':
             data['form'] = self.read(['admission_register_id'])[0]
+        elif self.tipo_seleccion == 'academic_year':
+            data['form'] = self.read(['academic_year_id'])[0]
+        elif self.tipo_seleccion == 'learning_level':
+            data['form'] = self.read(['learning_level_id'])[0]
 
         return self.env.ref('l10n_mx_openeducat_core.action_report_students_list').with_context(
-            landscape=True).report_action(self, data=data)
+                landscape=True).report_action(self, data=data)
 
     def generate_excel(self):
         data = {
-            'admission_register_id': self.admission_register_id.id
+            'admission_register_id': self.admission_register_id.id,
+            'academic_year_id': self.academic_year_id.id,
+            'learning_level_id': self.learning_level_id.id
         }
 
         return self.env.ref('l10n_mx_openeducat_core.report_students_list_xls').report_action(self, data=data)

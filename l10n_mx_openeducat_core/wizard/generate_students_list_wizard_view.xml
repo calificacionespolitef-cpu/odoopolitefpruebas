@@ -7,14 +7,16 @@
                 <form string="Generate Students List">
                     <p class="oe_grey">Please select the Course/Admission to generate the students list</p>
                     <group>
-<!--                        <field name="admission_id"/>-->
-                        <field name="admission_register_id"/>
+                        <field name="tipo_seleccion"/>
+                        <field name="learning_level_id" attrs="{'invisible': [('tipo_seleccion', 'not in', ['learning_level'])]}"/>
+                        <field name="academic_year_id" attrs="{'invisible': [('tipo_seleccion', 'not in', ['academic_year'])]}"/>
+                        <field name="admission_register_id" attrs="{'invisible': [('tipo_seleccion', 'not in', ['admission'])]}"/>
                     </group>
                     <footer>
                         <button string="Generate PDF" name="generate_pdf" type="object" default_focus="1"
                                 class="oe_highlight"/>
-                        or
-                        <button string="Generate EXCEL" name="generate_excel" type="object"/>
+<!--                        or-->
+<!--                        <button string="Generate EXCEL" name="generate_excel" type="object"/>-->
                         or
                         <button string="Cancel" class="oe_link" special="cancel"/>
                     </footer>

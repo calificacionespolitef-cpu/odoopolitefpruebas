@@ -2,53 +2,53 @@
 <odoo>
     <template id="report_studentslist">
         <t t-call="web.html_container">
-<!--            <t t-set="data_report_margin_top" t-value="12"/>-->
-<!--            <t t-set="data_report_header_spacing" t-value="9"/>-->
-<!--            <t t-set="data_report_dpi" t-value="110"/>-->
             <t t-call="web.external_layout">
                 <div class="page">
-                    <div class="row">
-                        <h2>LISTA GRUPO <span t-esc="docs_register[0]['name']"/></h2>
-                    </div>
+                    <t t-foreach="docs" t-as="o">
+                        <div class="row">
+                            <h2>LISTA GRUPO <span t-esc="o['name']"/></h2>
+                        </div>
 
-                    <table width="100%" style="border: 1px solid black;">
-                                <thead>
-                                    <tr style="border: 1px solid black;">
-                                        <td width="10%" align="center" style="border: 1px solid black;"><strong>Número</strong></td>
-                                        <td width="10%" align="center" style="border: 1px solid black;"><strong>Matrícula</strong></td>
-                                        <td width="30%" align="center" style="border: 1px solid black;"><strong>Nombre y Apellidos</strong></td>
-                                        <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                        <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                        <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                        <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                        <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                        <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                        <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                        <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                        <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                        <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                        <t t-foreach="docs" t-as="o">
-                                                <tr style="border: 1px solid black;">
-                                                    <td width="10%" style="border: 1px solid black;" align="center"><span t-esc="o['numero']"/></td>
-                                                    <td width="10%" style="border: 1px solid black;" align="center"><span t-esc="o['matricula']"/></td>
-                                                    <td width="30%" style="border: 1px solid black;" align="left"><span t-esc="o['nombre_estudiante']"/></td>
-                                                    <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                    <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                    <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                    <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                    <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                    <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                    <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                    <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                    <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                    <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                </tr>
-                                        </t>
-                                </tbody>
-                            </table>
+                        <table width="100%" style="border: 1px solid black;">
+                                    <thead>
+                                        <tr style="border: 1px solid black;">
+                                            <td width="10%" align="center" style="border: 1px solid black;"><strong>Número</strong></td>
+                                            <td width="10%" align="center" style="border: 1px solid black;"><strong>Matrícula</strong></td>
+                                            <td width="30%" align="center" style="border: 1px solid black;"><strong>Nombre y Apellidos</strong></td>
+                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                            <t t-foreach="o['students']" t-as="h">
+                                                    <tr style="border: 1px solid black;">
+                                                        <td width="10%" style="border: 1px solid black;" align="center"><span t-esc="h['numero']"/></td>
+                                                        <td width="10%" style="border: 1px solid black;" align="center"><span t-esc="h['matricula']"/></td>
+                                                        <td width="30%" style="border: 1px solid black;" align="left"><span t-esc="h['nombre_estudiante']"/></td>
+                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                                    </tr>
+                                            </t>
+                                    </tbody>
+                                </table>
+                        <p style="page-break-after:always;"> </p>
+                    </t>
                 </div>
             </t>
         </t>
