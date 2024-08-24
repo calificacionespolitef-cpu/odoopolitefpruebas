@@ -33,48 +33,12 @@ class OpStudentCourseAux(models.Model):
     name = fields.Many2one('op.course', 'Course')
     op_student_id = fields.Many2one('op.student')
 
-    # student_id = fields.Many2one('op.student', 'Student', ondelete="cascade", tracking=True)
-    # course_id = fields.Many2one('op.course', 'Course', required=True, tracking=True)
-    # batch_id = fields.Many2one('op.batch', 'Batch', required=True, tracking=True)
-    # roll_number = fields.Char('Roll Number', tracking=True)
-    # subject_ids = fields.Many2many('op.subject', string='Subjects')
-    # academic_years_id = fields.Many2one('op.academic.year', 'Academic Year')
-    # academic_term_id = fields.Many2one('op.academic.term', 'Terms')
-    # state = fields.Selection([('running', 'Running'),
-    #                           ('finished', 'Finished')],
-    #                          string="Status", default="running")
-    #
-    # _sql_constraints = [
-    #     ('unique_name_roll_number_id',
-    #      'unique(roll_number,course_id,batch_id,student_id)',
-    #      'Roll Number & Student must be unique per Batch!'),
-    #     ('unique_name_roll_number_course_id',
-    #      'unique(roll_number,course_id,batch_id)',
-    #      'Roll Number must be unique per Batch!'),
-    #     ('unique_name_roll_number_student_id',
-    #      'unique(student_id,course_id,batch_id)',
-    #      'Student must be unique per Batch!'),
-    # ]
-    #
-    # @api.model
-    # def get_import_templates(self):
-    #     return [{
-    #         'label': _('Import Template for Student Course Details'),
-    #         'template': '/openeducat_core/static/xls/op_student_course.xls'
-    #     }]
-
 
 class AcademicYearAux(models.Model):
     _name = 'op.academic.year.aux'
 
     name = fields.Many2one('op.academic.year', 'Academic Year')
     op_student_id = fields.Many2one('op.student')
-
-
-# class AcademicYear(models.Model):
-#     _inherit = 'op.academic.year'
-#
-#     student_id = fields.Many2one('op.student')
 
 
 class OpStudent(models.Model):
@@ -153,12 +117,8 @@ class OpStudent(models.Model):
                     create_id = self.env['op.academic.year.aux'].create({'name': course_detail.academic_years_id.id,
                                                              'op_student_id': student.id})
                     ids_academic_years.append(create_id.id)
-                    # course_id.append((0, 0, {'name': course_detail.course_id.id,
-                    #                          'op_student_id': student.id}))
-            # student.write({'academic_year_ids': academic_years,
-            #                'course_ids': course_id})
+
             student.academic_year_ids = [(6, False, ids_academic_years)]
-            # student.course_ids = course_id
 
     def _compute_course_ids(self):
         for student in self:
@@ -527,9 +487,9 @@ class AccountMove(models.Model):
 
     def _cron_interest_amount(self):
         accounts = self.search([('move_type', '=', 'out_invoice'),
-                                   ('state', '=', 'posted'),
-                                   ('payment_state', 'in', ['not_paid']),
-                                   ('invoice_date_due', '<=', fields.Date().today())], order='id DESC')
+                                ('state', '=', 'posted'),
+                                ('payment_state', 'in', ['not_paid']),
+                                ('invoice_date_due', '<=', fields.Date().today())], order='id DESC', limit=100)
         for record in accounts:
             if record.invoice_date_due and not record.interest_store:
                 if fields.Date().from_string(record.invoice_date_due) <= fields.Date().from_string(fields.Date().today()) and record.payment_state != 'paid':
