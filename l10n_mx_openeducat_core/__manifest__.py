@@ -64,7 +64,9 @@
         # 'views/course_view.xml',
 
         'wizard/student_individual_boleta_report_wizard_view.xml',
-        'report/report_indv_student_boleta_notas.xml'
+        'report/report_indv_student_boleta_notas.xml',
+
+        'wizard/application_late_interest_wizard_view.xml',
     ],
     'demo': [],
     'installable': True,
