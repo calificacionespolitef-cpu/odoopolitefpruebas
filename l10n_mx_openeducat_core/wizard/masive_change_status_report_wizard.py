@@ -83,7 +83,7 @@ class WizardMassiveChangeStatusReport(models.Model):
         num = 1
         # for student in students:
         for student in self.students_affected_ids:
-            if self.academic_year_id:
+            if self.academic_year_id and student.student_id.op_evaluation_ids:
                 for evalua in student.student_id.op_evaluation_ids:
                     if evalua.academic_year_id.id == self.academic_year_id.id:
                         for subject in evalua.op_subject_evaluation_ids:
