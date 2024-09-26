@@ -99,8 +99,10 @@ class ReportBoletaCalif(models.AbstractModel):
                                     'materias': [],
                                     'evaluado': False}
                     eval_name = evaluation_config_id + '/' + adm.student_id.gr_no
+                    # evaluations = self.env['op.evaluation'].search(
+                    #     [('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
                     evaluations = self.env['op.evaluation'].search(
-                        [('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
+                        [('student_id', '=', adm.student_id.id)])
                     if len(evaluations) == 1:
                         for asigna in course.subject_ids:
                             for asig in evaluations.op_subject_evaluation_ids:
