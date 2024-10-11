@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <data>
+    
+        <record id="politef_account_view" model="ir.ui.view">
+            <field name="name">politef.account.view</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="partner_id" />
+                    <field name="resp_invoice" />
+                    <field name="curp" />
+                    <field name="cursos_ids" widget="many2many_tags"/>
+                    <field name="allowed_id" invisible="1"/>
+                </xpath>
+            </field>
+        </record>
+    
+    </data>
+    
+
+</odoo>

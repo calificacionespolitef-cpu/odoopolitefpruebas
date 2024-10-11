@@ -1,0 +1,52 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* politef_account
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 14.0-20211108\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-10-06 19:11+0000\n"
+"PO-Revision-Date: 2024-10-06 15:12-0400\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+"Language: es\n"
+"X-Generator: Poedit 2.4.1\n"
+
+#. module: politef_account
+#: model:ir.model.fields,field_description:politef_account.field_account_move__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: politef_account
+#: model:ir.model.fields,field_description:politef_account.field_account_move__id
+msgid "ID"
+msgstr ""
+
+#. module: politef_account
+#: model:ir.model,name:politef_account.model_account_move
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: politef_account
+#: model:ir.model.fields,field_description:politef_account.field_account_move____last_update
+msgid "Last Modified on"
+msgstr "Última modificación el"
+
+#. module: politef_account
+#: model:ir.model.fields,field_description:politef_account.field_account_move__partner_id
+msgid "Partner"
+msgstr "Estudiante"
+
+#. module: politef_account
+#: code:addons/politef_account/models/account_move.py:0
+#: model:ir.model.fields,field_description:politef_account.field_account_bank_statement_line__a
+#: model:ir.model.fields,field_description:politef_account.field_account_move__a
+#: model:ir.model.fields,field_description:politef_account.field_account_payment__a
+#, python-format
+msgid "field_name"
+msgstr ""
