@@ -1,0 +1,70 @@
+<odoo>
+    <!-- Acción: Declaración de la acción -->
+    <record id="action_transferencias_list" model="ir.actions.act_window">
+        <field name="name">Registro de Transferencias</field>
+        <field name="res_model">transferencias.registro</field>
+        <field name="view_mode">tree,form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- Vista de lista -->
+    <record id="view_transferencias_list" model="ir.ui.view">
+        <field name="name">transferencias.registro.list</field>
+        <field name="model">transferencias.registro</field>
+        <field name="arch" type="xml">
+            <tree string="Registro de Transferencias" decoration-success="conciliado" editable="top">
+                <field name="fecha" readonly="1"/>
+                <field name="importe" readonly="1"/>
+                <field name="descripcion" readonly="1"/>
+                <field name="conciliado"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista de formulario con slider -->
+    <record id="view_transferencias_form" model="ir.ui.view">
+        <field name="name">transferencias.registro.form</field>
+        <field name="model">transferencias.registro</field>
+        <field name="arch" type="xml">
+            <form string="Registro de Transferencias">
+                <sheet>
+                    <group>
+                        <field name="fecha" readonly="1"/>
+                        <field name="importe" readonly="1"/>
+                        <field name="descripcion" readonly="1"/>
+                        <field name="conciliado" widget="toggle_switch"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Filtros de búsqueda -->
+    <record id="view_transferencias_filter" model="ir.ui.view">
+        <field name="name">transferencias.registro.search</field>
+        <field name="model">transferencias.registro</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="descripcion" string="Descripción"/>
+                <filter name="filter_descripcion" string="Por Descripción"
+                        domain="[('descripcion', 'ilike', self)]"/>
+                <field name="fecha" string="Fecha (Texto)"/>
+                <filter name="filter_fecha" string="Por Fecha"
+                        domain="[('fecha', 'ilike', self)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Menú principal -->
+    <menuitem id="menu_transferencias_root"
+              name="Registro de Transferencias"
+              sequence="10"
+              web_icon="registro_transferencias,static/description/icon.png"/>
+
+    <!-- Submenú para vista de lista -->
+    <menuitem id="menu_transferencias"
+              name="Ver Transferencias"
+              parent="menu_transferencias_root"
+              action="action_transferencias_list"/>
+</odoo>
+
