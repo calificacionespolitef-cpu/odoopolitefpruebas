@@ -114,7 +114,41 @@ class OpAdmission(models.Model):
                         for iname in fees_detail.invoice_id.name:
                             if iname in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']:
                                 invoice_name += iname
-                        reference = str(gr_no)[1:] + invoice_name[4:]
+                        reference1 = str(gr_no)[1:] + invoice_name[4:]
+########################################################################################################################
+#FUNCION PARA AGREGAR DIGITO VERIFICADOR MODULO 97 CITIBANAMEX EN LA REFERENCIA DE PAGO
+                        # Modificar la función para guardar el resultado en una variable llamada "reference"
+                        def calcular_digitos_verificadores_modificada(reference1):
+                            # Valores fijos para sucursal y cuenta
+                            suma_sucursal = 303  # Suma fija para sucursal
+                            suma_cuenta = 654  # Suma fija para cuenta
+
+                            # Ponderadores
+                            ponderadores = [37, 31, 29, 23, 19, 17, 13, 11, 7, 5, 3, 2, 1]
+
+                            # Calcular la suma ponderada para la referencia
+                            suma_referencia = sum(int(digito) * ponderadores[i % len(ponderadores)]
+                                                  for i, digito in enumerate(reference1[::-1]))
+
+                            # Suma total
+                            suma_total = suma_sucursal + suma_cuenta + suma_referencia
+
+                            # Cálculo del residuo (MOD) usando la lógica proporcionada
+                            parte_entera = suma_total // 97  # División entera
+                            producto = parte_entera * 97
+                            residuo = suma_total - producto
+
+                            # Cálculo de los dígitos verificadores
+                            digitos_verificadores = 99 - residuo
+
+                            # Guardar en la variable "referenceaux"
+                            referenceaux = f"{reference1}{digitos_verificadores:02d}"
+
+                            # Retornar el resultado guardado
+                            return referenceaux
+
+                          reference = referenceaux
+#########################################################################################################################
                         # reference = str(gr_no)[1:5] + str(record.register_id.product_id.code_for_payment) + invoice_name
                         # reference = str(gr_no)[1:5] + str(record.register_id.product_id.code_for_payment) + str(record.register_id.learning_levels_id.code_for_payment) + invoice_name
                         fees_detail.write({'before_payment_reference': reference})
@@ -122,7 +156,8 @@ class OpAdmission(models.Model):
                         fees_detail.invoice_id.write({'before_payment_reference': reference})
                         fees_detail.invoice_id.write({'state': 'posted'})
 
-            record.write({
+
+    record.write({
                 'nbr': 1,
                 'state': 'done',
                 'admission_date': fields.Date.today(),
