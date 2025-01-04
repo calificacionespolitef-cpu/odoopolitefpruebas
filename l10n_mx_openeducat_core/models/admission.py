@@ -115,64 +115,48 @@ class OpAdmission(models.Model):
                             if iname in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']:
                                 invoice_name += iname
                         reference1 = str(gr_no)[1:] + invoice_name[4:]
-########################################################################################################################
-#FUNCION PARA AGREGAR DIGITO VERIFICADOR MODULO 97 CITIBANAMEX EN LA REFERENCIA DE PAGO
-                        # Modificar la función para guardar el resultado en una variable llamada "reference"
+
+                        # FUNCION PARA AGREGAR DIGITO VERIFICADOR MODULO 97
                         def calcular_digitos_verificadores_modificada(reference1):
-                            # Valores fijos para sucursal y cuenta
-                            suma_sucursal = 303  # Suma fija para sucursal
-                            suma_cuenta = 654  # Suma fija para cuenta
-
-                            # Ponderadores
+                            suma_sucursal = 303
+                            suma_cuenta = 654
                             ponderadores = [37, 31, 29, 23, 19, 17, 13, 11, 7, 5, 3, 2, 1]
-
-                            # Calcular la suma ponderada para la referencia
-                            suma_referencia = sum(int(digito) * ponderadores[i % len(ponderadores)]
-                                                  for i, digito in enumerate(reference1[::-1]))
-
-                            # Suma total
+                            suma_referencia = sum(
+                                int(digito) * ponderadores[i % len(ponderadores)]
+                                for i, digito in enumerate(reference1[::-1])
+                            )
                             suma_total = suma_sucursal + suma_cuenta + suma_referencia
-
-                            # Cálculo del residuo (MOD) usando la lógica proporcionada
-                            parte_entera = suma_total // 97  # División entera
+                            parte_entera = suma_total // 97
                             producto = parte_entera * 97
                             residuo = suma_total - producto
-
-                            # Cálculo de los dígitos verificadores
                             digitos_verificadores = 99 - residuo
+                            return f"{reference1}{digitos_verificadores:02d}"
 
-                            # Guardar en la variable "referenceaux"
-                            referenceaux = f"{reference1}{digitos_verificadores:02d}"
+                        # Calcula la referencia con el dígito verificador
+                        reference = calcular_digitos_verificadores_modificada(reference1)
 
-                            # Retornar el resultado guardado
-                            return referenceaux
-
-                          reference = referenceaux
-#########################################################################################################################
-                        # reference = str(gr_no)[1:5] + str(record.register_id.product_id.code_for_payment) + invoice_name
-                        # reference = str(gr_no)[1:5] + str(record.register_id.product_id.code_for_payment) + str(record.register_id.learning_levels_id.code_for_payment) + invoice_name
+                        # Escribe la referencia en los detalles de pago
                         fees_detail.write({'before_payment_reference': reference})
                         fees_detail.invoice_id.write({'state': 'draft'})
                         fees_detail.invoice_id.write({'before_payment_reference': reference})
                         fees_detail.invoice_id.write({'state': 'posted'})
 
-
-    record.write({
-                'nbr': 1,
-                'state': 'done',
-                'admission_date': fields.Date.today(),
-                'student_id': student_id,
-                'is_student': True,
-            })
-            reg_id = self.env['op.subject.registration'].create({
-                'student_id': student_id,
-                'batch_id': record.batch_id.id,
-                'course_id': record.course_id.id,
-                'min_unit_load': record.course_id.min_unit_load or 0.0,
-                'max_unit_load': record.course_id.max_unit_load or 0.0,
-                'state': 'draft',
-            })
-            if not record.phone or not record.mobile:
-                raise UserError(
-                    _('Please fill in the mobile number'))
-            reg_id.get_subjects()
+        record.write({
+            'nbr': 1,
+            'state': 'done',
+            'admission_date': fields.Date.today(),
+            'student_id': student_id,
+            'is_student': True,
+        })
+        reg_id = self.env['op.subject.registration'].create({
+            'student_id': student_id,
+            'batch_id': record.batch_id.id,
+            'course_id': record.course_id.id,
+            'min_unit_load': record.course_id.min_unit_load or 0.0,
+            'max_unit_load': record.course_id.max_unit_load or 0.0,
+            'state': 'draft',
+        })
+        if not record.phone or not record.mobile:
+            raise UserError(
+                _('Please fill in the mobile number'))
+        reg_id.get_subjects()
