@@ -151,17 +151,41 @@ class OpStudent(models.Model):
                 payments.append(pay.id)
             student.payments_ids = [(6, False, payments)]
 
+# Actualizacion, para que el Campo Debt NO muestre Cantidad "0", cuando se realiza un pago parcial
+
+#    def _compute_debt(self):
+#        for record in self:
+#            if record.fees_detail_ids:
+#                debt = 0.0
+#                for fees in record.fees_detail_ids:
+#                    if fees.invoice_id.payment_state == 'not_paid' and fees.invoice_state not in ['draft', 'cancel']:
+#                        if fees.invoice_id.invoice_date_due <= fields.Date().today():
+#                            debt += fees.invoice_id.amount_total
+#                record.debt = debt
+#            else:
+#                record.debt = 0.0
+
+# Modificado por Guillermo Sanchez 5 Diciembre 2024
+
     def _compute_debt(self):
-        for record in self:
-            if record.fees_detail_ids:
-                debt = 0.0
-                for fees in record.fees_detail_ids:
-                    if fees.invoice_id.payment_state == 'not_paid' and fees.invoice_state not in ['draft', 'cancel']:
-                        if fees.invoice_id.invoice_date_due <= fields.Date().today():
-                            debt += fees.invoice_id.amount_total
-                record.debt = debt
-            else:
-                record.debt = 0.0
+    	for record in self:
+        	debt = 0.0
+        	if record.fees_detail_ids:
+            		for fees in record.fees_detail_ids:
+                		invoice = fees.invoice_id
+                		# Validar que la factura esté pendiente de pago y vencida
+                		if (
+	                    	    	invoice 
+                    			and invoice.payment_state not in ['paid', 'in_payment']
+                    			and invoice.state not in ['draft', 'cancel']
+                    			and invoice.invoice_date_due <= fields.Date.today()  # Solo facturas vencidas
+                		):
+                    			# Sumar el monto restante
+                    			debt += invoice.amount_residual
+        	record.debt = debt
+# Fin 5 Dic 2024 ########################################################################################################################
+
+
 
     def get_debt(self):
         action = self.env.ref('openducat_fees.'
