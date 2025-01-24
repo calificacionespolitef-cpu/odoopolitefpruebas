@@ -173,6 +173,7 @@ class LoadPaymentBankFile(models.Model):
                 if len(invoice._get_reconciled_invoices_partials()) > 0:
                     student = self.env['op.student'].search([('partner_id', '=', invoice.partner_id.id)])
                     no_reference_lines += 1
+
                     state_model = self.env['load.payment.bank.state.model'].create({'student_id': student.id,
                                                                                     'state': 'Ya conciliado',
                                                                                     'date': date,
@@ -182,6 +183,52 @@ class LoadPaymentBankFile(models.Model):
                                                                                     'payment_id': False})
                     campos_show.append(state_model.id)
                     rows_no.append(r)
+                    if invoice.payment_state == 'partial':
+                        journal_bank = self.env['account.journal'].search([('type', '=', 'bank')], limit=1)
+                        valores = {
+                            'amount': r[2],
+                            'currency_id': invoice.currency_id.id,
+                            'journal_id': journal_bank.id,
+                            'company_id': invoice.company_id.id,
+                            'date': date,
+                            'ref': invoice.name,
+                            'partner_id': invoice.partner_id.id,
+                        }
+                        # Verificar si existe el pago
+                        payment_existe = self.env['account.payment'].search([
+                            ('amount', '=', valores['amount']),
+                            ('ref', '=', valores['ref']),
+                            ('partner_id', '=', valores['partner_id']),
+                            ('date', '=', valores['date'])])
+                        # Verificar si existe un pago con esa referencia para ese partner, pero no con el mismo valor.
+                        payment_similar = self.env['account.payment'].search([
+                            ('ref', '=', valores['ref']),
+                            ('partner_id', '=', valores['partner_id'])])
+
+                        if len(payment_existe) == 0 and len(payment_similar) > 0:
+                            # Agregar otro pago y verificar si entre todos cubren la factura que debe estar partially_paid
+                            modified_lines += 1
+                            no_reference_lines -= 1
+                            rows_updated.append(r)
+                            payment = self.env['account.payment'].create(valores)
+                            state_model = self.env['load.payment.bank.state.model'].create({'student_id': student.id,
+                                                                                            'state': 'Actualizado',
+                                                                                            'date': date,
+                                                                                            'reference': referencia_column[0],
+                                                                                            'amount': r[2],
+                                                                                            'load_payment_bank_file_id': False,
+                                                                                            'payment_id': payment.id})
+                            campos_show.append(state_model.id)
+                            # aux_payment = payment.amount
+                            if payment:
+                                if invoice.payment_state == 'partial':
+                                    payment.action_post()
+                                    to_reconcile_payments_widget_vals = json.loads(
+                                        invoice.invoice_outstanding_credits_debits_widget)
+                                    if to_reconcile_payments_widget_vals['outstanding']:
+                                        for c in to_reconcile_payments_widget_vals['content']:
+                                            if c['amount'] < invoice.amount_total:
+                                                invoice.js_assign_outstanding_line(c['id'])
 
                 else:
                     student = self.env['op.student'].search([('partner_id', '=', invoice.partner_id.id)])
