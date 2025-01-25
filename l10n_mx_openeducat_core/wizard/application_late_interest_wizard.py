@@ -56,7 +56,8 @@ class WizardAppLateInterest(models.TransientModel):
                                             amount_interest = fees_term.late_interest
                                     if line.product_id.name == 'Interes de demora':
                                         count_invoice_line += 1
-
+                                        if line.price_unit == 0.0 and amount_interest > 0.00:
+                                            line.price_unit = amount_interest   
                                 # Create an invoice line with the required product Interes de demora
                                 product = self.env['product.product'].search(
                                     [('name', '=', 'Interes de demora')])
