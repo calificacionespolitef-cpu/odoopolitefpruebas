@@ -29,7 +29,8 @@ class WizardAppLateInterest(models.TransientModel):
 
     # admission_register_id = fields.Many2one('op.admission.register', string='Course/Admission')
     academic_year_id = fields.Many2one('op.academic.year', string='Año Acádemico', required=True)
-    admission_register_id = fields.Many2one('op.admission.register', string='Admision')
+    # admission_register_id = fields.Many2one('op.admission.register', string='Admision')
+    admission_register_ids = fields.Many2many('op.admission.register', string='Admision')
     vencida_desde = fields.Date(string='Vencida desde', required=True)
     vencida_hasta = fields.Date(string='Vencida hasta', required=True)
     # learning_level_id = fields.Many2one('op.learning.levels', string='Nivel de enseñanza')
@@ -37,8 +38,8 @@ class WizardAppLateInterest(models.TransientModel):
 
     def actualizar_interes(self):
         admissions_process = self.env['op.admission.register'].search([('academic_years_id', '=', self.academic_year_id.id)])
-        if self.admission_register_id:
-            admissions_process = self.env['op.admission.register'].search([('id', '=', self.admission_register_id.id)])
+        if len(self.admission_register_ids) > 0:
+            admissions_process = self.env['op.admission.register'].search([('id', 'in', self.admission_register_ids.ids)])
 
         for adm in admissions_process:
             if adm.fees_term_id.percentage_interest == 'Tiene':
@@ -55,7 +56,8 @@ class WizardAppLateInterest(models.TransientModel):
                                             amount_interest = fees_term.late_interest
                                     if line.product_id.name == 'Interes de demora':
                                         count_invoice_line += 1
-
+                                        if line.price_unit == 0.0 and amount_interest > 0.00:
+                                            line.price_unit = amount_interest   
                                 # Create an invoice line with the required product Interes de demora
                                 product = self.env['product.product'].search(
                                     [('name', '=', 'Interes de demora')])
