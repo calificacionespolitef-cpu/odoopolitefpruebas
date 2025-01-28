@@ -57,7 +57,30 @@ class WizardAppLateInterest(models.TransientModel):
                                     if line.product_id.name == 'Interes de demora':
                                         count_invoice_line += 1
                                         if line.price_unit == 0.0 and amount_interest > 0.00:
-                                            line.price_unit = amount_interest   
+                                            fact.invoice_id.write({'state': 'draft'})
+                                            line.unlink()
+                                            line_elements = []
+                                            product = self.env['product.product'].search(
+                                                [('name', '=', 'Interes de demora')])
+                                            account_id = False
+                                            if product.property_account_income_id:
+                                                account_id = product.property_account_income_id.id
+                                            if not account_id:
+                                                account_id = product.categ_id.property_account_income_categ_id.id
+                                            if not account_id:
+                                                raise UserError(
+                                                    _('There is no income account defined for this product: "%s".'
+                                                      'You may have to install a chart of account from Accounting'
+                                                      ' app, settings menu.') % product.name)
+                                            line_values = {'name': product.name,
+                                                           'account_id': account_id,
+                                                           'price_unit': amount_interest,
+                                                           'quantity': 1.0,
+                                                           'discount': False,
+                                                           'product_uom_id': product.uom_id.id,
+                                                           'product_id': product.id}
+                                            line_elements.append((0, 0, line_values))
+                                            fact.invoice_id.write({'state': 'posted'})
                                 # Create an invoice line with the required product Interes de demora
                                 product = self.env['product.product'].search(
                                     [('name', '=', 'Interes de demora')])
