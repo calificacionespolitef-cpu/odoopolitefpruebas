@@ -23,4 +23,4 @@ from . import generate_multi_admissions_wizard
 from . import adding_faculties_asignaturas_wizard
 from . import change_close_admissions_dates_wizard
 from . import masive_change_discount_type_wizard
-
+from . import merge_admission_wizard
