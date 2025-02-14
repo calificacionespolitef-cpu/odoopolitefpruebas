@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Aseguramos que "Admisiones" sea un menú raíz -->
+    <menuitem id="menu_admission_root" name="Admisiones" sequence="10"/>
+
+    <!-- Acción para abrir el wizard -->
+    <record id="action_merge_admission_wizard" model="ir.actions.act_window">
+        <field name="name">Fusionar Registros</field>
+        <field name="res_model">merge.admission.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Submenú para "Registro a Fusionar" dentro de "Admisiones" -->
+    <menuitem id="menu_merge_admission_wizard"
+              name="Registro a Fusionar"
+              parent="menu_admission_root"
+              action="action_merge_admission_wizard"
+              sequence="20"/>
+</odoo>
+

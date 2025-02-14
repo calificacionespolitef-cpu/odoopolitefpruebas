@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_merge_admission_wizard" model="ir.ui.view">
+        <field name="name">admission.merge.wizard.form</field>
+        <field name="model">merge.admission.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Fusionar Registros de Admisión">
+                <group>
+                    <field name="register_id" required="1"/>
+                    <field name="done_count" readonly="1"/>
+                    <field name="merge_with" required="1"/>
+                    <field name="admission_ids" widget="many2many_tags"/>
+                </group>
+                <footer>
+                    <button string="Aceptar" type="object" name="action_merge_registers" class="oe_highlight"/>
+                    <button string="Cancelar" class="oe_link" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

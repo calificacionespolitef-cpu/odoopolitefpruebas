@@ -54,21 +54,58 @@ class ReportBoletaCalif(models.AbstractModel):
                                         'materias': [],
                                         'evaluado': False}
                         eval_name = evaluation_config_id + '/' + adm.student_id.gr_no
-                        evaluations = self.env['op.evaluation'].search(
-                            [('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
-                        if len(evaluations) == 1:
-                            for asigna in course.subject_ids:
-                                for asig in evaluations.op_subject_evaluation_ids:
-                                    if asigna.id == asig.subject_id.id:
-                                        materia_dict = {'materia': asig.subject_id.abreviatura,
-                                                        'eval': asig.evaluation}
-                                        student_dict['materias'].append(materia_dict)
-                                if len(student_dict['materias']) > 0:
-                                    student_dict['evaluado'] = True
-                        elif len(evaluations) == 0:
-                            for asig in course.subject_ids:
-                                student_dict['materias'].append({'materia': asig.abreviatura,
-                                                                 'eval': 'N/E'})
+
+                        # evaluations = self.env['op.evaluation'].search(
+                        #    [('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
+
+                        # if len(evaluations) == 1:
+                        #    for asigna in course.subject_ids:
+                        #        for asig in evaluations.op_subject_evaluation_ids:
+                        #            if asigna.id == asig.subject_id.id:
+                        #                materia_dict = {'materia': asig.subject_id.abreviatura,
+                        #                                'eval': asig.evaluation}
+                        #                student_dict['materias'].append(materia_dict)
+                        #        if len(student_dict['materias']) > 0:
+                        #            student_dict['evaluado'] = True
+                        # elif len(evaluations) == 0:
+                        #    for asig in course.subject_ids:
+                        #        student_dict['materias'].append({'materia': asig.abreviatura,
+                        #                                         'eval': 'N/E'})
+                        evaluations = self.env['op.evaluation'].search([
+                            ('student_id', '=', adm.student_id.id),
+                            ('name', 'ilike', evaluation_config_id)
+                        ])
+
+                        subject_evaluations = self.env['op.subject.evaluation'].search([
+                            ('op_evaluation_id', 'in', evaluations.ids)
+                        ])
+
+                        # Creamos un diccionario con las materias para facilitar la asignación exacta en el orden correcto
+                        materias_dict = {asigna.id: {'materia': asigna.abreviatura, 'eval': 'N/E'} for asigna in course.subject_ids}
+
+                        subject_evaluations = []
+                        for asigna in course.subject_ids:
+                            last_evaluation = self.env['op.subject.evaluation'].search([
+                                ('op_evaluation_id.student_id', '=', adm.student_id.id),
+                                ('op_evaluation_id.academic_year_id', '=', academic_year_id.id),
+                                ('op_evaluation_id.name', 'ilike', evaluation_config_id),
+                                ('subject_id', '=', asigna.id),
+                            ], order='write_date desc', limit=1)
+
+                            if last_evaluation:
+                                subject_evaluations.append(last_evaluation)
+
+
+
+                        # Asignamos las calificaciones encontradas al diccionario
+                        for se in subject_evaluations:
+                            if se.subject_id.id in materias_dict:
+                                materias_dict[se.subject_id.id]['eval'] = se.evaluation
+                                student_dict['evaluado'] = True
+
+                        # Pasamos las materias en el orden correcto al estudiante
+                        student_dict['materias'] = [materias_dict[asigna.id] for asigna in course.subject_ids]
+             
                         lista_valores.append(student_dict)
                         no += 1
 
@@ -101,21 +138,60 @@ class ReportBoletaCalif(models.AbstractModel):
                     eval_name = evaluation_config_id + '/' + adm.student_id.gr_no
                     # evaluations = self.env['op.evaluation'].search(
                     #     [('student_id', '=', adm.student_id.id), ('name', '=', eval_name)])
-                    evaluations = self.env['op.evaluation'].search(
-                        [('student_id', '=', adm.student_id.id)])
-                    if len(evaluations) == 1:
-                        for asigna in course.subject_ids:
-                            for asig in evaluations.op_subject_evaluation_ids:
-                                if asigna.id == asig.subject_id.id:
-                                    materia_dict = {'materia': asig.subject_id.abreviatura,
-                                                    'eval': asig.evaluation}
-                                    student_dict['materias'].append(materia_dict)
-                            if len(student_dict['materias']) > 0:
-                                student_dict['evaluado'] = True
-                    elif len(evaluations) == 0:
-                        for asig in course.subject_ids:
-                            student_dict['materias'].append({'materia': asig.abreviatura,
-                                                             'eval': 'N/E'})
+
+                    # evaluations = self.env['op.evaluation'].search(
+                    #    [('student_id', '=', adm.student_id.id)])
+
+
+                    # if len(evaluations) == 1:
+                    #    for asigna in course.subject_ids:
+                    #        for asig in evaluations.op_subject_evaluation_ids:
+                    #            if asigna.id == asig.subject_id.id:
+                    #                materia_dict = {'materia': asig.subject_id.abreviatura,
+                    #                                'eval': asig.evaluation}
+                    #                student_dict['materias'].append(materia_dict)
+                    #        if len(student_dict['materias']) > 0:
+                    #            student_dict['evaluado'] = True
+                    # elif len(evaluations) == 0:
+                    #    for asig in course.subject_ids:
+                    #        student_dict['materias'].append({'materia': asig.abreviatura,
+                    #                                         'eval': 'N/E'})
+                    
+                    evaluations = self.env['op.evaluation'].search([
+                        ('student_id', '=', adm.student_id.id),
+                        ('name', 'ilike', evaluation_config_id)
+                    ])
+
+                    subject_evaluations = self.env['op.subject.evaluation'].search([
+                        ('op_evaluation_id', 'in', evaluations.ids)
+                    ])
+
+                    # Creamos un diccionario con las materias para facilitar la asignación exacta en el orden correcto
+                    materias_dict = {asigna.id: {'materia': asigna.abreviatura, 'eval': 'N/E'} for asigna in course.subject_ids}
+
+                    subject_evaluations = []
+                    for asigna in course.subject_ids:
+                        last_evaluation = self.env['op.subject.evaluation'].search([
+                            ('op_evaluation_id.student_id', '=', adm.student_id.id),
+                            ('op_evaluation_id.academic_year_id', '=', academic_year_id.id),
+                            ('op_evaluation_id.name', 'ilike', evaluation_config_id),
+                            ('subject_id', '=', asigna.id),
+                        ], order='write_date desc', limit=1)
+
+                        if last_evaluation:
+                            subject_evaluations.append(last_evaluation)
+
+
+                    # Asignamos las calificaciones encontradas al diccionario
+                    for se in subject_evaluations:
+                        if se.subject_id.id in materias_dict:
+                            materias_dict[se.subject_id.id]['eval'] = se.evaluation
+                            student_dict['evaluado'] = True
+
+                    # Pasamos las materias en el orden correcto al estudiante
+                    student_dict['materias'] = [materias_dict[asigna.id] for asigna in course.subject_ids]
+
+
                     lista_valores.append(student_dict)
                     no += 1
 

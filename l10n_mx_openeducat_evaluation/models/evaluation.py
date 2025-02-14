@@ -267,6 +267,32 @@ class OpEvaluationToFaculties(models.Model):
 
         return value
 
+    def write(self, vals):
+        value = super(OpEvaluationToFaculties, self).write(vals)
+        if 'student_grades_ids' in vals:
+            name_schedule = self.evaluation_schedule_id.name
+            eval_name_out = ''
+            for config_obj in self.evaluation_schedule_id.evaluation_type_id.evaluation_configuration_ids:
+                if config_obj.name == name_schedule.split('/')[0]:
+                    eval_name_out += config_obj.name
+
+            for student in self.student_grades_ids:
+                eval_name = eval_name_out
+                if student.student_id.gr_no:
+                    eval_name += '/' + student.student_id.gr_no
+                else:
+                    eval_name += '/' + student.student_id.name
+
+                evalua = self.env['op.evaluation'].search([('name', '=', eval_name),
+                                                           ('academic_year_id', '=', self.academic_year_id.id),
+                                                           ('course_id', '=', self.evaluation_schedule_id.course_id.id),
+                                                           ('student_id', '=', student.student_id.id)])
+                if len(evalua) > 0:
+                    for calificacion in evalua.op_subject_evaluation_ids:
+                        if calificacion.subject_id.id == self.subject_id.id:
+                            calificacion.write({'evaluation': student.grade})
+        return value
+
     @api.model
     def search(self, args, offset=0, limit=None, order=None, count=False):
         if self.env.user.has_group('openeducat_core.group_op_back_office_admin') or self.env.user.has_group('openeducat_core.group_op_back_office'):

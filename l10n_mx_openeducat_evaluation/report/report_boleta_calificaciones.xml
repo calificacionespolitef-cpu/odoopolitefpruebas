@@ -28,12 +28,7 @@
                                             <td width="15%" align="center" style="border: 0px;"><span t-esc="o['matricula']"/></td>
                                             <td width="30%" align="left" style="border: 0px;"><span t-esc="o['student_name']"/></td>
                                             <t t-foreach="o['materias']" t-as="a">
-                                                <t t-if="a['eval']">
-                                                    <td width="5%" align="center" style="border: 0px;"><span t-esc="a['eval']"/></td>
-                                                </t>
-                                                <t t-else="">
-                                                    <td width="5%" align="center" style="border: 0px;"><span>N/A</span></td>
-                                                </t>
+                                                <td width="5%" align="center" style="border: 0px;"><span t-esc="a['eval']"/></td>
                                             </t>
                                         </tr>
                                     </t>
