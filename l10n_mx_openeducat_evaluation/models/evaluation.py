@@ -135,6 +135,8 @@ class OpEvaluationToFaculties(models.Model):
             faculty = self.env['op.faculty'].search([('emp_id', '=', employee.id)])
         return faculty
 
+    
+
     faculty_id = fields.Many2one('op.faculty', string='Faculty', required=True,
                                  default=lambda self: self._default_faculty())
     academic_year_id = fields.Many2one('op.academic.year', string='Academic Year', required=True)
@@ -153,6 +155,8 @@ class OpEvaluationToFaculties(models.Model):
         ('_unique_admission_subject', 'unique (admission_register_id, subject_id, faculty_id, evaluation_schedule_id)',
          "No puede duplicar una Evaluacion ya registrada por usted mismo"),
     ]
+    
+    
 
     @api.onchange('admission_register_id')
     def _onchange_admission_register_id(self):
@@ -194,25 +198,61 @@ class OpEvaluationToFaculties(models.Model):
         else:
             self.state = 'Fuera de Fecha'
 
+    @api.onchange('faculty_id')
+    def _onchange_faculty_id(self):
+        if self.faculty_id:
+            academic_years = self.env['op.academic.year'].search([
+                ('faculty_ids', 'in', self.faculty_id.id)
+            ])
+            return {'domain': {'academic_year_id': [('id', 'in', academic_years.ids)]}}
+        else:
+            return {'domain': {'academic_year_id': []}}
+    
     @api.onchange('academic_year_id', 'faculty_id')
-    def _onchange_admission_register_ids(self):
-        vals = []
+    def _onchange_academic_year_faculty(self):
         if self.academic_year_id and self.faculty_id:
-            # Buscar los admission register que pertenecen a ese academic_year
+            # Buscar los registros de admisión asociados al año académico seleccionado
             admissions = self.env['op.admission.register'].search([
-                ('academic_years_id', '=', self.academic_year_id.id)])
-            if len(admissions) > 0:
-                for adm in admissions:
-                    admission_auth = self.env['op.registry.faculties.subjects'].search([
-                        ('op_admission_register_id', '=', adm.id)])
-                    if len(admission_auth) > 0:
-                        for line in admission_auth.faculties_subject_assignment_ids:
-                            if line.faculty_id.id == self.faculty_id.id and admission_auth.id not in vals:
-                                vals.append(adm.id)
+                ('academic_years_id', '=', self.academic_year_id.id)
+            ])
 
-        self.admission_register_ids = [(5, 0, 0)]
-        self.admission_register_ids = self.env['op.admission.register'].search([('id', 'in', vals)])
+            valid_admissions = []
+            for adm in admissions:
+                # Comprobamos si el faculty tiene relación con el register (asignaturas impartidas por ese faculty)
+                admission_auth = self.env['op.registry.faculties.subjects'].search([
+                    ('op_admission_register_id', '=', adm.id)
+                ])
+                if admission_auth:
+                    for line in admission_auth.faculties_subject_assignment_ids:
+                        if line.faculty_id.id == self.faculty_id.id:
+                            valid_admissions.append(adm.id)
+                            break
 
+            # Establecemos el dominio en el campo Admission Register
+            return {'domain': {'admission_register_id': [('id', 'in', valid_admissions)]}}
+
+        # Si falta alguno de los dos campos, limpiamos el dominio
+        return {'domain': {'admission_register_id': []}}
+    
+    # @api.onchange('academic_year_id', 'faculty_id')
+    # def _onchange_admission_register_ids(self):
+    #    vals = []
+    #    if self.academic_year_id and self.faculty_id:
+    #        # Buscar los admission register que pertenecen a ese academic_year
+    #        admissions = self.env['op.admission.register'].search([
+    #            ('academic_years_id', '=', self.academic_year_id.id)])
+    #        if len(admissions) > 0:
+    #            for adm in admissions:
+    #                admission_auth = self.env['op.registry.faculties.subjects'].search([
+    #                    ('op_admission_register_id', '=', adm.id)])
+    #                if len(admission_auth) > 0:
+    #                    for line in admission_auth.faculties_subject_assignment_ids:
+    #                        if line.faculty_id.id == self.faculty_id.id and admission_auth.id not in vals:
+    #                            vals.append(adm.id)
+    #
+    #    self.admission_register_ids = [(5, 0, 0)]
+    #    self.admission_register_ids = self.env['op.admission.register'].search([('id', 'in', vals)])
+ 
     @api.model
     def create(self, vals_list):
         value = super(OpEvaluationToFaculties, self).create(vals_list)
@@ -300,6 +340,12 @@ class OpEvaluationToFaculties(models.Model):
         else:
             return super(OpEvaluationToFaculties, self).search([('faculty_id', '=', self._default_faculty().id)], offset, limit, order, count)
 
+    # @api.model
+    # def _get_faculties_domain(self):
+    #    """Si el usuario es admin, muestra todo; si no, solo su información"""
+    #    if self.env.user.has_group('base.group_system'):
+    #        return []  # Sin restricciones para administradores
+    #    return ['|', ('faculty_id.user_id', '=', self.env.uid), ('faculty_id.user_id', '=', False)]
 
 class OpStudentGrades(models.Model):
     _name = 'op.student.grades'
@@ -358,4 +404,3 @@ class OpAdmissionRegister(models.Model):
     _inherit = 'op.admission.register'
 
     evaluation_to_faculties_id = fields.Many2one('op.evaluation.to.faculties')
-
