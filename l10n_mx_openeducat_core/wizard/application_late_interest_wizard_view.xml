@@ -9,10 +9,14 @@
                     <group>
                         <field name="academic_year_id"/>
 <<<<<<< HEAD
+<<<<<<< HEAD
                         <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]" widget="many2many_tags"/>
 =======
                         <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]"/>
 >>>>>>> 167d6d21ccd95e239513b65e569a8a30a04561ab
+=======
+                        <field name="admission_register_id" domain="[('academic_years_id', '=', academic_year_id)]"/>
+>>>>>>> 54892770d72c113d09162a3b329a28db0d8e4df5
                         <field name="vencida_desde" />
                         <field name="vencida_hasta" />
                     </group>
