@@ -36,6 +36,7 @@ class OpAcademicYear(models.Model):
                                       required=True)
     academic_term_ids = fields.One2many('op.academic.term', 'academic_year_id',
                                         string='Academic Terms')
+    faculty_ids = fields.Many2many('op.faculty', string='Faculties')  # <-- NUEVO CAMPO
     create_boolean = fields.Boolean()
     company_id = fields.Many2one(
         'res.company', string='Company',
