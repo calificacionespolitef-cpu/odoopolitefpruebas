@@ -162,10 +162,11 @@ class OpEvaluationToFaculties(models.Model):
     def _onchange_admission_register_id(self):
         valores = []
         if self.admission_register_id:
-            for student in self.admission_register_id.admission_ids:
+            students = sorted(self.admission_register_id.admission_ids, key=lambda s: s.student_id.name)
+            for student in students:
                 if student.student_id.state == 'Al corriente':
-                    valores.append((0, 0, {'student_id': student.student_id.id,
-                                           'grade': 0.0}))
+                    valores.append((0, 0, {'student_id': student.student_id.id, 'grade': 0.0}))
+
         self.student_grades_ids = [(5, 0, 0)]
         self.student_grades_ids = valores
 
