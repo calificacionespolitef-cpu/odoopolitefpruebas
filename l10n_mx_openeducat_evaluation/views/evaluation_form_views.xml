@@ -318,7 +318,7 @@
                             <notebook>
                                 <page name="student_grades" string="Students Grades">
                                     <field name="student_grades_ids" options="{'no_open': True}">
-                                        <tree editable="bottom" decoration-success="grade &gt; 0">
+                                        <tree editable="bottom" decoration-success="grade &gt; 0" default_order="student_id">
                                             <field name="student_id" options="{'no_open': True, 'no_create': True, 'no_edit': True}" 
                                                 readonly="1" style="pointer-events: none;"/>
                                             <field name="grade" class="o_input"/>
