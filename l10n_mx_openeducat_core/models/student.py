@@ -67,6 +67,9 @@ class OpStudent(models.Model):
     certified_prepa_paper = fields.Boolean(string='Certificado Preparatoria')
     letter_valida_certified = fields.Boolean(string='Carta Validacion Certif.')
 
+    # CURP para uso de usuario
+    curp = fields.Char('CURP', compute='_compute_curp')
+
     @api.onchange('letter_valida_certified')
     def _onchange_letter_valida_certified(self):
         if self.gr_no:
@@ -235,6 +238,42 @@ class OpStudent(models.Model):
             name = str(self.last_name) + " " + str(self.first_name) + " " + str(
                 self.middle_name)
         return name
+
+    def _compute_curp(self):
+        for record in self:
+            curp = ' '
+            if len(record.course_detail_ids) > 0:
+                admission = self.env['op.admission'].search([('student_id', '=', record.id)], order='id DESC',limit=1)
+                for course in admission:
+                    curp = course.curp
+            record.curp = curp
+
+    def create_student_user(self):
+        user_group = self.env.ref("base.group_portal") or False
+        users_res = self.env['res.users']
+        for record in self:
+            if not record.user_id:
+                user_id = users_res.create({
+                    'name': record.name,
+                    'partner_id': record.partner_id.id,
+                    'login': record.gr_no,
+                    'password': record.curp,
+                    'groups_id': user_group,
+                    'is_student': True,
+                    'tz': self._context.get('tz'),
+                })
+                record.user_id = user_id
+            else:
+                record.user_id.write({
+                    'name': record.name,
+                    'partner_id': record.partner_id.id,
+                    'login': record.gr_no,
+                    'password': record.curp,
+                    'groups_id': user_group,
+                    'is_student': True,
+                    'tz': self._context.get('tz'),
+                })
+
 
 
 class AccountPayment(models.Model):

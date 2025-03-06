@@ -135,6 +135,7 @@
                 </xpath>
                 <xpath expr="//notebook" position="after">
                     <group>
+                        <field name="curp"/>
                         <field name="view_payments"/>
                         <field name="observations"/>
                     </group>
