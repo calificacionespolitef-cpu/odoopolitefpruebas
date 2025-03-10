@@ -13,6 +13,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                         <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]" widget="many2many_tags"/>
 =======
                         <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]"/>
@@ -29,6 +30,9 @@
 =======
                         <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]" widget="many2many_tags"/>
 >>>>>>> 0040ac31e6dafdc7d7c61d443c3590b1be3f98fd
+=======
+                        <field name="admission_register_ids" domain="[('academic_year_id', '=', academic_year_id)]" widget="many2many_tags"/>
+>>>>>>> 386290801c1f41045bfdb1bf38afc2cea6650aa6
                         <field name="vencida_desde" />
                         <field name="vencida_hasta" />
                     </group>
