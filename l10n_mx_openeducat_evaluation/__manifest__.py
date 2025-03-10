@@ -25,6 +25,7 @@
         'report/report_boleta_calificaciones.xml',
         'report/report_grupo_student_boleta_notas.xml',
         'wizard/template_evaluation_openeducat_report_wizard_view.xml',
+        'views/evaluations_portal_templates.xml',
     ],
 
     'demo': [
