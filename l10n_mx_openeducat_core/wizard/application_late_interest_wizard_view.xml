@@ -8,7 +8,7 @@
                     <p class="oe_grey">Please select the Academic Year to generate the Late Interest</p>
                     <group>
                         <field name="academic_year_id"/>
-                        <field name="admission_register_ids" domain="[('academic_year_id', '=', academic_year_id)]"/>
+                        <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]" widget="many2many_tags"/>
                         <field name="vencida_desde" />
                         <field name="vencida_hasta" />
                     </group>
