@@ -8,31 +8,7 @@
                     <p class="oe_grey">Please select the Academic Year to generate the Late Interest</p>
                     <group>
                         <field name="academic_year_id"/>
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
                         <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]" widget="many2many_tags"/>
-=======
-                        <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]"/>
->>>>>>> 167d6d21ccd95e239513b65e569a8a30a04561ab
-=======
-                        <field name="admission_register_id" domain="[('academic_years_id', '=', academic_year_id)]"/>
->>>>>>> 54892770d72c113d09162a3b329a28db0d8e4df5
-=======
-                        <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]"/>
->>>>>>> c9fbd82398a68f411701d3fa0cf3ab057cdb64d6
-=======
-                        <field name="admission_register_ids" domain="[('academic_year_id', '=', academic_year_id)]"/>
->>>>>>> 5a62416b31b8977de82682271d2d1af2cc1043aa
-=======
-                        <field name="admission_register_ids" domain="[('academic_years_id', '=', academic_year_id)]" widget="many2many_tags"/>
->>>>>>> 0040ac31e6dafdc7d7c61d443c3590b1be3f98fd
-=======
-                        <field name="admission_register_ids" domain="[('academic_year_id', '=', academic_year_id)]" widget="many2many_tags"/>
->>>>>>> 386290801c1f41045bfdb1bf38afc2cea6650aa6
                         <field name="vencida_desde" />
                         <field name="vencida_hasta" />
                     </group>
