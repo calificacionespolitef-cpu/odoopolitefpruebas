@@ -34,7 +34,7 @@ class WizardAppLateInterest(models.TransientModel):
     vencida_desde = fields.Date(string='Vencida desde', required=True)
     vencida_hasta = fields.Date(string='Vencida hasta', required=True)
     # learning_level_id = fields.Many2one('op.learning.levels', string='Nivel de enseñanza')
-    # tipo_seleccion = fields.Selection([('admission', 'admission'), ('academic_year', 'academic_year'), ('learning_level', 'learning_level')], string='Tipo Seleccion')
+    # tipo_seleccion = fields.Selection([('admission', 'admission'), ('academic_year', 'academic_year'), ('learning_level', 'learning_level')], string='Tipo eleccion')
 
     def actualizar_interes(self):
         admissions_process = self.env['op.admission.register'].search([('academic_years_id', '=', self.academic_year_id.id)])
