@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="student_portal_template" name="Student Portal">
+        <t t-call="website.layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Información del Estudiante</t>
+            </t>
+            <div class="o_onboarding_container collapse show" align="center">
+                <div t-if="student">
+                    <h4><strong>Nombre:</strong> <span t-esc="student.name"/></h4>
+                    <h4><strong>Matrícula:</strong> <span t-esc="student.gr_no"/></h4>
+                    <h4><strong>Cursos Activos:</strong></h4>
+                    <table class="portal.portal_table">
+                        <thead>
+                                <th>Curso</th>
+                                <th>Lote</th>
+                                <th>Estado</th>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="student.course_detail_ids" t-as="cdi">
+                                <tr>
+                                    <td><span t-esc="cdi.course_id.name"/> </td>
+                                    <td><span t-esc="cdi.batch_id.name"/> </td>
+                                    <td><span t-esc="cdi.state"/> </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <br/>
+
+                    <h4><strong>Grupos Activos:</strong> </h4>
+                    <t t-foreach="admissions" t-as="adm">
+                        <li>
+                            <span t-esc="adm.register_id.name"/>
+                        </li>
+                    </t>
+                </div>
+                <div t-else="">
+                    <p>No se encontró información del estudiante.</p>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

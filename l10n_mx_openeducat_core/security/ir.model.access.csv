@@ -3,3 +3,4 @@ access_wizard_op_student_boleta_notas_report_bof,wizard.op.student.boleta.notas.
 access_op_fees_terms_category_bofa,op.fees.terms.category,model_op_fees_terms_category,openeducat_core.group_op_back_office_admin,1,1,1,1
 access_op_fees_terms_category_bof,op.fees.terms.category,model_op_fees_terms_category,openeducat_core.group_op_back_office,1,0,0,0
 access_op_fees_terms_category_fac,op.fees.terms.category,model_op_fees_terms_category,openeducat_core.group_op_faculty,1,0,0,0
+access_op_student_user,access_op_student_user,model_op_student,base.group_user,1,0,0,0

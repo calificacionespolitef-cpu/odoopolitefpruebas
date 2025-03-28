@@ -67,6 +67,9 @@
         'report/report_indv_student_boleta_notas.xml',
 
         'wizard/application_late_interest_wizard_view.xml',
+
+        # Controlador de portal estudiante
+        'views/student_portal_template.xml',
     ],
     'demo': [],
     'installable': True,
