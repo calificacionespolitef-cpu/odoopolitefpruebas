@@ -13,7 +13,7 @@ class PortalEvaluations(CustomerPortal):
     def _prepare_home_portal_values(self, counters):
         values = super()._prepare_home_portal_values(counters)
         if 'evaluations_count' in counters:
-            student = self.env['op.student'].search([('user_id', '=', self.env.user.id)])
+            student = request.env['op.student'].search([('user_id', '=', request.uid)])
             evaluations_count = request.env['op.evaluation'].search_count([
                 ('student_id', 'in', student._ids),
             ]) if request.env['op.evaluation'].check_access_rights('read', raise_exception=False) else 0
@@ -36,7 +36,7 @@ class PortalEvaluations(CustomerPortal):
         values = self._prepare_portal_layout_values()
         OpeneducatEvaluation = request.env['op.evaluation']
 
-        student = self.env['op.student'].search([('user_id', '=', self.env.user.id)])
+        student = request.env['op.student'].search([('user_id', '=', request.env.user.id)])
 
         domain = [('student_id', 'in', student._ids)]
 

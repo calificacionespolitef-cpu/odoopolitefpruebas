@@ -7,7 +7,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 class OpeneducatEvaluation(models.Model):
     _name = 'op.evaluation'
     _description = 'openeducat_evaluation.openeducat_evaluation'
-    _inherit = "mail.thread"
+    _inherit = ['portal.mixin', 'mail.thread']
 
     name = fields.Char()
     course_id = fields.Many2one(
