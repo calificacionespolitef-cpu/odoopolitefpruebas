@@ -320,6 +320,7 @@
                                     <field name="student_grades_ids" options="{'no_open': True}">
                                         <tree editable="bottom">
                                             <field name="student_id" options="{'no_open': True, 'no_create': True, 'no_edit': True}"/>
+				            <field name="state"/>		
                                             <field name="grade"/>
                                         </tree>
                                     </field>
