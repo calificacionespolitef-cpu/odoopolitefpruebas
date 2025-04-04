@@ -160,14 +160,17 @@ class OpEvaluationToFaculties(models.Model):
 
     @api.onchange('admission_register_id')
     def _onchange_admission_register_id(self):
+        if self.student_grades_ids:
+            return  # Evita borrar si ya hay estudiantes
+
         valores = []
         if self.admission_register_id:
             students = sorted(self.admission_register_id.admission_ids, key=lambda s: s.student_id.name)
             for student in students:
-                if student.student_id.state == 'Al corriente':
-                    valores.append((0, 0, {'student_id': student.student_id.id, 'grade': 0.0}))
+                if student.student_id.state in ['Al corriente', 'Baja temporal']:
+                    valores.append((0, 0, {'student_id': student.student_id.id,'grade': 0.0}))
 
-        self.student_grades_ids = [(5, 0, 0)]
+                                             
         self.student_grades_ids = valores
 
     @api.depends('admission_register_id')
@@ -341,6 +344,29 @@ class OpEvaluationToFaculties(models.Model):
         else:
             return super(OpEvaluationToFaculties, self).search([('faculty_id', '=', self._default_faculty().id)], offset, limit, order, count)
 
+    def read(self, fields=None, load='_classic_read'):
+        res = super(OpEvaluationToFaculties, self).read(fields, load)
+        for record in self:
+            record.load_missing_students()
+        return res    
+
+    @api.model
+    def load_missing_students(self):
+        for record in self:
+            existing_student_ids = record.student_grades_ids.mapped('student_id.id')
+            students = sorted(record.admission_register_id.admission_ids, key=lambda s: s.student_id.name or '')
+            new_vals = []
+
+            for student in students:
+                if student.student_id.state in ['Al corriente', 'Baja temporal'] and student.student_id.id not in existing_student_ids:
+                    new_vals.append((0, 0, {
+                        'student_id': student.student_id.id,'grade': 0.0}))
+
+            if new_vals:
+                record.student_grades_ids = [(4, sg.id) for sg in record.student_grades_ids] + new_vals
+
+
+
     # @api.model
     # def _get_faculties_domain(self):
     #    """Si el usuario es admin, muestra todo; si no, solo su información"""
@@ -354,7 +380,8 @@ class OpStudentGrades(models.Model):
 
     student_id = fields.Many2one('op.student', string='Student', required=True)
     last_name = fields.Char(related='student_id.last_name')
-    grade = fields.Integer(string='Grade', digits=2)
+    state = fields.Selection(related='student_id.state', string='Status', store=True)
+    grade = fields.Integer(string='Grade', digits=2) 
     evaluation_to_faculties_id = fields.Many2one('op.evaluation.to.faculties')
 
     @api.onchange('grade')
