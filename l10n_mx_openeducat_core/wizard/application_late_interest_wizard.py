@@ -44,7 +44,7 @@ class WizardAppLateInterest(models.TransientModel):
         for adm in admissions_process:
             if adm.fees_term_id.percentage_interest == 'Tiene':
                 for app in adm.admission_ids:
-                    if app.student_id.state == 'Al corriente':
+                    if app.student_id.state == 'Al corriente' or app.student_id.state == 'Baja temporal':
                         # Buscar las deudas del estudiante
                         for fact in app.student_id.pending_payment_ids:
                             if fields.Date().from_string(self.vencida_desde) <= fields.Date().from_string(fact.invoice_id.invoice_date_due) <= fields.Date().from_string(self.vencida_hasta):
