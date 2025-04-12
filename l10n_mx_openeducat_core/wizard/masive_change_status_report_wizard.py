@@ -83,23 +83,26 @@ class WizardMassiveChangeStatusReport(models.Model):
         num = 1
         # for student in students:
         for student in self.students_affected_ids:
-            if self.academic_year_id and student.student_id.op_evaluation_ids:
-                for evalua in student.student_id.op_evaluation_ids:
-                    if evalua.academic_year_id.id == self.academic_year_id.id:
-                        for subject in evalua.op_subject_evaluation_ids:
-                            if subject.evaluation < 60:
-                                students_to_change.append(student.student_id)
-                                students_data.append({'no': num,
-                                                      'grado': evalua.admission_register_ids.learning_levels_id.name,
-                                                      'admision': evalua.admission_register_ids.name,
-                                                      'matricula': student.student_id.gr_no,
-                                                      'nombre': student.student_id.name,
-                                                      'adeudo': student.student_id.debt,
-                                                      'materias_reprobadas': subject.subject_id.name,
-                                                      'telef': student.student_id.mobile,
-                                                      'usuario': self.env.user.name,
-                                                      'company': student.company_id.name})
-                                num += 1
+            if self.academic_year_id:
+                if len(student.student_id.op_evaluation_ids) > 0:
+                    for evalua in student.student_id.op_evaluation_ids:
+                        if evalua.academic_year_id.id == self.academic_year_id.id:
+                            for subject in evalua.op_subject_evaluation_ids:
+                                if subject.evaluation < 60:
+                                    students_to_change.append(student.student_id)
+                                    students_data.append({'no': num,
+                                                          'grado': evalua.admission_register_ids.learning_levels_id.name,
+                                                          'admision': evalua.admission_register_ids.name,
+                                                          'matricula': student.student_id.gr_no,
+                                                          'nombre': student.student_id.name,
+                                                          'adeudo': student.student_id.debt,
+                                                          'materias_reprobadas': subject.subject_id.name,
+                                                          'telef': student.student_id.mobile,
+                                                          'usuario': self.env.user.name,
+                                                          'company': student.company_id.name})
+                                    num += 1
+                else:
+                    students_to_change.append(student.student_id)
             else:
                 students_to_change.append(student.student_id)
 
