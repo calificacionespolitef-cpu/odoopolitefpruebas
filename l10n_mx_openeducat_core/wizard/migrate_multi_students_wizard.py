@@ -96,6 +96,10 @@ class WizardMigrateMultiStudents(models.Model):
                                                                              'discount_type': apl.discount_type
                                                                              })
                         else:
+                            #  Excluir si el estudiante está archivado o en estado 'Baja definitiva'
+                            if not apl.student_id.active or apl.student_id.state == 'Baja definitiva':
+                                continue  # No migrar este estudiante
+
                             admission_apl = self.env['op.admission'].create({'register_id': until_admission_register.id,
                                                                              'application_date': until_admission_register.start_date,
                                                                              'admission_date': self.inscription_date,
