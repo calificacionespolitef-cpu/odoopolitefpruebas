@@ -44,7 +44,7 @@ class ReportStudentsList(models.AbstractModel):
             no = 1
             for admission in adm.admission_ids.sorted(key=lambda r: r.student_id.last_name or 'ZZZ'):
                 if admission.state == 'done':
-                    student_obj = self.env['op.student'].search([('id', '=', admission.student_id.id), ('state', 'not in', ['Egresado', 'Baja definitiva', 'Baja Temporal'])])
+                    student_obj = self.env['op.student'].search([('id', '=', admission.student_id.id), ('state', 'in', ['Al corriente', 'Baja temporal'])])
                     if len(student_obj) > 0:
                         student_dict = {'numero': no,
                                         'matricula': student_obj.gr_no,
