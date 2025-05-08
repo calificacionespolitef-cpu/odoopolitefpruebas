@@ -84,7 +84,8 @@ class WizardGenerateEvalSchedule(models.Model):
                                         ('subject_id', '=', subject.id)])
                             if len(object_exist) > 0:
                                 for obj in object_exist:
-                                    obj.unlink()
+                                    if not self.env['op.evaluation.to.faculties'].search([('evaluation_schedule_id', '=', obj.id)]):
+                                        obj.unlink()
                             for co in self.auxiliar_generate_schedule_ids:
                                 if co.evaluation_configuration_id.id == config.id:
                                     dict_create = {'name': config.name + '/' + subject.name,
@@ -115,7 +116,8 @@ class WizardGenerateEvalSchedule(models.Model):
                                 ('subject_id', '=', subject.id)])
                             if len(object_exist) > 0:
                                 for obj in object_exist:
-                                    obj.unlink()
+                                    if not self.env['op.evaluation.to.faculties'].search([('evaluation_schedule_id', '=', obj.id)]):
+                                        obj.unlink()
                             for co in self.auxiliar_subject_generate_schedule_ids:
                                 if co.subject_id.id == subject.id:
                                     dict_create = {'name': config.name + '/' + subject.name + '/' + adm.name,
