@@ -93,7 +93,8 @@ class WizardMigrateMultiStudents(models.Model):
                                                                              'mobile': apl.mobile,
                                                                              'phone': apl.phone,
                                                                              'discount': apl.discount,
-                                                                             'discount_type': apl.discount_type
+                                                                             'discount_type': apl.discount_type,
+                                                                             'curp': apl.student_id.curp   
                                                                              })
                         else:
                             #  Excluir si el estudiante está archivado o en estado 'Baja definitiva'
@@ -120,7 +121,8 @@ class WizardMigrateMultiStudents(models.Model):
                                                                              'mobile': apl.student_id.mobile,
                                                                              'phone': apl.student_id.mobile,
                                                                              'discount': apl.discount,
-                                                                             'discount_type': apl.discount_type
+                                                                             'discount_type': apl.discount_type,
+                                                                             'curp': apl.student_id.curp
                                                                              })
                         if admission_apl.discount_type == 'Permanente' or admission_apl.discount == 0.00:
                             admission_apl.write({'state': 'admission'})
