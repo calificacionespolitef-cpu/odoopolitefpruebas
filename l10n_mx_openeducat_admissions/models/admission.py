@@ -33,7 +33,7 @@ class OpAdmission(models.Model):
     birth_state_id = fields.Many2one('res.country.state', string='Estado de nacimiento')
     birth_country_id = fields.Many2one('res.country', string='País de Nacimiento', default=lambda birth_country_id: 156)
     # birth_city_id = fields.Many2one('res.state.city', string='Ciudad de Nacimiento')
-    curp = fields.Char('CURP')
+    curp = fields.Char('CURP', required=True)
     discount_type = fields.Selection([('Permanente', 'Permanente'), ('Temporal', 'Temporal')])
     group_sie = fields.Selection([('A', 'A'), ('B', 'B'),
                                    ('C', 'C'), ('D', 'D'),
