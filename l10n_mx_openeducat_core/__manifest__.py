@@ -70,6 +70,9 @@
 
         # Controlador de portal estudiante
         'views/student_portal_template.xml',
+
+        # Wizard creditos pendientes
+        'wizard/credit_wizard_views.xml',
     ],
     'demo': [],
     'installable': True,
