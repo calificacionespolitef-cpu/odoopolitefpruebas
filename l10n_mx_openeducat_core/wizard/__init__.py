@@ -34,3 +34,4 @@ from . import student_send_mail_vouchers_wizard
 from . import students_other_payments_invoice_wizard
 from . import student_individual_boleta_report_wizard
 from . import application_late_interest_wizard
+from . import credit_wizard

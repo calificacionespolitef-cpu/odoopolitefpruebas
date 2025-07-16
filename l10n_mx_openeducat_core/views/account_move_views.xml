@@ -77,6 +77,7 @@
                             <field name="state_model_ids" readonly="1">
                                 <tree>
                                     <field name="state"/>
+                                    <field name="notes"/>
                                     <field name="student_id"/>
                                     <field name="date"/>
                                     <field name="reference"/>
