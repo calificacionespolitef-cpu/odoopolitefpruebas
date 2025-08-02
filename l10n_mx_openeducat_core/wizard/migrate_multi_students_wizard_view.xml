@@ -11,13 +11,17 @@
                         <field name="inscription_date"/>
                         <field name="since_academic_year_id"/>
                         <field name="until_academic_year_id"/>
+                        <field name="since_learning_levels_id"/>
+                        <field name="until_learning_levels_id"/>
                     </group>
                     <separator string="Specific Admissions Information" colspan="4"/>
                     <group>
                         <field name="multi_students_migrate_ids">
                             <tree string="Admissions Information" editable="bottom">
-                                <field name="since_learning_levels_id"/>
-                                <field name="until_learning_levels_id"/>
+                                <field name="since_learning_levels_id" invisible="1"/>
+                                <field name="since_admission_register_id" domain="[('learning_levels_id', '=', since_learning_levels_id)]"/>
+                                <field name="until_learning_levels_id" invisible="1"/>
+                                <field name="until_admission_register_id" domain="[('learning_levels_id', '=', until_learning_levels_id)]"/>
                             </tree>
                         </field>
                     </group>

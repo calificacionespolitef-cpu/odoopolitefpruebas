@@ -22,7 +22,7 @@
                                 <field name="until_letter"/>
                                 <field name="op_course_id"/>
                                 <field name="fees_term_id"/>
-                                <field name="product_id"/>
+                                <field name="product_id" readonly="1"/>
                             </tree>
                         </field>
                     </group>
