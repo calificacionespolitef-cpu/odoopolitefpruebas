@@ -20,6 +20,7 @@
 ###############################################################################
 
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 
 class WizardGenerateMultiAdmissions(models.Model):
@@ -95,3 +96,10 @@ class OpMultiGradeAdmission(models.Model):
     generate_multi_admissions_id = fields.Many2one('wizard.generate.multi.admissions')
 
 
+    @api.onchange('fees_term_id')
+    def _onchange_fees_term(self):
+        if self.fees_term_id:
+            if len(self.fees_term_id.product_id) > 0:
+                self.product_id = self.fees_term_id.product_id.id
+            else:
+                raise UserError(_('Debe seleccionar un Cargo Termino que este configurado con un valor valido para el precio del Curso'))
