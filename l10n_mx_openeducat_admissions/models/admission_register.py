@@ -35,6 +35,7 @@ class OpAdmissionRegister(models.Model):
     fees_term_id = fields.Many2one('op.fees.terms', 'Tazas de pago')
     learning_levels_id = fields.Many2one('op.learning.levels', string='Learning Level', required=True)
     op_admission_register_category_id = fields.Many2one('op.admission.register.category', string='Categoria')
+    diplomado_recursivo = fields.Boolean(string='Diplomado Recursivo')
 
     @api.onchange('academic_years_id')
     def _onchange_academic_years_id(self):

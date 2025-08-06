@@ -15,6 +15,7 @@
                 <xpath expr="//field[@name='course_id']" position="after">
                     <field name="fees_term_id" required="1"/>
                     <field name="learning_levels_id"/>
+                    <field name="diplomado_recursivo"/>
                 </xpath>
                 <field name="academic_years_id" position="attributes">
                     <attribute name="required">1</attribute>
