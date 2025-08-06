@@ -62,8 +62,8 @@ class WizardMigrateMultiStudents(models.Model):
                 ('academic_years_id', '=', self.since_academic_year_id.id)])
             for admis in adm.since_admission_register_id:
                 name_since_admission = admis.name.split('-')
-                name = adm.until_learning_levels_id.name + ' -' + name_since_admission[
-                    1] + '- ' + admis.course_id.parent_id.name + ' / ' + self.until_academic_year_id.name
+                # name = adm.until_learning_levels_id.name + ' -' + name_since_admission[
+                #     1] + '- ' + admis.course_id.parent_id.name + ' / ' + self.until_academic_year_id.name
                 until_admission_register = self.env['op.admission.register'].search([
                     ('id', '=', adm.until_admission_register_id.id)])
                 if len(until_admission_register) > 0:

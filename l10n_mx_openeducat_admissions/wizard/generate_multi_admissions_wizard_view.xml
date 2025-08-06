@@ -17,12 +17,12 @@
                     <group>
                         <field name="multi_grade_admission_ids">
                             <tree string="Admissions Information" editable="bottom">
-                                <field name="name"/>
+                                <field name="name" options="{'no_create': True}"/>
                                 <field name="since_letter"/>
                                 <field name="until_letter"/>
-                                <field name="op_course_id"/>
-                                <field name="fees_term_id"/>
-                                <field name="product_id" readonly="1"/>
+                                <field name="op_course_id" options="{'no_create': True}"/>
+                                <field name="fees_term_id" options="{'no_create': True}"/>
+                                <field name="product_id" options="{'no_create': True}"/>
                             </tree>
                         </field>
                     </group>
