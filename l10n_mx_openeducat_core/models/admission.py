@@ -63,40 +63,82 @@ class OpAdmission(models.Model):
             if record.fees_term_id.fees_terms in ['fixed_days', 'fixed_date']:
                 val = []
                 product_id = record.register_id.product_id.id
-                for line in record.fees_term_id.line_ids:
-                    no_days = line.due_days
-                    per_amount = line.value
-                    amount = round(((per_amount * record.fees) / 100), 0)
-                    dict_val = {
-                        'fees_line_id': line.id,
-                        'amount': amount,
-                        'fees_factor': per_amount,
-                        'product_id': product_id,
-                        'discount': record.discount or record.fees_term_id.discount,
-                        'state': 'draft',
-                        'course_id': record.course_id and record.course_id.id or False,
-                        'batch_id': record.batch_id and record.batch_id.id or False,
-                        'admission_register_id': record.register_id and record.register_id.id or False,
-                    }
-                    if line.due_date:
-                        date = line.due_date
-                        dict_val.update({
-                            'date': date
-                        })
-                    elif self.fees_start_date:
-                        date = self.fees_start_date + relativedelta(
-                            days=no_days)
-                        dict_val.update({
-                            'date': date,
-                        })
-                    else:
-                        date_now = (datetime.today() + relativedelta(
-                            days=no_days)).date()
-                        dict_val.update({
-                            'date': date_now,
-                        })
-                    if dict_val['date'] != '':
-                        val.append([0, False, dict_val])
+                if not record.register_id.diplomado_recursivo:
+                    for line in record.fees_term_id.line_ids:
+                        no_days = line.due_days
+                        per_amount = line.value
+                        amount = round(((per_amount * record.fees) / 100), 0)
+                        dict_val = {
+                            'fees_line_id': line.id,
+                            'amount': amount,
+                            'fees_factor': per_amount,
+                            'product_id': product_id,
+                            'discount': record.discount or record.fees_term_id.discount,
+                            'state': 'draft',
+                            'course_id': record.course_id and record.course_id.id or False,
+                            'batch_id': record.batch_id and record.batch_id.id or False,
+                            'admission_register_id': record.register_id and record.register_id.id or False,
+                        }
+                        if line.due_date:
+                            date = line.due_date
+                            dict_val.update({
+                                'date': date
+                            })
+                        elif self.fees_start_date:
+                            date = self.fees_start_date + relativedelta(
+                                days=no_days)
+                            dict_val.update({
+                                'date': date,
+                            })
+                        else:
+                            date_now = (datetime.today() + relativedelta(
+                                days=no_days)).date()
+                            dict_val.update({
+                                'date': date_now,
+                            })
+                        if dict_val['date'] != '':
+                            val.append([0, False, dict_val])
+                else:
+                    for line in record.fees_term_id.line_ids:
+                        no_days = line.due_days
+                        per_amount = line.value
+                        amount = round(((per_amount * record.fees) / 100), 0)
+                        dict_val = {
+                            'fees_line_id': line.id,
+                            'amount': amount,
+                            'fees_factor': per_amount,
+                            'product_id': product_id,
+                            'discount': record.discount or record.fees_term_id.discount,
+                            'state': 'draft',
+                            'course_id': record.course_id and record.course_id.id or False,
+                            'batch_id': record.batch_id and record.batch_id.id or False,
+                            'admission_register_id': record.register_id and record.register_id.id or False,
+                        }
+                        if line.due_date:
+                            date = line.due_date
+                            if date.day != 15:
+                                date = fields.Date().from_string(str(date.year) + '-' + str(date.month) + '-15')
+                            dict_val.update({
+                                'date': date
+                            })
+                        elif self.fees_start_date:
+                            date = self.fees_start_date + relativedelta(
+                                days=no_days)
+                            if date.day != 15:
+                                date = fields.Date().from_string(str(date.year) + '-' + str(date.month) + '-15')
+                            dict_val.update({
+                                'date': date,
+                            })
+                        else:
+                            date_now = (datetime.today() + relativedelta(
+                                days=no_days)).date()
+                            if date_now.day != 15:
+                                date_now = fields.Date().from_string(str(date_now.year) + '-' + str(date_now.month) + '-15')
+                            dict_val.update({
+                                'date': date_now,
+                            })
+                        if dict_val['date'] != '':
+                            val.append([0, False, dict_val])
                 
                 record.student_id.write({
                     'fees_detail_ids': val

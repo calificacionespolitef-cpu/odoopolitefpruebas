@@ -95,7 +95,6 @@ class OpMultiGradeAdmission(models.Model):
     product_id = fields.Many2one('product.product', string='Course Price')
     generate_multi_admissions_id = fields.Many2one('wizard.generate.multi.admissions')
 
-
     @api.onchange('fees_term_id')
     def _onchange_fees_term(self):
         if self.fees_term_id:
