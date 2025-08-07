@@ -29,15 +29,11 @@ class WizardGenerateEvalSchedule(models.Model):
     evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Evaluation type', required=True)
     evaluation_type_name = fields.Char(string='Evaluation type name')
     course_id = fields.Many2one('op.course', string='Course')
-    # learning_level_id = fields.Many2one('op.learning.levels', string='Learning level', required=True)
     academic_year_id = fields.Many2one('op.academic.year', string='Academic year', required=True)
     auxiliar_generate_schedule_ids = fields.One2many('auxiliar.generate.schedule', 'wizard_generate_eval_schedule_id',
                                                      string='Configurations')
     auxiliar_subject_generate_schedule_ids = fields.One2many('auxiliar.subject.generate.schedule', 'wizard_generate_eval_schedule_id',
                                                      string='Configurations')
-    # test_date = fields.Date(string='Test Date', required=True)
-    # correction_date = fields.Date(string='Correction Date', required=True)
-    # extra_date = fields.Date(string='Extra Date', required=True)
 
     @api.onchange('evaluation_type_id', 'academic_year_id')
     def _onchange_evaluation_type_id(self):
@@ -65,16 +61,24 @@ class WizardGenerateEvalSchedule(models.Model):
         self.evaluation_type_name = self.evaluation_type_id.name
 
     def do_eval_schedule(self):
-        # Here we put the function that create different evaluation schedule by criteria in wizard
-        # Buscar todas las admisiones que coincidan con los criterios del wizard
+        # LÓGICA MODIFICADA
+        # Antes de crear los nuevos schedules, desactivamos la bandera de los anteriores
+        # que pertenecen al mismo año académico y tipo de evaluación.
+        schedules_to_deactivate = self.env['op.evaluation.schedule'].search([
+            ('academic_year_id', '=', self.academic_year_id.id),
+            ('evaluation_type_id', '=', self.evaluation_type_id.id),
+        ])
+        if schedules_to_deactivate:
+            schedules_to_deactivate.write({'is_latest': False})
+
+        # Lógica original para crear los nuevos schedules
         for config in self.evaluation_type_id.evaluation_configuration_ids:
             if config.get_evaluation_type != 'Modular':
                 admissions = self.env['op.admission.register'].search([
                     ('academic_years_id', '=', self.academic_year_id.id)])
                 for adm in admissions:
-                    if adm.learning_levels_id.evaluation_type_id.id == self.evaluation_type_id.id:                  # Buscar las asignaturas del curso correspondiente a la admision
+                    if adm.learning_levels_id.evaluation_type_id.id == self.evaluation_type_id.id:
                         for subject in adm.course_id.subject_ids:
-                            # Buscar en la configuracion si se entra valor o se promedia
                             object_exist = self.env['op.evaluation.schedule'].search([
                                         ('name', '=', config.name + '/' + subject.name),
                                         ('evaluation_type_id', '=', self.evaluation_type_id.id),
@@ -96,18 +100,16 @@ class WizardGenerateEvalSchedule(models.Model):
                                                    'subject_id': subject.id,
                                                    'test_date': co.test_date,
                                                    'correction_date': co.correction_date,
-                                                   'extra_date': co.extra_date}
+                                                   'extra_date': co.extra_date,
+                                                   'is_latest': True} # Se activa la bandera en los nuevos
                                     self.env['op.evaluation.schedule'].create(dict_create)
             else:
                 admissions = self.env['op.admission.register'].search([
                     ('academic_years_id', '=', self.academic_year_id.id),
-                    # ('learning_levels_id', '=', self.learning_level_id.id),
                     ('course_id', '=', self.course_id.id)])
                 for adm in admissions:
                     if adm.learning_levels_id.evaluation_type_id.id == self.evaluation_type_id.id:
-                        # Buscar las asignaturas del curso correspondiente a la admision
                         for subject in adm.course_id.subject_ids:
-                            # Buscar en la configuracion si se entra valor o se promedia
                             object_exist = self.env['op.evaluation.schedule'].search([
                                 ('name', '=', config.name + '/' + subject.name),
                                 ('academic_year_id', '=', self.academic_year_id.id),
@@ -128,7 +130,8 @@ class WizardGenerateEvalSchedule(models.Model):
                                                    'subject_id': subject.id,
                                                    'test_date': co.test_date,
                                                    'correction_date': co.correction_date,
-                                                   'extra_date': co.extra_date}
+                                                   'extra_date': co.extra_date,
+                                                   'is_latest': True} # Se activa la bandera en los nuevos
                                     self.env['op.evaluation.schedule'].create(dict_create)
 
         return True
@@ -152,7 +155,3 @@ class AuxiliarSubjectGenerateSchedule(models.Model):
     correction_date = fields.Date(string='Correction Date')
     extra_date = fields.Date(string='Extra Date')
     wizard_generate_eval_schedule_id = fields.Many2one('wizard.generate.eval.schedule')
-
-
-
-
