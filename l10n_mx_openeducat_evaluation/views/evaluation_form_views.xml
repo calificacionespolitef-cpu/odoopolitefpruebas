@@ -1,12 +1,11 @@
 <odoo>
     <data>
-
+        <!-- Se mantiene el resto de tus vistas -->
         <record model="ir.ui.view" id="openeducat_evaluation_view_form_inherited">
             <field name="name">openeducat_evaluation list_inherited</field>
             <field name="model">op.evaluation</field>
             <field name="inherit_id" ref="openeducat_evaluation.openeducat_evaluation_view_form"/>
             <field name="arch" type="xml">
-                <!--Hide Buttons-->
                 <xpath expr="//form" position="replace">
                     <form>
                         <sheet>
@@ -32,36 +31,6 @@
                         </sheet>
                     </form>
                 </xpath>
-<!--                <xpath expr="//header" position="attributes">-->
-<!--                    <attributes name="invisible">1</attributes>-->
-<!--                </xpath>-->
-                <!--Hide Fields-->
-<!--                <xpath expr="//field[@name='type']" position="attributes">-->
-<!--                    <attribute name="invisible">1</attribute>-->
-<!--                </xpath>-->
-<!--                <xpath expr="//field[@name='type']" position="after">-->
-<!--                    <field name="student_id"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="//field[@name='batch_id']" position="attributes">-->
-<!--                    <attribute name="invisible">1</attribute>-->
-<!--                </xpath>-->
-<!--                <xpath expr="//notebook/page[@name='eval_lines']" position="before">-->
-<!--                    <page name="op_subject_evaluation" string="Student Evaluations by Subjects">-->
-<!--                                <field name="op_subject_evaluation_ids" colspan="4" nolabel="1">-->
-<!--                                    <tree string="Evaluations by subjects" editable="bottom">-->
-<!--                                        <field name="subject_id"/>-->
-<!--                                        <field name="evaluation"/>-->
-<!--                                        <field name="extra"/>-->
-<!--                                    </tree>-->
-<!--                                </field>-->
-<!--                            </page>-->
-<!--                </xpath>-->
-<!--                <xpath expr="//notebook/page[@name='eval_lines']" position="attributes">-->
-<!--                    <attribute name="invisible">1</attribute>-->
-<!--                </xpath>-->
-<!--                <xpath expr="//notebook/page[@name='subject_eval_lines']" position="attributes">-->
-<!--                    <attribute name="invisible">1</attribute>-->
-<!--                </xpath>-->
             </field>
         </record>
 
@@ -184,12 +153,13 @@
                     <field name="evaluation_type_id"/>
                     <field name="academic_year_id"/>
                     <field name="learning_level_id"/>
-<!--                    <field name="admission_register_id"/>-->
                     <field name="course_id"/>
                     <field name="subject_id"/>
                     <field name="test_date"/>
                     <field name="correction_date"/>
                     <field name="extra_date"/>
+                    <!-- Campo de bandera añadido para depuración (puede ser invisible) -->
+                    <field name="is_latest"/>
                 </tree>
             </field>
         </record>
@@ -206,7 +176,6 @@
                             <field name="academic_year_id"/>
                             <field name="learning_level_id"/>
                             <field name="course_id"/>
-<!--                            <field name="admission_register_id"/>-->
                         </group>
                         <group colspan="2">
                             <field name="subject_id"/>
@@ -228,7 +197,6 @@
                     <field name="name"/>
                     <field name="academic_year_id"/>
                     <field name="learning_level_id"/>
-<!--                    <field name="admission_register_id"/>-->
                     <field name="course_id"/>
                     <field name="subject_id"/>
                     <field name="test_date"/>
@@ -242,8 +210,6 @@
                                 domain="[]" context="{'group_by':'learning_level_id'}"/>
                          <filter string="Course" name="group_by_course_id"
                                 domain="[]" context="{'group_by':'course_id'}"/>
-<!--                        <filter string="Admission" name="group_by_admission_register_id"-->
-<!--                                domain="[]" context="{'group_by':'admission_register_id'}"/>-->
                         <filter string="Subject" name="group_by_subject_id"
                                 domain="[]" context="{'group_by':'subject_id'}"/>
                         <filter string="Test date" name="group_by_test_date"
@@ -272,8 +238,7 @@
                   action="op_evaluation_schedule_action_window"
         />
 
-
-        <!-- Evaluation to Faculties-->
+        <!-- Vistas para op.evaluation.to.faculties -->
         <record id="view_op_evaluation_to_faculties_tree" model="ir.ui.view">
             <field name="name">op.evaluation.to.faculties.tree</field>
             <field name="model">op.evaluation.to.faculties</field>
@@ -357,10 +322,15 @@
             </field>
         </record>
 
+        <!-- =================================================================== -->
+        <!--      ACCIÓN Y MENÚ PARA PROFESORES (VISTA FILTRADA)                 -->
+        <!-- =================================================================== -->
         <record model="ir.actions.act_window" id="op_evaluation_to_faculties_action_window">
             <field name="name">Faculties Evaluation</field>
             <field name="res_model">op.evaluation.to.faculties</field>
             <field name="view_mode">tree,form</field>
+            <!-- DOMINIO AÑADIDO: Filtra para mostrar solo los schedules con la bandera activa -->
+            <field name="domain">[('evaluation_schedule_id.is_latest', '=', True)]</field>
         </record>
 
         <menuitem id="menu_op_evaluation_to_faculties" name="Faculties Evaluation"
@@ -370,6 +340,24 @@
                   sequence="2"
         />
 
+        <!-- =================================================================== -->
+        <!--      NUEVA ACCIÓN Y MENÚ PARA ADMINISTRADORES (VISTA COMPLETA)      -->
+        <!-- =================================================================== -->
+        <record model="ir.actions.act_window" id="op_evaluation_to_faculties_action_window_admin">
+            <field name="name">All Faculties Evaluations</field>
+            <field name="res_model">op.evaluation.to.faculties</field>
+            <field name="view_mode">tree,form</field>
+            <!-- Sin dominio para mostrar todos los registros -->
+            <field name="domain">[]</field>
+        </record>
+
+        <menuitem id="menu_op_evaluation_to_faculties_admin"
+                  name="All Faculties Evaluations"
+                  parent="openeducat_evaluation.menu_op_evaluation_root"
+                  action="op_evaluation_to_faculties_action_window_admin"
+                  groups="openeducat_core.group_op_back_office_admin,openeducat_core.group_op_back_office"
+                  sequence="3"
+        />
 
         <record id="view_op_subject_form_inherit" model="ir.ui.view">
             <field name="name">op.subject.form.inherit</field>
@@ -379,25 +367,6 @@
                 <field name="name" position="after">
                     <field name="abreviatura"/>
                 </field>
-<!--                <form string="Subject">-->
-<!--                    <sheet>-->
-<!--                        <field name="active" invisible="1"/>-->
-<!--                        <widget name="web_ribbon" title="Archived" bg_color="bg-danger"-->
-<!--                                attrs="{'invisible': [('active', '=', True)]}"/>-->
-<!--                        <group col="4">-->
-<!--                            <field name="name"/>-->
-<!--                            <field name="code"/>-->
-<!--                            <field name="type"/>-->
-<!--                            <field name="subject_type"/>-->
-<!--                            <field name="grade_weightage"/>-->
-<!--                            <field name="department_id" groups="openeducat_core.group_multi_department"/>-->
-<!--                        </group>-->
-<!--                    </sheet>-->
-<!--                    <div class="oe_chatter">-->
-<!--                        <field name="message_follower_ids" widget="mail_followers" groups="base.group_user"/>-->
-<!--                        <field name="message_ids" widget="mail_thread"/>-->
-<!--                    </div>-->
-<!--                </form>-->
             </field>
         </record>
     </data>
