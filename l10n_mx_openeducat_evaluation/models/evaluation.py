@@ -31,13 +31,14 @@ class OpenducatEvaluationSchedule(models.Model):
     academic_year_id = fields.Many2one('op.academic.year', string='Academic Year')
     learning_level_id = fields.Many2one('op.learning.levels', string='Learning level')
     course_id = fields.Many2one('op.course', string='Course')
-    # admission_register_id = fields.Many2one('op.admission.register', string='Admission')
     subject_id = fields.Many2one('op.subject', string='Subject')
     test_date = fields.Date(string='Test date')
     correction_date = fields.Date(string='Correction date')
     evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Evaluation type', required=True)
     extra_date = fields.Date(string='Extra date')
     op_eval_to_fac_id = fields.Many2one('op.evaluation.to.faculties')
+    # NUEVA BANDERA: Este campo controlará qué parcial es el más reciente.
+    is_latest = fields.Boolean(string='Is Latest', default=False, copy=False)
 
 
 class OpeneducatSubjectEvaluations(models.Model):
@@ -255,103 +256,6 @@ class OpEvaluationToFaculties(models.Model):
                         if calificacion.subject_id.id == self.subject_id.id:
                             calificacion.write({'evaluation': student.grade})
         return value
-
-    @api.model
-    def search(self, args, offset=0, limit=None, order=None, count=False):
-        """
-        MODIFICACIÓN: Este método ha sido sobreescrito para mostrar solo la evaluación más reciente
-        para cada combinación de profesor, grupo y materia.
-        La lógica ahora se basa en Python para mayor robustez y claridad.
-        """
-        # Se usa un flag en el contexto para evitar llamadas recursivas infinitas.
-        if self.env.context.get('from_search_override'):
-            return super(OpEvaluationToFaculties, self).search(args, offset, limit, order, count)
-
-        # Aplica la regla de seguridad para usuarios que no son administradores.
-        if not self.env.user.has_group('openeducat_core.group_op_back_office_admin') and not self.env.user.has_group('openeducat_core.group_op_back_office'):
-            args.append(('faculty_id', '=', self._default_faculty().id))
-
-        # 1. Obtiene todos los registros que coinciden con el dominio de búsqueda original.
-        all_records = self.with_context(from_search_override=True).search(args)
-        if not all_records:
-            return self.browse()
-
-        # 2. Agrupa los registros por la clave única (profesor, grupo, materia).
-        grouped_records = {}
-        for record in all_records:
-            key = (record.faculty_id.id, record.admission_register_id.id, record.subject_id.id)
-            if key not in grouped_records:
-                grouped_records[key] = self.env['op.evaluation.to.faculties']
-            grouped_records[key] |= record
-
-        # 3. Para cada grupo, encuentra el registro más reciente según la jerarquía.
-        latest_ids = []
-        
-        # Define el orden de prioridad de los tipos de evaluación.
-        eval_order = [
-            'CALIFICACION FINAL',
-            'PARCIAL 3',
-            'PARCIAL 2',
-            'PARCIAL 1'
-        ]
-
-        for key, records_in_group in grouped_records.items():
-            best_record = None
-            found = False
-            # Itera a través del orden de prioridad.
-            for eval_type in eval_order:
-                # Filtra los registros que comienzan con el tipo de evaluación actual.
-                matching_records = records_in_group.filtered(
-                    lambda r: (r.evaluation_schedule_id.name or '').strip().upper().startswith(eval_type)
-                )
-                if matching_records:
-                    # Si se encuentran coincidencias, se ordenan por fecha e ID para obtener la más reciente.
-                    best_record = matching_records.sorted(
-                        key=lambda r: (r.evaluation_schedule_id.test_date or date.min, r.id),
-                        reverse=True
-                    )[0]
-                    latest_ids.append(best_record.id)
-                    found = True
-                    break  # Se encontró el mejor registro para este grupo, pasar al siguiente.
-            
-            # Si no se encontró ningún registro con los tipos priorizados, se elige el más reciente por fecha.
-            if not found and records_in_group:
-                best_record = records_in_group.sorted(
-                    key=lambda r: (r.evaluation_schedule_id.test_date or date.min, r.id),
-                    reverse=True
-                )[0]
-                latest_ids.append(best_record.id)
-
-        # Si solo se necesita contar los registros, devuelve la cantidad.
-        if count:
-            return len(latest_ids)
-
-        # 4. Finalmente, realiza una búsqueda sobre los IDs resultantes, respetando la paginación y el orden.
-        final_domain = [('id', 'in', latest_ids)]
-        return super(OpEvaluationToFaculties, self).search(final_domain, offset, limit, order, count=False)
-
-
-    def read(self, fields=None, load='_classic_read'):
-        res = super(OpEvaluationToFaculties, self).read(fields, load)
-        for record in self:
-            record.load_missing_students()
-        return res    
-
-    @api.model
-    def load_missing_students(self):
-        for record in self:
-            existing_student_ids = record.student_grades_ids.mapped('student_id.id')
-            students = sorted(record.admission_register_id.admission_ids, key=lambda s: s.student_id.name or '')
-            new_vals = []
-
-            for student in students:
-                if student.student_id.state in ['Al corriente', 'Baja temporal'] and student.student_id.id not in existing_student_ids:
-                    new_vals.append((0, 0, {
-                        'student_id': student.student_id.id,'grade': 0.0}))
-
-            if new_vals:
-                record.student_grades_ids = [(4, sg.id) for sg in record.student_grades_ids] + new_vals
-
 
 class OpStudentGrades(models.Model):
     _name = 'op.student.grades'

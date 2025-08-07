@@ -1,0 +1,373 @@
+<odoo>
+    <data>
+        <!-- Se mantiene el resto de tus vistas -->
+        <record model="ir.ui.view" id="openeducat_evaluation_view_form_inherited">
+            <field name="name">openeducat_evaluation list_inherited</field>
+            <field name="model">op.evaluation</field>
+            <field name="inherit_id" ref="openeducat_evaluation.openeducat_evaluation_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form" position="replace">
+                    <form>
+                        <sheet>
+                            <group colspan="2" col="2">
+                            <field name="name"/>
+                            <field name="student_id"/>
+                            <field name="course_id"/>
+                            <field name="academic_year_id"/>
+                            <field name="faculty_id"/>
+                            <field name="admission_register_ids" widget="many2many_tags"/>
+                            <notebook name="eval_lines" colspan="2">
+                                <page name="op_subject_evaluation" string="Student Evaluations by Subjects">
+                                    <field name="op_subject_evaluation_ids" colspan="2" nolabel="1">
+                                        <tree string="Evaluations by subjects" editable="bottom">
+                                            <field name="subject_id"/>
+                                            <field name="evaluation"/>
+                                            <field name="extra"/>
+                                        </tree>
+                                    </field>
+                                </page>
+                            </notebook>
+                        </group>
+                        </sheet>
+                    </form>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_openeducat_evaluation_configuration_tree" model="ir.ui.view">
+            <field name="name">openeducat.evaluation.configuration.tree</field>
+            <field name="model">openeducat.evaluation.configuration</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <tree string="Evaluation Configuration">
+                    <field name="name"/>
+                    <field name="get_evaluation_type"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_openeducat_evaluation_configuration_form" model="ir.ui.view">
+            <field name="name">openeducat.evaluation.configuration.form</field>
+            <field name="model">openeducat.evaluation.configuration</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Evaluation Configuration">
+                    <sheet>
+                        <field name="active"/>
+                        <group>
+                            <field name="name"/>
+                            <field name="get_evaluation_type"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_openeducat_evaluation_configuration_search" model="ir.ui.view">
+            <field name="name">openeducat.evaluation.configuration.search</field>
+            <field name="model">openeducat.evaluation.configuration</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <search string="Evaluation Configuration">
+                    <field name="name"/>
+                    <field name="get_evaluation_type"/>
+                    <newline/>
+                    <group expand="0" string="Group By...">
+                        <filter string="Evaluation Type" name="group_by_evaluation_type"
+                                domain="[]" context="{'group_by':'get_evaluation_type'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="openeducat_evaluation_configuration_action_window">
+            <field name="name">Evaluation Configuration</field>
+            <field name="res_model">openeducat.evaluation.configuration</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <record id="view_openeducat_evaluation_type_tree" model="ir.ui.view">
+            <field name="name">openeducat.evaluation.type.tree</field>
+            <field name="model">openeducat.evaluation.type</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <tree string="Evaluation Type">
+                    <field name="name"/>
+                    <field name="evaluation_configuration_ids"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_openeducat_evaluation_type_form" model="ir.ui.view">
+            <field name="name">openeducat.evaluation.type.form</field>
+            <field name="model">openeducat.evaluation.type</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Evaluation Type">
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                            <field name="evaluation_configuration_ids">
+                                <tree editable="bottom">
+                                    <field name="active"/>
+                                    <field name="name"/>
+                                    <field name="get_evaluation_type"/>
+                                </tree>
+                            </field>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_openeducat_evaluation_type_search" model="ir.ui.view">
+            <field name="name">openeducat.evaluation.type.search</field>
+            <field name="model">openeducat.evaluation.type</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <search string="Evaluation Type">
+                    <field name="name"/>
+                </search>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="openeducat_evaluation_type_action_window">
+            <field name="name">Evaluation Type</field>
+            <field name="res_model">openeducat.evaluation.type</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem id="menu_openeducat_evaluation_type" name="Evaluation Type"
+                  parent="openeducat_evaluation.menu_op_evaluation_configuration" sequence="10"
+                  action="openeducat_evaluation_type_action_window"
+        />
+
+        <!-- Evaluation Schedule-->
+        <record id="view_op_evaluation_schedule_tree" model="ir.ui.view">
+            <field name="name">op.evaluation.schedule.tree</field>
+            <field name="model">op.evaluation.schedule</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <tree string="Evaluation Schedule" editable="bottom">
+                    <field name="name"/>
+                    <field name="evaluation_type_id"/>
+                    <field name="academic_year_id"/>
+                    <field name="learning_level_id"/>
+                    <field name="course_id"/>
+                    <field name="subject_id"/>
+                    <field name="test_date"/>
+                    <field name="correction_date"/>
+                    <field name="extra_date"/>
+                    <!-- Campo de bandera añadido para depuración (puede ser invisible) -->
+                    <field name="is_latest"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_op_evaluation_schedule_form" model="ir.ui.view">
+            <field name="name">op.evaluation.schedule.form</field>
+            <field name="model">op.evaluation.schedule</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Evaluation Schedule">
+                    <sheet>
+                        <group colspan="2">
+                            <field name="name"/>
+                            <field name="academic_year_id"/>
+                            <field name="learning_level_id"/>
+                            <field name="course_id"/>
+                        </group>
+                        <group colspan="2">
+                            <field name="subject_id"/>
+                            <field name="test_date"/>
+                            <field name="correction_date"/>
+                            <field name="extra_date"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_op_evaluation_schedule_search" model="ir.ui.view">
+            <field name="name">op.evaluation.schedule.search</field>
+            <field name="model">op.evaluation.schedule</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <search string="Evaluation Schedule">
+                    <field name="name"/>
+                    <field name="academic_year_id"/>
+                    <field name="learning_level_id"/>
+                    <field name="course_id"/>
+                    <field name="subject_id"/>
+                    <field name="test_date"/>
+                    <field name="correction_date"/>
+                    <field name="extra_date"/>
+                    <newline/>
+                    <group expand="0" string="Group By...">
+                        <filter string="Academic year" name="group_by_academic_year_id"
+                                domain="[]" context="{'group_by':'academic_year_id'}"/>
+                        <filter string="Learning level" name="group_by_learning_level_id"
+                                domain="[]" context="{'group_by':'learning_level_id'}"/>
+                         <filter string="Course" name="group_by_course_id"
+                                domain="[]" context="{'group_by':'course_id'}"/>
+                        <filter string="Subject" name="group_by_subject_id"
+                                domain="[]" context="{'group_by':'subject_id'}"/>
+                        <filter string="Test date" name="group_by_test_date"
+                                domain="[]" context="{'group_by':'test_date'}"/>
+                        <filter string="Correction date" name="group_by_correction_date"
+                                domain="[]" context="{'group_by':'correction_date'}"/>
+                        <filter string="Extra date" name="group_by_extra_date"
+                                domain="[]" context="{'group_by':'extra_date'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record model="ir.actions.act_window" id="op_evaluation_schedule_action_window">
+            <field name="name">Evaluation Schedule</field>
+            <field name="res_model">op.evaluation.schedule</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem id="menu_op_evaluation_schedule" name="Evaluation Schedule"
+                  parent="openeducat_evaluation.menu_op_evaluation_root" sequence="10"
+        />
+
+        <menuitem id="menu_op_evaluation_schedule_access" name="Evaluation Schedule"
+                  parent="menu_op_evaluation_schedule" sequence="10"
+                  action="op_evaluation_schedule_action_window"
+        />
+
+        <!-- Vistas para op.evaluation.to.faculties -->
+        <record id="view_op_evaluation_to_faculties_tree" model="ir.ui.view">
+            <field name="name">op.evaluation.to.faculties.tree</field>
+            <field name="model">op.evaluation.to.faculties</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <tree string="Evaluation">
+                    <field name="faculty_id"/>
+                    <field name="academic_year_id"/>
+                    <field name="admission_register_id"/>
+                    <field name="subject_id"/>
+                    <field name="evaluation_schedule_id"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_op_evaluation_to_faculties_form" model="ir.ui.view">
+            <field name="name">op.evaluation.to.faculties.form</field>
+            <field name="model">op.evaluation.to.faculties</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Evaluation">
+                    <sheet>
+                        <field name="state" invisible="1"/>
+                        <widget name="web_ribbon" title="Fuera Fecha" bg_color="bg-danger"
+                                    attrs="{'invisible': [('state', '=', 'En Fecha')]}"/>
+                        <widget name="web_ribbon" title="En Fecha"
+                                    attrs="{'invisible': [('state', '!=', 'En Fecha')]}"/>
+                        <group>
+                            <field name="faculty_id"/>
+                            <field name="academic_year_id"/>
+                            <field name="admission_register_ids" invisible="1"/>
+                            <field name="admission_register_id"
+                                   domain="[('id','in',admission_register_ids)]"/>
+                            <field name="subject_ids" invisible="1"/>
+                            <field name="subject_id"
+                                   domain="[('id','in',subject_ids)]"/>
+                            <field name="evaluation_schedule_ids" invisible="1"/>
+                            <field name="evaluation_schedule_id"
+                                   domain="[('subject_id','=',subject_id)]"/>
+                        </group>
+                        <group>
+                            <notebook>
+                                <page name="student_grades" string="Students Grades">
+                                    <field name="student_grades_ids" options="{'no_open': True}">
+                                        <tree editable="bottom" decoration-success="grade &gt; 0">
+                                            <field name="student_id" options="{'no_open': True, 'no_create': True, 'no_edit': True}"/>
+				            <field name="state"/>		
+                                            <field name="grade"/>                                            
+                                        </tree>
+                                    </field>
+                                </page>
+                            </notebook>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_op_evaluation_to_faculties_search" model="ir.ui.view">
+            <field name="name">op.evaluation.to.faculties.search</field>
+            <field name="model">op.evaluation.to.faculties</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <search string="Evaluation">
+                    <field name="academic_year_id"/>
+                    <field name="admission_register_id"/>
+                    <field name="subject_id"/>
+                    <field name="evaluation_schedule_id"/>
+                    <newline/>
+                    <group expand="0" string="Group By...">
+                        <filter string="Academic year" name="group_by_academic_year_id"
+                                domain="[]" context="{'group_by':'academic_year_id'}"/>
+                        <filter string="Admission" name="group_by_admission_register_id"
+                                domain="[]" context="{'group_by':'admission_register_id'}"/>
+                        <filter string="Subject" name="group_by_subject_id"
+                                domain="[]" context="{'group_by':'subject_id'}"/>
+                        <filter string="Evaluation Schedule" name="group_by_evaluation_schedule_id"
+                                domain="[]" context="{'group_by':'evaluation_schedule_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- =================================================================== -->
+        <!--      ACCIÓN Y MENÚ PARA PROFESORES (VISTA FILTRADA)                 -->
+        <!-- =================================================================== -->
+        <record model="ir.actions.act_window" id="op_evaluation_to_faculties_action_window">
+            <field name="name">Faculties Evaluation</field>
+            <field name="res_model">op.evaluation.to.faculties</field>
+            <field name="view_mode">tree,form</field>
+            <!-- DOMINIO AÑADIDO: Filtra para mostrar solo los schedules con la bandera activa -->
+            <field name="domain">[('evaluation_schedule_id.is_latest', '=', True)]</field>
+        </record>
+
+        <menuitem id="menu_op_evaluation_to_faculties" name="Faculties Evaluation"
+                  parent="openeducat_evaluation.menu_op_evaluation_root"
+                  action="op_evaluation_to_faculties_action_window"
+                  groups="openeducat_core.group_op_faculty"
+                  sequence="2"
+        />
+
+        <!-- =================================================================== -->
+        <!--      NUEVA ACCIÓN Y MENÚ PARA ADMINISTRADORES (VISTA COMPLETA)      -->
+        <!-- =================================================================== -->
+        <record model="ir.actions.act_window" id="op_evaluation_to_faculties_action_window_admin">
+            <field name="name">All Faculties Evaluations</field>
+            <field name="res_model">op.evaluation.to.faculties</field>
+            <field name="view_mode">tree,form</field>
+            <!-- Sin dominio para mostrar todos los registros -->
+            <field name="domain">[]</field>
+        </record>
+
+        <menuitem id="menu_op_evaluation_to_faculties_admin"
+                  name="All Faculties Evaluations"
+                  parent="openeducat_evaluation.menu_op_evaluation_root"
+                  action="op_evaluation_to_faculties_action_window_admin"
+                  groups="openeducat_core.group_op_back_office_admin,openeducat_core.group_op_back_office"
+                  sequence="3"
+        />
+
+        <record id="view_op_subject_form_inherit" model="ir.ui.view">
+            <field name="name">op.subject.form.inherit</field>
+            <field name="model">op.subject</field>
+            <field name="inherit_id" ref="openeducat_core.view_op_subject_form"/>
+            <field name="arch" type="xml">
+                <field name="name" position="after">
+                    <field name="abreviatura"/>
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>
