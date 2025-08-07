@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+from datetime import date
 from odoo import models, fields, api, _
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -65,57 +66,6 @@ class OpeneducatEvaluation(models.Model):
         else:
             vals_list['description'] = 'A mano'
         evaluation = super(OpeneducatEvaluation, self).create(vals_list)
-        # Check at Home
-        # mail_server_id = self.env['ir.mail.server'].search([], limit=1)
-        # for subject in evaluation.op_subject_evaluation_ids:
-        #     if not subject.sent:
-        #         mail_values = {
-        #             'email_from': self.env.user.mail,
-        #             'reply_to': self.env.user.mail,
-        #             'email_to': self.student_id.email,
-        #             'subject': 'Registro de Notas',
-        #             'body_html': '<p>Se ha registrado una nota correspondiente a la asignatura %s, el registro es de %s.</p>' % (subject.subject_id.name, subject.evaluation),
-        #             'notification': True,
-        #             'auto_delete': True,
-        #             'mail_server_id': mail_server_id.id,
-        #         }
-        #         mail = self.env['mail.mail'].sudo().create(mail_values)
-        #         mail.send()
-        #         subject.sent = True
-        # # Crear los archivos analogos en la evaluacion para profesores.
-        # existe_eval_profesor = self.env['op.evaluation.to.faculties'].search([
-        #     ('faculty_id', '=', evaluation.faculty_id.id),
-        #     ('academic_year_id', '=', evaluation.academic_year_id.id),
-        #     ('admission_register_id', 'in', evaluation.admission_register_ids._ids)])
-        # if len(existe_eval_profesor) > 0:
-        #     # Comprobar que coincida la asignatura, para realizar las modificaciones
-        #     for eva in evaluation.op_subject_evaluation_ids:
-        #         for x in existe_eval_profesor:
-        #             for s in x.student_grades_ids:
-        #                 if x.subject_id.id == eva.subject_id.id and evaluation.student_id.id == s.student_id.id:
-        #                     s.grade = eva.evaluation
-        # else:
-        #     # Crear student_grades para agregar
-        #     student_grade_array = []
-        #     subject = ''
-        #     for eva in evaluation.op_subject_evaluation_ids:
-        #         student_grade = self.env['op.student.grades'].create({'student_id': evaluation.student_id.id,
-        #                                                               'grade': eva.evaluation})
-        #         subject = eva.subject_id.id
-        #         student_grade_array.append(student_grade.id)
-        #     # Buscar schedule
-        #     schedule = self.env['op.evaluation.schedule'].search([
-        #         ('academic_year_id', '=', evaluation.academic_year_id.id),
-        #         ('course_id', '=', evaluation.course_id.id),
-        #         ('subject_id', '=', subject)])
-        #     # Crear objeto profesor
-        #     self.env['op.evaluation.to.faculties'].create({'faculty_id': evaluation.faculty_id.id,
-        #                                                    'academic_year_id': evaluation.academic_year_id.id,
-        #                                                    'admission_register_id': evaluation.admission_register_ids.id,
-        #                                                    'subject_id': subject,
-        #                                                    'evaluation_schedule_id': False,
-        #                                                    'student_grades_ids': [(6, False, student_grade_array)]})
-
         return evaluation
 
 
@@ -135,8 +85,6 @@ class OpEvaluationToFaculties(models.Model):
             faculty = self.env['op.faculty'].search([('emp_id', '=', employee.id)])
         return faculty
 
-    
-
     faculty_id = fields.Many2one('op.faculty', string='Faculty', required=True,
                                  default=lambda self: self._default_faculty())
     academic_year_id = fields.Many2one('op.academic.year', string='Academic Year', required=True)
@@ -155,13 +103,11 @@ class OpEvaluationToFaculties(models.Model):
         ('_unique_admission_subject', 'unique (admission_register_id, subject_id, faculty_id, evaluation_schedule_id)',
          "No puede duplicar una Evaluacion ya registrada por usted mismo"),
     ]
-    
-    
 
     @api.onchange('admission_register_id')
     def _onchange_admission_register_id(self):
         if self.student_grades_ids:
-            return  # Evita borrar si ya hay estudiantes
+            return
 
         valores = []
         if self.admission_register_id:
@@ -170,7 +116,6 @@ class OpEvaluationToFaculties(models.Model):
                 if student.student_id.state in ['Al corriente', 'Baja temporal']:
                     valores.append((0, 0, {'student_id': student.student_id.id,'grade': 0.0}))
 
-                                             
         self.student_grades_ids = valores
 
     @api.depends('admission_register_id')
@@ -180,7 +125,6 @@ class OpEvaluationToFaculties(models.Model):
             admission_auth = self.env['op.registry.faculties.subjects'].search([
                 ('op_admission_register_id', '=', self.admission_register_id.id)])
             for adm in self.admission_register_id.course_id.subject_ids:
-                # Buscar si ya existe el registro de admision con esa asignatura
                 duplicate = self.env['op.evaluation.to.faculties'].search([
                     ('admission_register_id', '=', self.admission_register_id.id),
                     ('subject_id', '=', adm.id),
@@ -215,14 +159,12 @@ class OpEvaluationToFaculties(models.Model):
     @api.onchange('academic_year_id', 'faculty_id')
     def _onchange_academic_year_faculty(self):
         if self.academic_year_id and self.faculty_id:
-            # Buscar los registros de admisión asociados al año académico seleccionado
             admissions = self.env['op.admission.register'].search([
                 ('academic_years_id', '=', self.academic_year_id.id)
             ])
 
             valid_admissions = []
             for adm in admissions:
-                # Comprobamos si el faculty tiene relación con el register (asignaturas impartidas por ese faculty)
                 admission_auth = self.env['op.registry.faculties.subjects'].search([
                     ('op_admission_register_id', '=', adm.id)
                 ])
@@ -232,30 +174,9 @@ class OpEvaluationToFaculties(models.Model):
                             valid_admissions.append(adm.id)
                             break
 
-            # Establecemos el dominio en el campo Admission Register
             return {'domain': {'admission_register_id': [('id', 'in', valid_admissions)]}}
 
-        # Si falta alguno de los dos campos, limpiamos el dominio
         return {'domain': {'admission_register_id': []}}
-    
-    # @api.onchange('academic_year_id', 'faculty_id')
-    # def _onchange_admission_register_ids(self):
-    #    vals = []
-    #    if self.academic_year_id and self.faculty_id:
-    #        # Buscar los admission register que pertenecen a ese academic_year
-    #        admissions = self.env['op.admission.register'].search([
-    #            ('academic_years_id', '=', self.academic_year_id.id)])
-    #        if len(admissions) > 0:
-    #            for adm in admissions:
-    #                admission_auth = self.env['op.registry.faculties.subjects'].search([
-    #                    ('op_admission_register_id', '=', adm.id)])
-    #                if len(admission_auth) > 0:
-    #                    for line in admission_auth.faculties_subject_assignment_ids:
-    #                        if line.faculty_id.id == self.faculty_id.id and admission_auth.id not in vals:
-    #                            vals.append(adm.id)
-    #
-    #    self.admission_register_ids = [(5, 0, 0)]
-    #    self.admission_register_ids = self.env['op.admission.register'].search([('id', 'in', vals)])
  
     @api.model
     def create(self, vals_list):
@@ -284,7 +205,6 @@ class OpEvaluationToFaculties(models.Model):
                         existe_asignatura = True
                         subject.write({'evaluation': student.grade})
                 if not existe_asignatura:
-                    # agregar en esa evaluacion la asignatura que me falta.
                     dict_op_subject_evaluation = {
                         'subject_id': value.evaluation_schedule_id.subject_id.id,
                         'evaluation': student.grade,
@@ -293,7 +213,6 @@ class OpEvaluationToFaculties(models.Model):
                         'op_evaluation_id': evalua.id}
                     self.env['op.subject.evaluation'].create(dict_op_subject_evaluation)
             else:
-                # Crear el registro
                 dict_op_subject_evaluation = {'subject_id': value.evaluation_schedule_id.subject_id.id,
                                               'evaluation': student.grade,
                                               'extra': False,
@@ -339,10 +258,78 @@ class OpEvaluationToFaculties(models.Model):
 
     @api.model
     def search(self, args, offset=0, limit=None, order=None, count=False):
-        if self.env.user.has_group('openeducat_core.group_op_back_office_admin') or self.env.user.has_group('openeducat_core.group_op_back_office'):
+        """
+        MODIFICACIÓN: Este método ha sido sobreescrito para mostrar solo la evaluación más reciente
+        para cada combinación de profesor, grupo y materia.
+        La lógica ahora se basa en Python para mayor robustez y claridad.
+        """
+        # Se usa un flag en el contexto para evitar llamadas recursivas infinitas.
+        if self.env.context.get('from_search_override'):
             return super(OpEvaluationToFaculties, self).search(args, offset, limit, order, count)
-        else:
-            return super(OpEvaluationToFaculties, self).search([('faculty_id', '=', self._default_faculty().id)], offset, limit, order, count)
+
+        # Aplica la regla de seguridad para usuarios que no son administradores.
+        if not self.env.user.has_group('openeducat_core.group_op_back_office_admin') and not self.env.user.has_group('openeducat_core.group_op_back_office'):
+            args.append(('faculty_id', '=', self._default_faculty().id))
+
+        # 1. Obtiene todos los registros que coinciden con el dominio de búsqueda original.
+        all_records = self.with_context(from_search_override=True).search(args)
+        if not all_records:
+            return self.browse()
+
+        # 2. Agrupa los registros por la clave única (profesor, grupo, materia).
+        grouped_records = {}
+        for record in all_records:
+            key = (record.faculty_id.id, record.admission_register_id.id, record.subject_id.id)
+            if key not in grouped_records:
+                grouped_records[key] = self.env['op.evaluation.to.faculties']
+            grouped_records[key] |= record
+
+        # 3. Para cada grupo, encuentra el registro más reciente según la jerarquía.
+        latest_ids = []
+        
+        # Define el orden de prioridad de los tipos de evaluación.
+        eval_order = [
+            'CALIFICACION FINAL',
+            'PARCIAL 3',
+            'PARCIAL 2',
+            'PARCIAL 1'
+        ]
+
+        for key, records_in_group in grouped_records.items():
+            best_record = None
+            found = False
+            # Itera a través del orden de prioridad.
+            for eval_type in eval_order:
+                # Filtra los registros que comienzan con el tipo de evaluación actual.
+                matching_records = records_in_group.filtered(
+                    lambda r: (r.evaluation_schedule_id.name or '').strip().upper().startswith(eval_type)
+                )
+                if matching_records:
+                    # Si se encuentran coincidencias, se ordenan por fecha e ID para obtener la más reciente.
+                    best_record = matching_records.sorted(
+                        key=lambda r: (r.evaluation_schedule_id.test_date or date.min, r.id),
+                        reverse=True
+                    )[0]
+                    latest_ids.append(best_record.id)
+                    found = True
+                    break  # Se encontró el mejor registro para este grupo, pasar al siguiente.
+            
+            # Si no se encontró ningún registro con los tipos priorizados, se elige el más reciente por fecha.
+            if not found and records_in_group:
+                best_record = records_in_group.sorted(
+                    key=lambda r: (r.evaluation_schedule_id.test_date or date.min, r.id),
+                    reverse=True
+                )[0]
+                latest_ids.append(best_record.id)
+
+        # Si solo se necesita contar los registros, devuelve la cantidad.
+        if count:
+            return len(latest_ids)
+
+        # 4. Finalmente, realiza una búsqueda sobre los IDs resultantes, respetando la paginación y el orden.
+        final_domain = [('id', 'in', latest_ids)]
+        return super(OpEvaluationToFaculties, self).search(final_domain, offset, limit, order, count=False)
+
 
     def read(self, fields=None, load='_classic_read'):
         res = super(OpEvaluationToFaculties, self).read(fields, load)
@@ -366,14 +353,6 @@ class OpEvaluationToFaculties(models.Model):
                 record.student_grades_ids = [(4, sg.id) for sg in record.student_grades_ids] + new_vals
 
 
-
-    # @api.model
-    # def _get_faculties_domain(self):
-    #    """Si el usuario es admin, muestra todo; si no, solo su información"""
-    #    if self.env.user.has_group('base.group_system'):
-    #        return []  # Sin restricciones para administradores
-    #    return ['|', ('faculty_id.user_id', '=', self.env.uid), ('faculty_id.user_id', '=', False)]
-
 class OpStudentGrades(models.Model):
     _name = 'op.student.grades'
     _order = 'last_name ASC'
@@ -396,36 +375,11 @@ class OpStudentGrades(models.Model):
             return UserError(_('Usted no puede modificar el estudiante, solo su nota.'))
 
 
-# class OpSubjectEvaluationLimits(models.Model):
-#     _name = 'op.subject.evaluation.limits'
-#
-#     course_id = fields.Many2one('op.course', string='Course', required=True)
-#     subject_id = fields.Many2one('op.subject', string='Subject', required=True)
-#     limit = fields.Integer(string='Limit', required=True)
-#     active = fields.Boolean(string='Active', default=True)
-#     subject_ids = fields.One2many('op.subject', 'subject_eval_limit_id')
-#
-#     @api.onchange('course_id')
-#     def _onchange_course_id(self):
-#         if self.course_id:
-#             self.subject_ids = self.course_id.subject_ids
-#
-#     @api.model_create_single
-#     def create(self, vals_list):
-#         duplicate = self.search([('course_id', '=', vals_list['course_id']),
-#                                  ('subject_id', '=', vals_list['subject_id'])])
-#         if len(duplicate) > 0:
-#             raise ValidationError(_('You can not duplicate the configuration limits for a subject in a course.'))
-#
-#         return super(OpSubjectEvaluationLimits, self).create(vals_list)
-
-
 class OpSubject(models.Model):
     _inherit = 'op.subject'
 
     op_eval_to_fac_id = fields.Many2one('op.evaluation.to.faculties')
     abreviatura = fields.Char(string='Abreviatura', size=4, required=True)
-    # subject_eval_limit_id = fields.Many2one('op.subject.evaluation.limits')
 
 
 class OpAdmissionRegister(models.Model):
