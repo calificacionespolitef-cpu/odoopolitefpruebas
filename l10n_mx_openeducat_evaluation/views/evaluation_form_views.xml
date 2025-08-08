@@ -329,8 +329,8 @@
             <field name="name">Faculties Evaluation</field>
             <field name="res_model">op.evaluation.to.faculties</field>
             <field name="view_mode">tree,form</field>
-            <!-- DOMINIO AÑADIDO: Filtra para mostrar solo los schedules con la bandera activa -->
-            <field name="domain">[('evaluation_schedule_id.is_latest', '=', True)]</field>
+            <!-- DOMINIO MODIFICADO: Filtra por la bandera Y por el usuario actual -->
+            <field name="domain">[('evaluation_schedule_id.is_latest', '=', True), ('faculty_id.user_id', '=', uid)]</field>
         </record>
 
         <menuitem id="menu_op_evaluation_to_faculties" name="Faculties Evaluation"
@@ -341,7 +341,7 @@
         />
 
         <!-- =================================================================== -->
-        <!--      NUEVA ACCIÓN Y MENÚ PARA ADMINISTRADORES (VISTA COMPLETA)      -->
+        <!--      ACCIÓN Y MENÚ PARA ADMINISTRADORES (VISTA COMPLETA)            -->
         <!-- =================================================================== -->
         <record model="ir.actions.act_window" id="op_evaluation_to_faculties_action_window_admin">
             <field name="name">All Faculties Evaluations</field>
