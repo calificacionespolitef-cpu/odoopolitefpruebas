@@ -37,7 +37,6 @@ class OpenducatEvaluationSchedule(models.Model):
     evaluation_type_id = fields.Many2one('openeducat.evaluation.type', string='Evaluation type', required=True)
     extra_date = fields.Date(string='Extra date')
     op_eval_to_fac_id = fields.Many2one('op.evaluation.to.faculties')
-    # NUEVA BANDERA: Este campo controlará qué parcial es el más reciente.
     is_latest = fields.Boolean(string='Is Latest', default=False, copy=False)
 
 
@@ -149,11 +148,26 @@ class OpEvaluationToFaculties(models.Model):
 
     @api.onchange('faculty_id')
     def _onchange_faculty_id(self):
+        """
+        FILTRO 1: AÑO ACADÉMICO
+        Filtra los años académicos para mostrar solo aquellos asignados al profesor
+        y que contengan al menos un horario de evaluación marcado como 'is_latest'.
+        """
         if self.faculty_id:
-            academic_years = self.env['op.academic.year'].search([
-                ('faculty_ids', 'in', self.faculty_id.id)
-            ])
-            return {'domain': {'academic_year_id': [('id', 'in', academic_years.ids)]}}
+            latest_schedules = self.env['op.evaluation.schedule'].search(
+                [('is_latest', '=', True)])
+            
+            academic_year_ids_with_flag = latest_schedules.mapped('academic_year_id').ids
+
+            domain = [
+                ('id', 'in', academic_year_ids_with_flag),
+                ('faculty_ids', 'in', self.faculty_id.id),
+            ]
+            
+            if self.academic_year_id and self.academic_year_id.id not in self.env['op.academic.year'].search(domain).ids:
+                self.academic_year_id = False
+                
+            return {'domain': {'academic_year_id': domain}}
         else:
             return {'domain': {'academic_year_id': []}}
     
