@@ -158,7 +158,6 @@
                     <field name="test_date"/>
                     <field name="correction_date"/>
                     <field name="extra_date"/>
-                    <!-- Campo de bandera añadido para depuración (puede ser invisible) -->
                     <field name="is_latest"/>
                 </tree>
             </field>
@@ -276,8 +275,9 @@
                             <field name="subject_id"
                                    domain="[('id','in',subject_ids)]"/>
                             <field name="evaluation_schedule_ids" invisible="1"/>
+                            <!-- FILTRO CORREGIDO: AHORA INCLUYE EL AÑO ACADÉMICO -->
                             <field name="evaluation_schedule_id"
-                                   domain="[('subject_id','=',subject_id)]"/>
+                                   domain="[('subject_id','=',subject_id), ('academic_year_id', '=', academic_year_id), ('is_latest', '=', True)]"/>
                         </group>
                         <group>
                             <notebook>
@@ -323,13 +323,13 @@
         </record>
 
         <!-- =================================================================== -->
-        <!--      ACCIÓN Y MENÚ PARA PROFESORES (VISTA FILTRADA)                 -->
+        <!--      ACCIÓN Y MENÚ PARA PROFESORES (VISTA FILTRADA) - CORREGIDO     -->
         <!-- =================================================================== -->
         <record model="ir.actions.act_window" id="op_evaluation_to_faculties_action_window">
             <field name="name">Faculties Evaluation</field>
             <field name="res_model">op.evaluation.to.faculties</field>
             <field name="view_mode">tree,form</field>
-            <!-- DOMINIO MODIFICADO: Filtra por la bandera Y por el usuario actual -->
+            <!-- DOMINIO RESTAURADO: Se vuelve a filtrar la vista de lista por 'is_latest' -->
             <field name="domain">[('evaluation_schedule_id.is_latest', '=', True), ('faculty_id.user_id', '=', uid)]</field>
         </record>
 
