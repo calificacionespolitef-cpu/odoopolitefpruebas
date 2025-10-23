@@ -38,6 +38,27 @@ class OpenducatEvaluationSchedule(models.Model):
     extra_date = fields.Date(string='Extra date')
     op_eval_to_fac_id = fields.Many2one('op.evaluation.to.faculties')
     is_latest = fields.Boolean(string='Is Latest', default=False, copy=False)
+    
+    # CAMPOS PARA CONTROL DE VIGENCIA (14 días)
+    expiration_date = fields.Date(
+        string='Expiration Date',
+        compute='_compute_expiration_date',
+        store=True,
+        help='Fecha de expiración (test_date + 14 días). Después de esta fecha el schedule no estará activo.'
+    )
+
+    @api.depends('test_date')
+    def _compute_expiration_date(self):
+        """
+        Calcula la fecha de expiración (test_date + 14 días).
+        Este campo SÍ se guarda en BD, por lo que se puede buscar eficientemente.
+        """
+        for schedule in self:
+            if schedule.test_date:
+                from datetime import timedelta
+                schedule.expiration_date = schedule.test_date + timedelta(days=14)
+            else:
+                schedule.expiration_date = False
 
 
 class OpeneducatSubjectEvaluations(models.Model):
@@ -139,7 +160,8 @@ class OpEvaluationToFaculties(models.Model):
     def compute_schedule_ids(self):
         today = fields.Date().to_string(fields.Date().today())
         evaluation_schedules = self.env['op.evaluation.schedule'].search(['|', ('test_date', '=', today),
-                                                                          ('correction_date', '=', today)])
+                                                                           ('correction_date', '=', today),
+                                                                           ('extra_date', '=', today)])
         self.evaluation_schedule_ids = evaluation_schedules
         if len(evaluation_schedules) > 0:
             self.state = 'En Fecha'
@@ -195,6 +217,25 @@ class OpEvaluationToFaculties(models.Model):
  
     @api.model
     def create(self, vals_list):
+        # ============================================================================
+        # ⭐ VALIDACIÓN AGREGADA: Bloquear calificaciones inválidas ANTES de crear
+        # ============================================================================
+        if 'student_grades_ids' in vals_list:
+            for grade_data in vals_list['student_grades_ids']:
+                if isinstance(grade_data, tuple) and len(grade_data) == 3:
+                    grade_value = grade_data[2].get('grade', 0)
+                    if grade_value not in [0, 5, 6, 7, 8, 9, 10]:
+                        raise ValidationError(_(
+                            '❌ NO SE PUEDE GUARDAR\n\n'
+                            'Calificación inválida: %s\n\n'
+                            '✓ Solo se permiten: 5, 6, 7, 8, 9, 10\n'
+                            '✓ Use 0 solo para "Sin calificar"\n\n'
+                            'Por favor corrija los valores antes de guardar.'
+                        ) % grade_value)
+        # ============================================================================
+        # FIN VALIDACIÓN AGREGADA
+        # ============================================================================
+        
         value = super(OpEvaluationToFaculties, self).create(vals_list)
         name_schedule = value.evaluation_schedule_id.name
         eval_name_out = ''
@@ -246,6 +287,26 @@ class OpEvaluationToFaculties(models.Model):
         return value
 
     def write(self, vals):
+        # ============================================================================
+        # ⭐ VALIDACIÓN AGREGADA: Bloquear calificaciones inválidas ANTES de actualizar
+        # ============================================================================
+        if 'student_grades_ids' in vals:
+            for grade_data in vals['student_grades_ids']:
+                if isinstance(grade_data, tuple) and len(grade_data) >= 3:
+                    if grade_data[0] in [0, 1]:  # 0=create, 1=update
+                        grade_value = grade_data[2].get('grade')
+                        if grade_value is not None and grade_value not in [0, 5, 6, 7, 8, 9, 10]:
+                            raise ValidationError(_(
+                                '❌ NO SE PUEDE GUARDAR\n\n'
+                                'Calificación inválida: %s\n\n'
+                                '✓ Solo se permiten: 5, 6, 7, 8, 9, 10\n'
+                                '✓ Use 0 solo para "Sin calificar"\n\n'
+                                'Por favor corrija los valores antes de guardar.'
+                            ) % grade_value)
+        # ============================================================================
+        # FIN VALIDACIÓN AGREGADA
+        # ============================================================================
+        
         value = super(OpEvaluationToFaculties, self).write(vals)
         if 'student_grades_ids' in vals:
             name_schedule = self.evaluation_schedule_id.name
@@ -271,6 +332,23 @@ class OpEvaluationToFaculties(models.Model):
                             calificacion.write({'evaluation': student.grade})
         return value
 
+    @api.model
+    def search(self, args, offset=0, limit=None, order=None, count=False):
+        """
+        Sobrescribe search para filtrar automáticamente por schedules vigentes
+        cuando se accede desde la vista de maestros.
+        """
+        # Solo aplicar el filtro si viene desde el menú de maestros
+        if self.env.context.get('filter_active_schedules'):
+            from datetime import date
+            today = date.today()
+            
+            # Agregar condición de vigencia al dominio
+            args = args + [('evaluation_schedule_id.expiration_date', '>=', today)]
+        
+        return super(OpEvaluationToFaculties, self).search(args, offset, limit, order, count)
+
+
 class OpStudentGrades(models.Model):
     _name = 'op.student.grades'
     _order = 'last_name ASC'
@@ -281,11 +359,67 @@ class OpStudentGrades(models.Model):
     grade = fields.Integer(string='Grade', digits=2) 
     evaluation_to_faculties_id = fields.Many2one('op.evaluation.to.faculties')
 
+    # ============================================================================
+    # ⭐ VALIDACIÓN AGREGADA: Constrains para bloquear valores inválidos
+    # ============================================================================
+    @api.constrains('grade')
+    def _check_grade_value(self):
+        """
+        Validación ESTRICTA que se ejecuta SIEMPRE al crear o modificar
+        """
+        valid_grades = [0, 5, 6, 7, 8, 9, 10]
+        
+        for record in self:
+            if record.grade is not False and record.grade not in valid_grades:
+                raise ValidationError(_(
+                    '❌ CALIFICACIÓN INVÁLIDA\n\n'
+                    'Solo se permiten los siguientes valores:\n'
+                    '✓ 5, 6, 7, 8, 9, 10\n'
+                    '✓ 0 (solo para "Sin calificar")\n\n'
+                    '❌ NO se permiten:\n'
+                    '  • Valores de 1 a 4\n'
+                    '  • Valores mayores a 10 (como 70, 80, 100)\n'
+                    '  • Números negativos\n'
+                    '  • Decimales (7.5, 8.6, etc.)\n\n'
+                    'Valor ingresado: %s\n'
+                    'Por favor, use solo la escala 5-10.'
+                ) % record.grade)
+    # ============================================================================
+    # FIN VALIDACIÓN AGREGADA
+    # ============================================================================
+
     @api.onchange('grade')
     def _onchange_grade(self):
-        if self.grade:
+        # ============================================================================
+        # ⭐ VALIDACIÓN MEJORADA: Mensajes más claros y completos
+        # ============================================================================
+        if self.grade is not False:
+            valid_grades = [0, 5, 6, 7, 8, 9, 10]
+            
+            # Validación para valores mayores a 100 (mantener compatibilidad)
             if self.grade > 100:
                 raise UserError(_('Grades can not be bigger than 100'))
+            
+            # Validación para escala 5-10
+            if self.grade not in valid_grades:
+                if self.grade < 0:
+                    msg = 'No se permiten números negativos.'
+                elif self.grade in [1, 2, 3, 4]:
+                    msg = 'Valores menores a 5 no son válidos (excepto 0).'
+                elif self.grade > 10:
+                    msg = f'El valor {self.grade} es demasiado alto. Use escala 5-10.'
+                else:
+                    msg = 'Solo se permiten: 0, 5, 6, 7, 8, 9, 10'
+                
+                return {
+                    'warning': {
+                        'title': _('⚠️ Calificación Inválida'),
+                        'message': _(msg + '\n\nNo podrá guardar hasta corregir este valor.')
+                    }
+                }
+        # ============================================================================
+        # FIN VALIDACIÓN MEJORADA
+        # ============================================================================
 
     @api.onchange('student_id')
     def _onchange_student_id(self):
@@ -304,3 +438,5 @@ class OpAdmissionRegister(models.Model):
     _inherit = 'op.admission.register'
 
     evaluation_to_faculties_id = fields.Many2one('op.evaluation.to.faculties')
+
+
