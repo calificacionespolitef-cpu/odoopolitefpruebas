@@ -16,6 +16,7 @@
         'security/ir.model.access.csv',
         'views/student_inherit_forms_view.xml',
         'views/evaluation_form_views.xml',
+        'views/assets_inline.xml',  
         'wizard/generate_evaluation_schedule_wizard_view.xml',
         'wizard/capture_masive_evaluation_wizard_view.xml',
         'wizard/boleta_calificaciones_report_wizard_view.xml',
