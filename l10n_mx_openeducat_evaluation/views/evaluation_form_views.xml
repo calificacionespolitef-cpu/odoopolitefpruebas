@@ -159,6 +159,7 @@
                     <field name="correction_date"/>
                     <field name="extra_date"/>
                     <field name="is_latest"/>
+                    <field name="expiration_date"/>
                 </tree>
             </field>
         </record>
@@ -170,17 +171,18 @@
             <field name="arch" type="xml">
                 <form string="Evaluation Schedule">
                     <sheet>
-                        <group colspan="2">
+                        <group>
                             <field name="name"/>
+                            <field name="evaluation_type_id"/>
                             <field name="academic_year_id"/>
                             <field name="learning_level_id"/>
                             <field name="course_id"/>
-                        </group>
-                        <group colspan="2">
                             <field name="subject_id"/>
                             <field name="test_date"/>
                             <field name="correction_date"/>
                             <field name="extra_date"/>
+                            <field name="is_latest"/>
+                            <field name="expiration_date"/>
                         </group>
                     </sheet>
                 </form>
@@ -198,25 +200,19 @@
                     <field name="learning_level_id"/>
                     <field name="course_id"/>
                     <field name="subject_id"/>
-                    <field name="test_date"/>
-                    <field name="correction_date"/>
-                    <field name="extra_date"/>
+                    <field name="evaluation_type_id"/>
                     <newline/>
                     <group expand="0" string="Group By...">
                         <filter string="Academic year" name="group_by_academic_year_id"
                                 domain="[]" context="{'group_by':'academic_year_id'}"/>
                         <filter string="Learning level" name="group_by_learning_level_id"
                                 domain="[]" context="{'group_by':'learning_level_id'}"/>
-                         <filter string="Course" name="group_by_course_id"
+                        <filter string="Course" name="group_by_course_id"
                                 domain="[]" context="{'group_by':'course_id'}"/>
                         <filter string="Subject" name="group_by_subject_id"
                                 domain="[]" context="{'group_by':'subject_id'}"/>
-                        <filter string="Test date" name="group_by_test_date"
-                                domain="[]" context="{'group_by':'test_date'}"/>
-                        <filter string="Correction date" name="group_by_correction_date"
-                                domain="[]" context="{'group_by':'correction_date'}"/>
-                        <filter string="Extra date" name="group_by_extra_date"
-                                domain="[]" context="{'group_by':'extra_date'}"/>
+                        <filter string="Evaluation Type" name="group_by_evaluation_type_id"
+                                domain="[]" context="{'group_by':'evaluation_type_id'}"/>
                     </group>
                 </search>
             </field>
@@ -283,7 +279,7 @@
                             <notebook>
                                 <page name="student_grades" string="Students Grades">
                                     <field name="student_grades_ids" options="{'no_open': True}">
-                                        <tree editable="bottom" decoration-success="grade &gt; 0">
+                                        <tree editable="bottom" decoration-success="grade &gt; 0" delete="false">
                                             <field name="student_id" options="{'no_open': True, 'no_create': True, 'no_edit': True}"/>
 				            <field name="state"/>		
                                             <field name="grade"/>                                            
@@ -329,8 +325,10 @@
             <field name="name">Faculties Evaluation</field>
             <field name="res_model">op.evaluation.to.faculties</field>
             <field name="view_mode">tree,form</field>
-            <!-- DOMINIO RESTAURADO: Se vuelve a filtrar la vista de lista por 'is_latest' -->
+            <!-- DOMINIO: Filtra por is_latest y faculty -->
             <field name="domain">[('evaluation_schedule_id.is_latest', '=', True), ('faculty_id.user_id', '=', uid)]</field>
+            <!-- CONTEXT: Activa filtro de vigencia dinámico (sin campos nuevos) -->
+            <field name="context">{'filter_active_schedules': True}</field>
         </record>
 
         <menuitem id="menu_op_evaluation_to_faculties" name="Faculties Evaluation"
