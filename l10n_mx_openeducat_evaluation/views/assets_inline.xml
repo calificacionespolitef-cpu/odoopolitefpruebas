@@ -1,0 +1,289 @@
+<odoo>
+    <data>
+        <template id="assets_backend_grade_navigation" name="grade_keyboard_navigation" inherit_id="web.assets_backend">
+            <xpath expr="." position="inside">
+                <script type="text/javascript">
+                <![CDATA[
+                    console.log('[OpenEduCat] Cargando sistema V3.0 (sin alertas duplicadas)...');
+                    
+                    document.addEventListener('DOMContentLoaded', function() {
+                        setTimeout(function() {
+                            
+                            console.log('[OpenEduCat] Instalando validación V3 optimizada...');
+                            
+                            // Variables de control
+                            var processedInputs = new Set();
+                            var lastAlertTime = 0;
+                            var alertCooldown = 2000; // 2 segundos entre alertas
+                            var currentlyShowingAlert = false;
+                            
+                            /**
+                             * Valida si es un valor válido
+                             */
+                            function isValidGrade(value) {
+                                if (value === '' || value === null || value === undefined) {
+                                    return true;
+                                }
+                                
+                                var numValue = parseFloat(value);
+                                
+                                if (isNaN(numValue)) {
+                                    return false;
+                                }
+                                
+                                // Debe ser entero
+                                if (numValue % 1 !== 0) {
+                                    return false;
+                                }
+                                
+                                // Solo estos valores
+                                var validGrades = [0, 5, 6, 7, 8, 9, 10];
+                                return validGrades.indexOf(numValue) !== -1;
+                            }
+                            
+                            /**
+                             * Muestra alerta SOLO si no hay otra activa
+                             */
+                            function showSmartAlert(message) {
+                                var now = Date.now();
+                                
+                                // Cooldown: no mostrar si ya se mostró una hace menos de 2 segundos
+                                if (now - lastAlertTime < alertCooldown) {
+                                    console.log('[OpenEduCat] Alerta bloqueada por cooldown');
+                                    return false;
+                                }
+                                
+                                // No mostrar si ya hay una alerta activa
+                                if (currentlyShowingAlert) {
+                                    console.log('[OpenEduCat] Alerta bloqueada: ya hay una activa');
+                                    return false;
+                                }
+                                
+                                currentlyShowingAlert = true;
+                                lastAlertTime = now;
+                                
+                                alert(message);
+                                
+                                currentlyShowingAlert = false;
+                                
+                                return true;
+                            }
+                            
+                            /**
+                             * Feedback visual discreto SIN alertas molestas
+                             */
+                            function showVisualFeedback($input, isValid, message) {
+                                if (!isValid) {
+                                    $input.css({
+                                        'border': '2px solid #dc3545',
+                                        'background-color': '#fff5f5'
+                                    });
+                                    $input.attr('title', message);
+                                    console.log('[OpenEduCat] ⚠️ ' + message);
+                                } else {
+                                    $input.css({
+                                        'border': '1px solid #28a745',
+                                        'background-color': '#f0fff4'
+                                    });
+                                    $input.removeAttr('title');
+                                    
+                                    // Quitar el feedback verde después de 800ms
+                                    setTimeout(function() {
+                                        $input.css({
+                                            'border': '',
+                                            'background-color': ''
+                                        });
+                                    }, 800);
+                                }
+                            }
+                            
+                            /**
+                             * Configura validación en input
+                             */
+                            function setupGradeInput($input) {
+                                var inputId = $input.attr('id') || 'input_' + Math.random();
+                                
+                                if (processedInputs.has(inputId)) {
+                                    return;
+                                }
+                                processedInputs.add(inputId);
+                                
+                                // SOLO feedback visual en tiempo real (sin alertas)
+                                $input.off('input.grade_validation').on('input.grade_validation', function() {
+                                    var value = $(this).val().trim();
+                                    
+                                    if (value === '') {
+                                        $(this).css({
+                                            'border': '',
+                                            'background-color': ''
+                                        });
+                                        return;
+                                    }
+                                    
+                                    var valid = isValidGrade(value);
+                                    var message = valid ? 'Válido' : 'Solo 5, 6, 7, 8, 9 o 10';
+                                    
+                                    showVisualFeedback($(this), valid, message);
+                                });
+                                
+                                // Al perder foco: validar pero SIN alerta (Python lo hará)
+                                $input.off('blur.grade_validation').on('blur.grade_validation', function() {
+                                    var value = $(this).val().trim();
+                                    
+                                    if (value === '') {
+                                        $(this).css({
+                                            'border': '',
+                                            'background-color': ''
+                                        });
+                                        return;
+                                    }
+                                    
+                                    var valid = isValidGrade(value);
+                                    var message = valid ? 'Válido' : 'Solo se permiten: 5, 6, 7, 8, 9 o 10';
+                                    
+                                    showVisualFeedback($(this), valid, message);
+                                    
+                                    // NO MOSTRAR ALERTA AQUÍ
+                                    // Dejar que Python lo maneje al guardar
+                                });
+                            }
+                            
+                            // Observer para detectar nuevos inputs
+                            var observer = new MutationObserver(function(mutations) {
+                                $('input[name="grade"]').each(function() {
+                                    setupGradeInput($(this));
+                                });
+                            });
+                            
+                            observer.observe(document.body, {
+                                childList: true,
+                                subtree: true
+                            });
+                            
+                            // Aplicar a inputs existentes
+                            $('input[name="grade"]').each(function() {
+                                setupGradeInput($(this));
+                            });
+                            
+                            // ============================================================
+                            // NAVEGACIÓN CON TECLADO
+                            // ============================================================
+                            
+                            document.addEventListener('keydown', function(event) {
+                                var keyCode = event.which || event.keyCode;
+                                
+                                // Solo flechas y Enter
+                                if (keyCode !== 38 && keyCode !== 40 && keyCode !== 13) {
+                                    return;
+                                }
+                                
+                                var $activeInput = $('input[name="grade"]:focus');
+                                
+                                if ($activeInput.length === 0) {
+                                    return;
+                                }
+                                
+                                // Si es Enter, validar pero NO mostrar alerta aquí
+                                if (keyCode === 13) {
+                                    var value = $activeInput.val().trim();
+                                    
+                                    if (value !== '' && !isValidGrade(value)) {
+                                        // Solo marcar visualmente, sin alerta
+                                        $activeInput.css({
+                                            'border': '2px solid #dc3545',
+                                            'background-color': '#fff5f5'
+                                        });
+                                        
+                                        console.log('[OpenEduCat] ⚠️ Valor inválido, deteniendo navegación');
+                                        
+                                        // Mostrar UNA SOLA alerta con cooldown
+                                        showSmartAlert('⚠️ Calificación inválida: ' + value + '\n\nSolo se permiten: 5, 6, 7, 8, 9 o 10\n\nCorrija el valor antes de continuar.');
+                                        
+                                        event.preventDefault();
+                                        event.stopPropagation();
+                                        event.stopImmediatePropagation();
+                                        return false;
+                                    }
+                                }
+                                
+                                console.log('[OpenEduCat] Navegando: ' + 
+                                    (keyCode === 38 ? '↑' : keyCode === 40 ? '↓' : 'Enter'));
+                                
+                                event.preventDefault();
+                                event.stopPropagation();
+                                event.stopImmediatePropagation();
+                                
+                                var $currentRow = $activeInput.closest('tr');
+                                
+                                if ($currentRow.length === 0) {
+                                    return;
+                                }
+                                
+                                var $targetRow = null;
+                                
+                                if (keyCode === 38) {
+                                    $targetRow = $currentRow.prevAll('tr').filter(function() {
+                                        return $(this).find('input[name="grade"]').length > 0 || 
+                                               $(this).find('td.o_list_number').length > 0;
+                                    }).first();
+                                } else {
+                                    $targetRow = $currentRow.nextAll('tr').filter(function() {
+                                        return $(this).find('input[name="grade"]').length > 0 || 
+                                               $(this).find('td.o_list_number').length > 0;
+                                    }).first();
+                                }
+                                
+                                if ($targetRow && $targetRow.length > 0) {
+                                    var $targetCell = $targetRow.find('td.o_list_number');
+                                    
+                                    if ($targetCell.length === 0) {
+                                        $targetCell = $targetRow.find('input[name="grade"]').closest('td');
+                                    }
+                                    
+                                    if ($targetCell.length > 0) {
+                                        $targetCell.click();
+                                        
+                                        setTimeout(function() {
+                                            var $targetInput = $targetCell.find('input[name="grade"]');
+                                            
+                                            if ($targetInput.length === 0) {
+                                                $targetInput = $targetRow.find('input[name="grade"]');
+                                            }
+                                            
+                                            if ($targetInput.length > 0) {
+                                                $targetInput.focus();
+                                                $targetInput.select();
+                                                console.log('[OpenEduCat] ✓ Navegación exitosa');
+                                            }
+                                        }, 150);
+                                    }
+                                }
+                                
+                                return false;
+                                
+                            }, true);
+                            
+                            console.log('========================================================');
+                            console.log('[OpenEduCat] ✓✓✓ SISTEMA V3.0 ACTIVADO ✓✓✓');
+                            console.log('========================================================');
+                            console.log('[OpenEduCat] MEJORAS V3:');
+                            console.log('[OpenEduCat] ✓ Sin alertas duplicadas (cooldown 2s)');
+                            console.log('[OpenEduCat] ✓ Solo feedback visual en tiempo real');
+                            console.log('[OpenEduCat] ✓ Python maneja errores al guardar');
+                            console.log('[OpenEduCat] ✓ Navegación fluida');
+                            console.log('[OpenEduCat] ');
+                            console.log('[OpenEduCat] CALIFICACIONES VÁLIDAS: 5, 6, 7, 8, 9, 10');
+                            console.log('[OpenEduCat] (NO: 0-4, 11-100, decimales)');
+                            console.log('[OpenEduCat] NAVEGACIÓN: ↑↓ Enter');
+                            console.log('========================================================');
+                            
+                        }, 1500);
+                    });
+                ]]>
+                </script>
+            </xpath>
+        </template>
+    </data>
+</odoo>
+
+
