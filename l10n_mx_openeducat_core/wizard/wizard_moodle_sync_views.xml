@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================ -->
+    <!-- VISTA FORMULARIO - WIZARD MOODLE SYNC -->
+    <!-- ============================================ -->
+    <record id="view_wizard_moodle_sync_form" model="ir.ui.view">
+        <field name="name">wizard.moodle.sync.form</field>
+        <field name="model">wizard.moodle.sync</field>
+        <field name="arch" type="xml">
+            <form string="Sincronización con Moodle">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <i class="fa fa-refresh"/> Sincronización con Moodle
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <!-- CONFIGURACIÓN MOODLE -->
+                        <group string="🔧 Configuración de Moodle">
+                            <field name="moodle_url" placeholder="https://plataforma.politefjrz.com"/>
+                            <field name="moodle_token" password="True" placeholder="Token del webservice"/>
+                        </group>
+                        
+                        <!-- TIPO DE SINCRONIZACIÓN -->
+                        <group string="📋 Tipo de Sincronización">
+                            <field name="sync_type" widget="radio"/>
+                            <field name="moodle_action" widget="radio"/>
+                        </group>
+                    </group>
+                    
+                    <!-- FILTROS DINÁMICOS -->
+                    <group>
+                        <group string="🎯 Filtros" attrs="{'invisible': [('sync_type', '=', 'all_active')]}">
+                            <!-- Por Año Académico -->
+                            <field name="academic_year_id" 
+                                   attrs="{'invisible': [('sync_type', '!=', 'by_year')],
+                                          'required': [('sync_type', '=', 'by_year')]}"/>
+                            
+                            <!-- Por Estado -->
+                            <field name="student_state" 
+                                   attrs="{'invisible': [('sync_type', '!=', 'by_status')],
+                                          'required': [('sync_type', '=', 'by_status')]}"/>
+                            
+                            <!-- Por Estudiante Individual -->
+                            <field name="student_gr_no" 
+                                   placeholder="Ej: 2024001"
+                                   attrs="{'invisible': [('sync_type', '!=', 'by_student')]}"/>
+                            <field name="student_id" 
+                                   attrs="{'invisible': [('sync_type', '!=', 'by_student')]}"/>
+                        </group>
+                        
+                        <!-- RESULTADOS -->
+                        <group string="📊 Resultados" attrs="{'invisible': [('total_students', '=', 0)]}">
+                            <field name="total_students" readonly="1"/>
+                            <field name="success_count" readonly="1"/>
+                            <field name="failed_count" readonly="1"/>
+                            <field name="not_found_count" readonly="1"/>
+                        </group>
+                    </group>
+                    
+                    <!-- LOG DE SINCRONIZACIÓN -->
+                    <notebook attrs="{'invisible': [('total_students', '=', 0)]}">
+                        <page string="📝 Detalle de Sincronización">
+                            <field name="log_ids" nolabel="1">
+                                <tree decoration-success="status == 'success'" 
+                                      decoration-danger="status == 'failed'"
+                                      decoration-warning="status == 'not_found'"
+                                      create="false" edit="false" delete="false">
+                                    <field name="student_gr_no" string="Matrícula"/>
+                                    <field name="student_name" string="Nombre"/>
+                                    <field name="student_state" string="Estado Odoo"/>
+                                    <field name="status" string="Resultado"/>
+                                    <field name="message" string="Mensaje"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                
+                <footer>
+                    <button name="action_sync_students" 
+                            string="🔄 Sincronizar" 
+                            type="object" 
+                            class="btn-primary"
+                            attrs="{'invisible': [('total_students', '>', 0)]}"/>
+                    <button string="Cerrar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================ -->
+    <!-- ACCIÓN DEL WIZARD -->
+    <!-- ============================================ -->
+    <record id="action_wizard_moodle_sync" model="ir.actions.act_window">
+        <field name="name">Sincronización Moodle</field>
+        <field name="res_model">wizard.moodle.sync</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{}</field>
+    </record>
+
+    <!-- ============================================ -->
+    <!-- MENÚ - EN CONTROL ESCOLAR / INFORMES -->
+    <!-- Aparecerá justo después de "Change Students Status" -->
+    <!-- ============================================ -->
+    <menuitem id="menu_moodle_sync"
+              name="Moodle Sync"
+              parent="openeducat_core.menu_op_report_main"
+              action="action_wizard_moodle_sync"
+              sequence="41"/>
+</odoo>
