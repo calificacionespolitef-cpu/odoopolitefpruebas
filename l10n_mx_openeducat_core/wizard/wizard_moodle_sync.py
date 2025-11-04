@@ -10,6 +10,8 @@ from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 import logging
 import requests
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import time
 
 _logger = logging.getLogger(__name__)
 
@@ -91,6 +93,18 @@ class WizardMoodleSync(models.TransientModel):
     success_count = fields.Integer(string='Exitosos', readonly=True)
     failed_count = fields.Integer(string='Fallidos', readonly=True)
     not_found_count = fields.Integer(string='No encontrados en Moodle', readonly=True)
+    
+    # 🆕 CAMPOS PARA PROCESAMIENTO POR LOTES
+    batch_size = fields.Integer(string='Tamaño de lote', default=100, readonly=True)
+    current_batch = fields.Integer(string='Lote actual', default=0, readonly=True)
+    total_batches = fields.Integer(string='Total de lotes', default=0, readonly=True)
+    remaining_students = fields.Integer(string='Estudiantes restantes', default=0, readonly=True)
+    processing_state = fields.Selection([
+        ('draft', 'Borrador'),
+        ('in_progress', 'En progreso'),
+        ('completed', 'Completado')
+    ], string='Estado', default='draft', readonly=True)
+    student_ids_to_process = fields.Text(string='IDs pendientes', readonly=True)
 
     # ============================================
     # MÉTODOS DE API MOODLE
@@ -285,12 +299,22 @@ class WizardMoodleSync(models.TransientModel):
     # ============================================
     def action_sync_students(self):
         """
-        Ejecuta la sincronización con Moodle
+        Ejecuta la sincronización con Moodle (primer lote o inicia proceso)
         """
         self.ensure_one()
         
-        # Limpiar logs anteriores
-        self.log_ids.unlink()
+        # Si es la primera vez, obtener todos los estudiantes
+        if self.processing_state == 'draft':
+            return self._start_sync_process()
+        else:
+            # Continuar con el siguiente lote
+            return self._process_next_batch()
+    
+    def _start_sync_process(self):
+        """
+        Inicia el proceso de sincronización y procesa el primer lote
+        """
+        self.ensure_one()
         
         # Obtener estudiantes
         try:
@@ -301,20 +325,69 @@ class WizardMoodleSync(models.TransientModel):
         if not students:
             raise UserError(_('No se encontraron estudiantes para sincronizar'))
         
+        total_count = len(students)
+        total_batches = (total_count + self.batch_size - 1) // self.batch_size
+        
         _logger.info(f"{'='*60}")
         _logger.info(f"🔄 INICIANDO SINCRONIZACIÓN CON MOODLE")
-        _logger.info(f"   Total de estudiantes: {len(students)}")
+        _logger.info(f"   Total de estudiantes: {total_count}")
+        _logger.info(f"   Tamaño de lote: {self.batch_size}")
+        _logger.info(f"   Total de lotes: {total_batches}")
         _logger.info(f"   Acción: {self.moodle_action}")
         _logger.info(f"{'='*60}")
         
-        # Contadores
+        # Guardar IDs de estudiantes para procesar
+        student_ids = [s.id for s in students]
+        
+        self.write({
+            'total_students': total_count,
+            'total_batches': total_batches,
+            'current_batch': 0,
+            'remaining_students': total_count,
+            'processing_state': 'in_progress',
+            'student_ids_to_process': ','.join(map(str, student_ids))
+        })
+        
+        # Procesar primer lote
+        return self._process_next_batch()
+    
+    def _process_next_batch(self):
+        """
+        Procesa el siguiente lote de estudiantes automáticamente
+        """
+        self.ensure_one()
+        
+        # Obtener IDs pendientes
+        if not self.student_ids_to_process:
+            return self._finish_sync_process()
+        
+        pending_ids = [int(sid) for sid in self.student_ids_to_process.split(',') if sid]
+        
+        if not pending_ids:
+            return self._finish_sync_process()
+        
+        # Tomar los primeros batch_size estudiantes
+        batch_ids = pending_ids[:self.batch_size]
+        remaining_ids = pending_ids[self.batch_size:]
+        
+        students_batch = self.env['op.student'].browse(batch_ids)
+        
+        current_batch_num = self.current_batch + 1
+        
+        _logger.info(f"")
+        _logger.info(f"{'='*60}")
+        _logger.info(f"📦 PROCESANDO LOTE {current_batch_num}/{self.total_batches}")
+        _logger.info(f"   Estudiantes en este lote: {len(students_batch)}")
+        _logger.info(f"   Restantes después: {len(remaining_ids)}")
+        _logger.info(f"{'='*60}")
+        
+        # Sincronizar cada estudiante del lote
+        log_vals = []
         success = 0
         failed = 0
         not_found = 0
         
-        # Sincronizar cada estudiante
-        log_vals = []
-        for student in students:
+        for student in students_batch:
             success_flag, message = self._sync_student(student)
             
             if success_flag:
@@ -341,21 +414,49 @@ class WizardMoodleSync(models.TransientModel):
         # Actualizar contadores
         self.write({
             'log_ids': log_vals,
-            'total_students': len(students),
-            'success_count': success,
-            'failed_count': failed,
-            'not_found_count': not_found
+            'success_count': self.success_count + success,
+            'failed_count': self.failed_count + failed,
+            'not_found_count': self.not_found_count + not_found,
+            'current_batch': current_batch_num,
+            'remaining_students': len(remaining_ids),
+            'student_ids_to_process': ','.join(map(str, remaining_ids)) if remaining_ids else ''
+        })
+        
+        _logger.info(f"")
+        _logger.info(f"✅ Lote {current_batch_num} completado:")
+        _logger.info(f"   Exitosos: {success}")
+        _logger.info(f"   Fallidos: {failed}")
+        _logger.info(f"   No encontrados: {not_found}")
+        
+        # 🆕 PROCESAMIENTO AUTOMÁTICO: Si quedan estudiantes, procesar automáticamente
+        if remaining_ids:
+            _logger.info(f"🔄 Procesando siguiente lote automáticamente...")
+            self.env.cr.commit()  # Commit para guardar progreso
+            return self._process_next_batch()  # Llamada recursiva
+        else:
+            return self._finish_sync_process()
+    
+    def _finish_sync_process(self):
+        """
+        Finaliza el proceso de sincronización
+        """
+        self.ensure_one()
+        
+        self.write({
+            'processing_state': 'completed',
+            'remaining_students': 0
         })
         
         _logger.info(f"")
         _logger.info(f"{'='*60}")
-        _logger.info(f"📊 RESULTADO DE SINCRONIZACIÓN:")
-        _logger.info(f"   ✅ Exitosos: {success}")
-        _logger.info(f"   ❌ Fallidos: {failed}")
-        _logger.info(f"   🔍 No encontrados: {not_found}")
+        _logger.info(f"🏁 SINCRONIZACIÓN COMPLETADA")
+        _logger.info(f"📊 RESULTADO FINAL:")
+        _logger.info(f"   Total procesados: {self.total_students}")
+        _logger.info(f"   ✅ Exitosos: {self.success_count}")
+        _logger.info(f"   ❌ Fallidos: {self.failed_count}")
+        _logger.info(f"   🔍 No encontrados: {self.not_found_count}")
         _logger.info(f"{'='*60}")
         
-        # Mostrar resultado
         return {
             'type': 'ir.actions.act_window',
             'res_model': 'wizard.moodle.sync',
