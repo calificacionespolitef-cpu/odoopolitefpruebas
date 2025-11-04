@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="UTF-8"?>
+    
+<templates id="template" xml:space="preserve">
+    <div t-name="ProjectDashboardAction" class="o_inventory_dashboard">
+	    <div class="o_form_view" style="background:#f9f9f9 !important;">
+	        <div style="overflow: scroll;height: 930px;" >
+                <div class="container-fluid mt-5" style="width:90%" id="dashboard" >
+                    <div class="col-12 d-flex justify-content-end">
+                            <button id="downloadBtn" class="btn btn-primary p-2 downloadReport">
+                            <i class="fa fa-file-pdf-o p-1" aria-hidden="true"> </i> Print
+                        </button>
+                            
+                    </div>
+                    <div class="mb-5 project_filter_header"> </div>
+                    <div class="project_count_boxes"> </div>
+                    <div><div class="deadline_chart_container"></div></div>
+                    <div><div class="stages_chart_container"></div></div>
+                    <div><div class="timesheet_chart_container"></div></div>
+                    <div class="project_table_container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+	
+	<!-- =================Filters================== -->
+    <t t-name="ProjectFilter">
+    <div class="card mt-4 filters">
+            <div class="row p-2 m-2 gx-0 gy-2" >
+                <div class="col-lg-1 my-auto">
+                    <img t-att-src="'data:image/png;base64,' + user_img" class="css-shadow" />
+                </div>
+                <div class="col-sm-4 pl-1 my-auto">
+                    <h2> <t t-esc="getGreeting"/>, <t t-esc="user_name"/>.</h2>
+                    <h5>Welcome to your Project Dashboard.</h5>
+                </div>
+                
+                 <div class="col-lg-7">
+                    <div class="row gy-2">
+                        <div class="col-lg-3 m-0">
+                            <label for="user_option" class="form-label fw-bolder">Users</label>
+                           <select class="user_option form-control pull-left" placeholder="select Products">
+                               <option value="0" select="selected">All Users</option>
+                               <t t-foreach="users" t-as="user">
+                                    <option t-att-value="user.id"><t t-esc="user.name"/></option>
+                               </t>
+                           </select>
+                        </div>        
+                        
+                        <div class="col-lg-3 m-0">
+                            <label for="partner_option" class="form-label fw-bolder">Customers</label>
+                           <select class="partner_option form-control pull-left" placeholder="select Activity Type">
+                               <option value="0" select="selected">All Customers</option>
+                               <t t-foreach="partners" t-as="partner">
+                                    <option t-att-value="partner.id"><t t-esc="partner.name"/></option>
+                               </t>
+                           </select>
+                        </div> 
+						<div class="col-lg-3 m-0">
+                            <label for="project_option" class="form-label fw-bolder">Projects</label>
+                           <select class="project_option form-control pull-left" placeholder="select Activity Type">
+                               <option value="0" select="selected">All Projects</option>
+                               <t t-foreach="projects" t-as="project">
+                                    <option t-att-value="project.id"><t t-esc="project.name"/></option>
+                               </t>
+                           </select>
+                        </div> 
+						<div class="col-lg-3 m-0">
+                            <label for="projectdate_based_filter" class="form-label fw-bolder">Date</label>
+                            <select class="projectdate_based_filter form-control pull-left" placeholder="select Range" style="margin-left: - 5px;">
+                               
+                                <option value="0" select="selected">Today</option>
+                                <option value="7">Last 7 Days</option>
+                                <option value="28">Last 28 Days</option>
+                                <option value="90">Last 90 Days</option>
+                                <option value="365">Last 365 Days</option>
+								<option value="all">Lifetime</option>
+                                <option value="custom_range">Custom Date Range</option>
+	                        </select>
+                        </div> 
+                         
+                        <div class="col-lg-6 m-0">
+                        </div>
+                        <div class="col-lg-6 m-0  pull-right">
+							<button style='margin-top:10px;' type='button' class='buttoonn btn btn-primary clear_projectdashboard_date_filter ml-2 pull-right d-none'>
+                            Clear
+                            </button>
+                            <button style='margin-top:10px;' type='button' class='buttoonn btn btn-primary apply_projectdashboard_date_filter mr-2 ml-2 pull-right d-none '>
+                            Apply
+                            </button>
+                            <div style='margin-top:10px;' class="date_input_fields pull-right d-flex"> </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+	</t> 
+
+	<!-- Counters -->
+    <t t-name="ProjectCounter">
+        <div class="mt-5 mb-5">
+            <div class="row text-center gy-2">
+                <div class="col-lg-12"> 
+                    <div class="row mt-2">
+                        <div class="col-4">
+                            <div id="total_task_data" class='card box navigate_action_total_task'>
+                                <div class="card-body box-body">
+                                    <t t-if="response.total_task_data and response.total_task_data.length">
+											<h1><t t-esc="response.total_task_data.length"/></h1>
+                                    </t>
+                                    <t t-else=""><h1>0</h1></t>
+                                    <h5>My Task</h5>
+                                </div>
+                            </div>
+                        </div>
+						<div class="col-4">
+                            <div id="total_project_data" class='card box navigate_action_total_project'>
+                                <div class="card-body box-body">
+                                    <t t-if="response.total_project_data and response.total_project_data.length">
+											<h1><t t-esc="response.total_project_data.length"/></h1>
+                                    </t>
+                                    <t t-else=""><h1>0</h1></t>
+                                    <h5>Total Projects</h5>
+                                </div>
+                            </div>
+                        </div>
+						<div class="col-4">
+                            <div id="active_task_data" class='card box navigate_action_total_task'>
+                                <div class="card-body box-body">
+                                    <t t-if="response.active_task_data and response.active_task_data.length">
+											<h1><t t-esc="response.active_task_data.length"/></h1>
+                                    </t>
+                                    <t t-else=""><h1>0</h1></t>
+                                    <h5>Active Task</h5>
+                                </div>
+                            </div>
+                        </div>
+					</div>
+					<div class="row mt-2">
+                        <div class="col-4">
+                            <div id="myoverdue_task_data" class='card box navigate_action_total_task'>
+                                <div class="card-body box-body">
+                                    <t t-if="response.myoverdue_task_data and response.myoverdue_task_data.length">
+											<h1><t t-esc="response.myoverdue_task_data.length"/></h1>
+                                    </t>
+                                    <t t-else=""><h1>0</h1></t>
+                                    <h5>MyOverdue Task</h5>
+                                </div>
+                            </div>
+                        </div>
+						<div class="col-4">
+                            <div id="overdue_task_data" class='card box navigate_action_total_task'>
+                                <div class="card-body box-body">
+                                    <t t-if="response.overdue_task_data and response.overdue_task_data.length">
+											<h1><t t-esc="response.overdue_task_data.length"/></h1>
+                                    </t>
+                                    <t t-else=""><h1>0</h1></t>
+                                    <h5>Overdue Task</h5>
+                                </div>
+                            </div>
+                        </div>
+						<div class="col-4">
+                            <div id="today_task_data" class='card box navigate_action_total_task'>
+                                <div class="card-body box-body">
+                                    <t t-if="response.today_task_data and response.today_task_data.length">
+											<h1><t t-esc="response.today_task_data.length"/></h1>
+                                    </t>
+                                    <t t-else=""><h1>0</h1></t>
+                                    <h5>Today Task</h5>
+                                </div>
+                            </div>
+                        </div>
+					</div>	
+				</div>
+			</div>
+		</div>	
+	</t>
+
+	<!-- ======================Charts======================== -->
+    <div class="row" t-name="DeadlineChart">
+		<div class='col-7 mt-3 pr-3'>
+			<div class="card table-card">
+				<div class="card-header table-header">
+					<span>
+						<b>All Task</b>
+					</span>
+				</div>
+				<table id="myTable_all_task" class="table table-hover">
+					<thead>
+						<tr style='line-height:215%'>
+							<th>Name</th>
+							<th>Project</th>
+							<th><center>Deadline-Date</center></th>
+							<th><center>Priority</center></th>
+							<th></th> </tr>
+					</thead>
+					<tbody>
+						<t t-if="widget.state.TaskList.length ">
+							</t>
+						<t t-else="">
+							<tr>
+								<td colspan="5" style="text-align: center;">No data available</td>
+							</tr>
+						</t>
+					</tbody>
+				</table>
+
+				<div class="pagination-buttons text-center d-flex align-items-center justify-content-center text-primary m-2">
+					<t t-if ="Math.ceil(widget.state.totalallrows/widget.state.rowsPerPage) > 0">
+						<button id="prev_buttons" class="btn btn-link" t-on-click="(e) => this.prevPages(e)">
+							<i class="fa fa-chevron-circle-left fa-2x" aria-hidden="true"></i>
+						</button>
+						<span class="px-2"><b>Page</b></span>
+						<b><span id="tsk_list">1</span></b>
+						<span class="px-2"><b>of</b></span>
+						<b><t t-esc="Math.ceil(widget.state.totalallrows/widget.state.rowsPerPage)"/></b>
+						<span class="px-2"> </span>
+						<button id="next_buttons" class="btn btn-link" t-on-click="(e) => this.nextPages(e)">
+							<i class="fa fa-chevron-circle-right fa-2x" aria-hidden="true"></i>
+						</button>
+					</t>
+				</div>
+			</div>
+		</div>		
+
+		<div class="col-5" t-name="deadline_charts">
+			<div class="mt-3 col-12">
+				<div class="row gy-2 d-flex align-items-stretch">
+					<div class="col-lg-12 col-md-5 col-12">
+						<div class="card table-card h-100" style="overflow-x:clip;">
+							<div class="card-title text-center p-3" style="font-weight:600; font-size:20px;">
+								<div class="row">
+									<div class="col-2">
+									</div>
+									<div class="col-8">
+										Task Deadline
+									</div>
+									<div class="col-2">
+										<i class="fa fa-download" id="task_deadline_chart_data_btn" style="cursor: pointer;" aria-hidden="true" t-on-click="(e) => this._downloadChart(e)" />
+									</div>
+								</div>
+							</div>
+							<div class="card-body text-center">
+								<canvas id="task_deadline_chart_data" class="bar-chart" />
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="row" t-name="StagesChart">
+		<div class="col-6 pr-1 pl-1" t-name="stages_charts">
+			<div class="mt-5 col-12">
+				<div class="row gy-2 d-flex align-items-stretch">
+					<div class="col-lg-12 col-md-5 col-12">
+						<div class="card table-card h-100" style="overflow-x:clip;">
+							<div class="card-title text-center p-3" style="font-weight:600; font-size:20px;">
+								<div class="row">
+									<div class="col-2">
+									</div>
+									<div class="col-8">
+										Task By Stages
+									</div>
+									<div class="col-2">
+										<i class="fa fa-download" id="stages_chart_data_btn" style="cursor: pointer;" aria-hidden="true" t-on-click="(e) => this._downloadChart(e)" />
+									</div>
+								</div>
+							</div>
+							<div class="card-body text-center">
+								<canvas id="stages_chart_data" class="bar-chart" />
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-6 pl-1" t-name="projects_charts">
+			<div class="mt-5 col-12">
+				<div class="row gy-2 d-flex align-items-stretch">
+					<div class="col-lg-12 col-md-5 col-12">
+						<div class="card table-card h-100" style="overflow-x:clip;">
+							<div class="card-title text-center p-3" style="font-weight:600; font-size:20px;">
+								<div class="row">
+									<div class="col-2">
+									</div>
+									<div class="col-8">
+										Task By Project
+									</div>
+									<div class="col-2">
+										<i class="fa fa-download" id="project_chart_data_btn" style="cursor: pointer;" aria-hidden="true" t-on-click="(e) => this._downloadChart(e)" />
+									</div>
+								</div>
+							</div>
+							<div class="card-body text-center">
+								<canvas id="project_chart_data" class="bar-chart" />
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="row" t-name="TimesheetChart">
+		<div class="col-12 pl-1" t-name="timesheet_charts">
+			<div class="mt-5 col-12">
+				<div class="row gy-2 d-flex align-items-stretch">
+					<div class="col-lg-12 col-md-5 col-12">
+						<div class="card table-card h-100" style="overflow-x:clip;">
+							<div class="card-title text-center p-3" style="font-weight:600; font-size:20px;">
+								<div class="row">
+									<div class="col-2">
+									</div>
+									<div class="col-8">
+										Timesheet Hours
+									</div>
+									<div class="col-2">
+										<i class="fa fa-download" id="timesheet_chart_data_btn" style="cursor: pointer;" aria-hidden="true" t-on-click="(e) => this._downloadChart(e)" />
+									</div>
+								</div>
+							</div>
+							<div class="card-body text-center">
+								<canvas id="timesheet_chart_data" class="bar1-chart" />
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<!-- ==================List===================== -->
+    <t t-name="ProjectTable">
+        <div class="mt-5 mb-3 ">
+			<div class="col-lg-12 pl-1">
+				<div class="row mt-2">
+					<div class='col-6'>
+						<div class="card table-card">
+							<div class="card-header table-header">
+								<span style='line-height:235%'>
+									<b>Activities</b>
+								</span>
+							</div>
+							<table id="myTable_activity" class="table table-hover">
+								<thead>
+									<tr style='line-height:215%'>
+										<th>Task</th>
+										<th>Activity</th>
+										<th>Summary</th>
+										<th>Date</th>
+										<th></th>
+									</tr>
+								</thead>                    
+								<tbody>
+									<t t-if="widget.state.ActivityList.length ">
+										<t t-foreach="widget.state.ActivityList" t-as="row">
+											<tr data-record-id="row.id">
+											</tr>
+										</t>
+									</t>
+									<t t-else="">
+										<tr>
+											<td colspan="4" style="text-align: center;">No data available</td>
+										</tr>
+									</t>
+								</tbody>
+							</table>
+							
+							<div class="pagination-buttons text-center d-flex align-items-center justify-content-center text-primary m-2">
+								<t t-if ="Math.ceil(widget.state.totalRows/widget.state.rowsPerPage) > 0">
+									<i class="fa fa-chevron-circle-left fa-2x" aria-hidden="true" id = 'prev_button' t-on-click="(e) => this.prevPage(e)"> </i>
+										<span class="px-2"><b>Page</b></span>
+									<b><span id="activity_list">
+										1
+									</span></b>
+									<span class="px-2"><b>of</b></span>
+									<b><t t-esc="Math.ceil(widget.state.totalRows/widget.state.rowsPerPage)"/></b>
+									<span class="px-2"> </span>
+									<i class="fa fa-chevron-circle-right fa-2x" id = 'next_button' aria-hidden="true" t-on-click="(e) => this.nextPage(e)"> </i>
+								</t>
+							</div>
+						</div>
+					</div>
+					
+					<div class="col-6 pr-2" t-name="priority_chart">
+						<div class="col-lg-12 col-md-5 col-12">
+							<div class="card table-card h-100" style="overflow-x:clip;">
+								<div class="card-title text-center p-3" style="font-weight:600; font-size:20px;">
+									<div class="row">
+										<div class="col-2">
+										</div>
+										<div class="col-8">
+											Priority Wise Chart
+										</div>
+										<div class="col-2">
+											<i class="fa fa-download" id="task_priority_chart_data_btn" style="cursor: pointer;" aria-hidden="true" t-on-click="(e) => this._downloadChart(e)" />
+										</div>
+									</div>
+								</div>
+								<div class="card-body text-center">
+									<canvas id="task_priority_chart_data" class="bar1-chart" />
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</t>	
+			
+</templates>	
