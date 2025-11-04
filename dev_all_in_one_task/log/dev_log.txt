@@ -1,0 +1,31 @@
+---------------------------
+14 MAY 2025 - KPO
+---------------------------
+
+v 14.0.1.0 
+
+    * Merge module 
+    
+dev_project_task
+dev_project_task_dashboard
+dev_project_task_mass_action
+dev_project_task_number
+dev_project_task_priority
+dev_project_task_template
+dev_subtask_closing_alert
+dev_task_auto_assign_user
+dev_task_checklist
+dev_task_custom_fileds
+dev_task_meetings
+dev_task_overdue_days
+dev_task_overdue_reminder
+dev_task_print_report
+dev_task_quick_edit
+dev_task_reminder
+dev_task_send_by_mail
+dev_task_timer_log
+dev_task_timesheet_reminder
+
+
+
+dev_project_task_multi_user----> it is not merge

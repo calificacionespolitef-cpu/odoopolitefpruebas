@@ -1,0 +1,116 @@
+<?xml version="1.0" ?>
+<!--
+Copyright (C) 2015 DevIntelle Consulting Service Pvt.Ltd (<http://www.devintellecs.com>).
+
+For Module Support : devintelle@gmail.com  or Skype : devintelle
+ -->
+<odoo>
+    <record id="template_dev_task_overdue_reminder" model="mail.template">
+        <field name="name">Task Overdue Reminder</field>
+        <field name="subject">Task Deadline Overdue Reminder</field>
+        <field name="email_from">${(user.company and user.company.email or '') | safe}</field>
+        <field name="partner_to">${(object.partner_id.id) | safe}</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="body_html"><![CDATA[
+            <div style="background-color:#F3F5F6;color:#515166;font-family:Arial,Helvetica,sans-serif;font-size:14px;">
+                <p>Hello, <strong>${object.name}</strong></p>
+                <br/>
+                <p>Deadline of some tasks has already been passed, see details below</p>
+                ${object.get_overdue_task_details(object) |safe}
+                <br/>
+            </div>
+        ]]></field>
+    </record>
+     <record id="template_dev_task_send_by_mail" model="mail.template">
+        <field name="name">Task Send By Mail</field>
+        <field name="subject">Task Details with its Document</field>
+        <field name="email_from">${(user.company and user.company.email or '') | safe}</field>
+        <field name="model_id" ref="project.model_project_task"/>
+        <field name="body_html"><![CDATA[
+            <div style="background-color:#F3F5F6;color:#515166;font-family:Arial,Helvetica,sans-serif;font-size:14px;">
+                <p>Hello</strong></p>
+                <br/>
+                <br/>
+                <p>Task Details are as below</p>
+                  <br/>
+                <p>
+                    <strong>Task : </strong>${object.name}<br/>
+                    <strong>Project : </strong>${object.project_id and object.project_id.name or ''}<br/>
+                    <strong>Deadline : </strong>${object.get_task_deadline()}<br/>
+                </p>
+                  <br/>
+                <p>Document related to this task are attached with this email</p>
+                <br/>
+            </div>
+        ]]></field>
+    </record>
+     <record id="email_template_timesheet_reminder" model="mail.template">
+            <field name="name">Task Remaining Hours Reminder</field>
+            <field name="email_from">${(object.company_id.email or '')|safe}</field>
+            <field name="subject">Work is Remaining on Task</field>
+            <field name="partner_to"></field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="body_html"><![CDATA[
+<p>Hello <b>${object.user_id.name}</b>,</p>
+
+<p>This is gentle reminder to you that you have work pending on <b>${object.name}</b> Task.</p>
+<p>Details of task is as below</p>
+<br/>
+<table width="25%" border="1">
+    <tr>
+        <th width="15%" style>Planned Hours</th>
+        <td width="10%">${object.planned_hours} hours</th>
+    </tr>
+    <tr>
+        <th width="15%">Hours Spend</th>
+        <td width="10%">${object.effective_hours} hours</th>
+    </tr>
+    <tr>
+        <th width="15%">Remaining Hours</th>
+        <td width="10%">${object.remaining_hours} hours</th>
+    </tr>
+    <tr>
+        <th width="15%">Progress</th>
+        <td width="10%">${object.progress} %</th>
+    </tr>
+</table>
+
+% set company = object.user_id.company_id or ctx.get('company')
+<br/>
+<br/>
+<div style="font-family: 'Lucica Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 12px; color: rgb(34, 34, 34); background-color: #FFF; ">
+    <div style="width: 375px; margin: 0px; padding: 0px; background-color: #8E0000; border-top-left-radius: 5px 5px; border-top-right-radius: 5px 5px; background-repeat: repeat no-repeat;">
+        <h3 style="margin: 0px; padding: 2px 14px; font-size: 12px; color: #DDD;">
+            <strong style="text-transform:uppercase;">${company.name}</strong></h3>
+    </div>
+    <div style="width: 347px; margin: 0px; padding: 5px 14px; line-height: 16px; background-color: #F2F2F2;">
+        <span style="color: #222; margin-bottom: 5px; display: block; ">
+        % if company.street:
+            ${company.street}<br/>
+        % endif
+        % if company.street2:
+            ${company.street2}<br/>
+        % endif
+        % if company.city or company.zip:
+            ${company.zip} ${company.city}<br/>
+        % endif
+        % if company.country_id:
+            ${company.state_id and ('%s, ' % company.state_id.name) or ''} ${company.country_id.name or ''}<br/>
+        % endif
+        </span>
+        % if company.phone:
+            <div style="margin-top: 0px; margin-right: 0px; margin-bottom: 0px; margin-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px; padding-left: 0px; ">
+                Phone:&nbsp; ${company.phone}
+            </div>
+        % endif
+        % if company.website:
+            <div>
+                Web :&nbsp;<a href="${company.website}">${company.website}</a>
+            </div>
+        %endif
+        <p></p>
+    </div>
+</div>
+]]></field>
+        </record>
+</odoo>

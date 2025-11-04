@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Copyright (C) 2015 DevIntelle Consulting Service Pvt.Ltd (<http://www.devintellecs.com>).
+
+For Module Support : devintelle@gmail.com  or Skype : devintelle
+ -->
+<odoo>
+    <!--form-->
+    <record id="wizard_update_task" model="ir.ui.view">
+        <field name="name">wizard.update.task</field>
+        <field name="model">update.project</field>
+        <field name="arch" type="xml">
+            <form string="Update Mass Task">
+                <group>
+                    <group>
+                       <field name='select_id' widget="radio"/>
+                    </group>
+                    <group>
+                        <field name="user_id" attrs="{'invisible': [('select_id', '!=', 'users_id')]}"/>
+                        <field name="date_deadline" attrs="{'invisible': [('select_id', '!=', 'date')]}"/>
+                        <field name="tag_ids" widget="many2many_tags" attrs="{'invisible': [('select_id', '!=', 'tags_ids')]}"/>
+                        <field name="stage_id" attrs="{'invisible': [('select_id', '!=', 'stage_id')]}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button string="Update" name="update_values" type="object" class="oe_highlight"/>
+                    <button string="Close Window" class="oe_link" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <act_window id="update_task_wizard"
+                name="Update Mass Task"
+                res_model="update.project"
+                binding_model="project.task"
+                view_mode="form"
+                target="new"
+        />
+</odoo>
