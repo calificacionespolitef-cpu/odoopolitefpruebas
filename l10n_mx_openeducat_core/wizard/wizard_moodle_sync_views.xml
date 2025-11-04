@@ -20,6 +20,10 @@
                         <group string="🔧 Configuración de Moodle">
                             <field name="moodle_url" placeholder="https://plataforma.politefjrz.com"/>
                             <field name="moodle_token" password="True" placeholder="Token del webservice"/>
+                            <button name="action_test_connection" 
+                                    string="🔌 Probar Conexión" 
+                                    type="object" 
+                                    class="btn-secondary"/>
                         </group>
                         
                         <!-- TIPO DE SINCRONIZACIÓN -->
@@ -51,16 +55,41 @@
                         </group>
                         
                         <!-- RESULTADOS -->
-                        <group string="📊 Resultados" attrs="{'invisible': [('total_students', '=', 0)]}">
+                        <group string="📊 Resultados" attrs="{'invisible': [('processing_state', '=', 'draft')]}">
+                            <field name="processing_state" invisible="1"/>
+                            <label for="current_batch" string="Progreso"/>
+                            <div>
+                                <field name="current_batch" class="oe_inline"/> / 
+                                <field name="total_batches" class="oe_inline"/> lotes
+                            </div>
                             <field name="total_students" readonly="1"/>
+                            <field name="remaining_students" readonly="1" 
+                                   attrs="{'invisible': [('remaining_students', '=', 0)]}"/>
                             <field name="success_count" readonly="1"/>
                             <field name="failed_count" readonly="1"/>
                             <field name="not_found_count" readonly="1"/>
+                            <field name="student_ids_to_process" invisible="1"/>
                         </group>
                     </group>
                     
+                    <!-- MENSAJE DE PROGRESO -->
+                    <div class="alert alert-info" role="alert" 
+                         attrs="{'invisible': ['|', ('processing_state', '!=', 'in_progress'), ('remaining_students', '=', 0)]}">
+                        <strong>⏳ Procesamiento automático en progreso</strong>
+                        <p>Procesando lote <field name="current_batch" readonly="1"/> de <field name="total_batches" readonly="1"/>...</p>
+                        <p>Estudiantes restantes: <field name="remaining_students" readonly="1"/></p>
+                        <p><i>El proceso continúa automáticamente de 100 en 100 estudiantes.</i></p>
+                    </div>
+                    
+                    <!-- MENSAJE DE COMPLETADO -->
+                    <div class="alert alert-success" role="alert" 
+                         attrs="{'invisible': [('processing_state', '!=', 'completed')]}">
+                        <strong>✅ Sincronización completada</strong>
+                        <p>Se procesaron todos los estudiantes exitosamente.</p>
+                    </div>
+                    
                     <!-- LOG DE SINCRONIZACIÓN -->
-                    <notebook attrs="{'invisible': [('total_students', '=', 0)]}">
+                    <notebook attrs="{'invisible': [('processing_state', '=', 'draft')]}">
                         <page string="📝 Detalle de Sincronización">
                             <field name="log_ids" nolabel="1">
                                 <tree decoration-success="status == 'success'" 
@@ -79,11 +108,14 @@
                 </sheet>
                 
                 <footer>
+                    <!-- Botón único de sincronización -->
                     <button name="action_sync_students" 
-                            string="🔄 Sincronizar" 
+                            string="🔄 Iniciar Sincronización" 
                             type="object" 
                             class="btn-primary"
-                            attrs="{'invisible': [('total_students', '>', 0)]}"/>
+                            attrs="{'invisible': [('processing_state', '!=', 'draft')]}"/>
+                    
+                    <!-- Botón de cerrar -->
                     <button string="Cerrar" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
