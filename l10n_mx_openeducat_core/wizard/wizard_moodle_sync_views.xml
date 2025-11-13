@@ -33,6 +33,49 @@
                         </group>
                     </group>
                     
+                    <!-- AYUDA PARA MOODLE_ACTION -->
+                    <div class="alert alert-info" role="alert" 
+                         attrs="{'invisible': [('moodle_action', '!=', 'by_debt')]}">
+                        <strong>💳 Modo: Automático según deuda</strong>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Estado en Odoo</th>
+                                    <th>Facturas Vencidas</th>
+                                    <th>Acción en Moodle</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><b>Al corriente / Activo</b></td>
+                                    <td>0</td>
+                                    <td><span class="badge badge-success">ACTIVAR</span></td>
+                                </tr>
+                                <tr>
+                                    <td><b>Baja temporal</b></td>
+                                    <td>1</td>
+                                    <td><span class="badge badge-success">ACTIVAR</span></td>
+                                </tr>
+                                <tr>
+                                    <td><b>Baja temporal</b></td>
+                                    <td>2 o más</td>
+                                    <td><span class="badge badge-danger">SUSPENDER</span></td>
+                                </tr>
+                                <tr>
+                                    <td><b>Admisión en Draft</b></td>
+                                    <td>-</td>
+                                    <td><span class="badge badge-danger">SUSPENDER</span></td>
+                                </tr>
+                                <tr>
+                                    <td><b>Egresado / Baja definitiva</b></td>
+                                    <td>-</td>
+                                    <td><span class="badge badge-secondary">NO MODIFICAR</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p><i>⚠️ Solo actualiza Moodle, no modifica el estado del estudiante en Odoo</i></p>
+                    </div>
+                    
                     <!-- FILTROS DINÁMICOS -->
                     <group>
                         <group string="🎯 Filtros" attrs="{'invisible': [('sync_type', '=', 'all_active')]}">
@@ -68,6 +111,11 @@
                             <field name="success_count" readonly="1"/>
                             <field name="failed_count" readonly="1"/>
                             <field name="not_found_count" readonly="1"/>
+                            <!-- 🆕 NUEVOS CAMPOS DE DEUDA -->
+                            <field name="suspended_by_debt" readonly="1"
+                                   attrs="{'invisible': [('moodle_action', '!=', 'by_debt')]}"/>
+                            <field name="active_with_debt" readonly="1"
+                                   attrs="{'invisible': [('moodle_action', '!=', 'by_debt')]}"/>
                             <field name="student_ids_to_process" invisible="1"/>
                         </group>
                     </group>
@@ -86,6 +134,15 @@
                          attrs="{'invisible': [('processing_state', '!=', 'completed')]}">
                         <strong>✅ Sincronización completada</strong>
                         <p>Se procesaron todos los estudiantes exitosamente.</p>
+                        <!-- 🆕 RESUMEN DE DEUDA SI APLICA -->
+                        <div attrs="{'invisible': [('moodle_action', '!=', 'by_debt')]}">
+                            <hr/>
+                            <p><b>Resumen de deuda:</b></p>
+                            <ul>
+                                <li>💳 <b><field name="suspended_by_debt" readonly="1"/> estudiantes</b> suspendidos (Baja Temporal + 2 o más facturas vencidas)</li>
+                                <li>⚠️ <b><field name="active_with_debt" readonly="1"/> estudiantes</b> activos (Baja Temporal + 1 factura vencida)</li>
+                            </ul>
+                        </div>
                     </div>
                     
                     <!-- LOG DE SINCRONIZACIÓN -->
@@ -104,16 +161,51 @@
                                 </tree>
                             </field>
                         </page>
+                        
+                        <!-- 🆕 PESTAÑA DE FILTROS RÁPIDOS -->
+                        <page string="🔍 Filtros Rápidos" attrs="{'invisible': [('moodle_action', '!=', 'by_debt')]}">
+                            <group>
+                                <group string="❌ Suspendidos (Baja Temporal + 2+ facturas)">
+                                    <field name="log_ids" nolabel="1" 
+                                           domain="[('message', 'ilike', 'Baja temporal'), ('message', 'ilike', 'Suspender')]">
+                                        <tree create="false" edit="false" delete="false">
+                                            <field name="student_gr_no"/>
+                                            <field name="student_name"/>
+                                            <field name="student_state"/>
+                                            <field name="message"/>
+                                        </tree>
+                                    </field>
+                                </group>
+                                <group string="✅ Activos (Baja Temporal + 1 factura)">
+                                    <field name="log_ids" nolabel="1" 
+                                           domain="[('message', 'ilike', 'Baja temporal + 1 factura')]">
+                                        <tree create="false" edit="false" delete="false">
+                                            <field name="student_gr_no"/>
+                                            <field name="student_name"/>
+                                            <field name="student_state"/>
+                                            <field name="message"/>
+                                        </tree>
+                                    </field>
+                                </group>
+                            </group>
+                        </page>
                     </notebook>
                 </sheet>
                 
                 <footer>
-                    <!-- Botón único de sincronización -->
+                    <!-- Botón de iniciar sincronización -->
                     <button name="action_sync_students" 
                             string="🔄 Iniciar Sincronización" 
                             type="object" 
                             class="btn-primary"
                             attrs="{'invisible': [('processing_state', '!=', 'draft')]}"/>
+                    
+                    <!-- Botón de nueva sincronización (aparece cuando termina) -->
+                    <button name="action_new_sync" 
+                            string="🆕 Nueva Sincronización" 
+                            type="object" 
+                            class="btn-primary"
+                            attrs="{'invisible': [('processing_state', '!=', 'completed')]}"/>
                     
                     <!-- Botón de cerrar -->
                     <button string="Cerrar" class="btn-secondary" special="cancel"/>

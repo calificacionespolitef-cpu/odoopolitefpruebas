@@ -8,10 +8,9 @@
 
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
+from datetime import date
 import logging
 import requests
-from concurrent.futures import ThreadPoolExecutor, as_completed
-import time
 
 _logger = logging.getLogger(__name__)
 
@@ -74,11 +73,14 @@ class WizardMoodleSync(models.TransientModel):
     # CAMPOS DE ACCIÓN
     # ============================================
     moodle_action = fields.Selection([
-        ('auto', 'Automático (según estado Odoo)'),
+        ('by_debt', 'Automático (según deuda)'),
+        ('by_state', 'Según estado Odoo'),
         ('activate', 'Activar todos'),
         ('suspend', 'Suspender todos')
-    ], string='Acción en Moodle', default='auto', required=True,
-       help='Auto: Activos en Odoo = Activos en Moodle, otros = Suspendidos')
+    ], string='Acción en Moodle', default='by_debt', required=True,
+       help='''by_debt: Suspende según facturas vencidas
+by_state: Activos en Odoo = Activos en Moodle
+activate/suspend: Fuerza estado para todos''')
     
     # ============================================
     # CAMPOS DE RESULTADO
@@ -93,8 +95,10 @@ class WizardMoodleSync(models.TransientModel):
     success_count = fields.Integer(string='Exitosos', readonly=True)
     failed_count = fields.Integer(string='Fallidos', readonly=True)
     not_found_count = fields.Integer(string='No encontrados en Moodle', readonly=True)
+    suspended_by_debt = fields.Integer(string='Suspendidos (Baja Temporal + >=2 facturas)', readonly=True)
+    active_with_debt = fields.Integer(string='Activos (Baja Temporal + 1 factura)', readonly=True)
     
-    # 🆕 CAMPOS PARA PROCESAMIENTO POR LOTES
+    # CAMPOS PARA PROCESAMIENTO POR LOTES
     batch_size = fields.Integer(string='Tamaño de lote', default=100, readonly=True)
     current_batch = fields.Integer(string='Lote actual', default=0, readonly=True)
     total_batches = fields.Integer(string='Total de lotes', default=0, readonly=True)
@@ -110,13 +114,10 @@ class WizardMoodleSync(models.TransientModel):
     # MÉTODOS DE API MOODLE
     # ============================================
     def _moodle_request(self, function, params):
-        """
-        Realiza una petición al webservice de Moodle
-        """
+        """Realiza una petición al webservice de Moodle"""
         if not self.moodle_url or not self.moodle_token:
             raise UserError(_('Debe configurar la URL y Token de Moodle'))
         
-        # Asegurar que la URL termine correctamente
         moodle_url = self.moodle_url.rstrip('/')
         moodle_rest = f"{moodle_url}/webservice/rest/server.php"
         
@@ -127,17 +128,14 @@ class WizardMoodleSync(models.TransientModel):
         })
         
         try:
-            _logger.info(f"🌐 Llamando a Moodle: {function}")
-            _logger.info(f"📍 URL: {moodle_rest}")
+            _logger.info(f"[MOODLE API] Llamando a: {function}")
             response = requests.post(moodle_rest, data=params, timeout=30)
             response.raise_for_status()
             result = response.json()
             
-            _logger.info(f"📥 Status Code: {response.status_code}")
-            
             if isinstance(result, dict) and 'exception' in result:
                 error_msg = result.get('message', 'Error desconocido')
-                _logger.error(f"❌ Error de Moodle: {error_msg}")
+                _logger.error(f"[MOODLE API] Error: {error_msg}")
                 raise UserError(_(f"Error de Moodle: {error_msg}"))
             
             return result
@@ -151,96 +149,224 @@ class WizardMoodleSync(models.TransientModel):
             raise UserError(_(f"Error al parsear respuesta de Moodle: {str(e)}"))
     
     def _get_moodle_user_by_idnumber(self, idnumber):
-        """
-        Busca un usuario en Moodle por su matrícula (username)
-        """
+        """Busca un usuario en Moodle por su matrícula (username)"""
         try:
-            _logger.info(f"🔍 Buscando en Moodle usuario con matrícula: {idnumber}")
-            
-            # CORRECCIÓN: En Moodle el username ES la matrícula
             result = self._moodle_request('core_user_get_users', {
                 'criteria[0][key]': 'username',
                 'criteria[0][value]': idnumber
             })
             
-            _logger.info(f"📥 Respuesta de Moodle: {result}")
-            
             if result and isinstance(result, dict) and 'users' in result:
                 users = result['users']
                 if users:
-                    _logger.info(f"✅ Usuario encontrado: {users[0].get('username')} (ID: {users[0].get('id')})")
                     return users[0]
-                else:
-                    _logger.warning(f"⚠️ No se encontró usuario con username: {idnumber}")
             
             return None
         except Exception as e:
-            _logger.error(f"❌ Error al buscar usuario en Moodle para matrícula {idnumber}: {e}")
+            _logger.error(f"[MOODLE] Error al buscar usuario {idnumber}: {e}")
             return None
     
     def _update_moodle_user_status(self, moodle_user_id, suspended):
-        """
-        Actualiza el estado de suspensión de un usuario en Moodle
-        suspended: 0 = Activo, 1 = Suspendido
-        """
+        """Actualiza el estado de suspensión de un usuario en Moodle
+        suspended: True/False o 0/1"""
         try:
+            # Convertir a int (0 o 1)
+            suspend_value = 1 if suspended else 0
+            
+            _logger.info(f"[MOODLE] Actualizando user_id={moodle_user_id}, suspended={suspend_value}")
+            
             self._moodle_request('core_user_update_users', {
-                'users[0][id]': moodle_user_id,
-                'users[0][suspended]': suspended
+                'users[0][id]': int(moodle_user_id),
+                'users[0][suspended]': int(suspend_value)
             })
+            
+            _logger.info(f"[MOODLE] Usuario {moodle_user_id} actualizado correctamente")
             return True
         except Exception as e:
-            _logger.error(f"Error al actualizar usuario {moodle_user_id} en Moodle: {e}")
+            _logger.error(f"[MOODLE] Error al actualizar usuario {moodle_user_id}: {e}")
             return False
+    
+    # ============================================
+    # MÉTODOS DE LÓGICA DE DEUDA
+    # ============================================
+    def _get_unpaid_invoices_count(self, student):
+        """Cuenta las facturas VENCIDAS de un estudiante
+        SOLO cuenta facturas donde:
+        - Estado: Publicado (posted)
+        - NO están pagadas
+        - Fecha de vencimiento YA PASÓ (< hoy)
+        """
+        _logger.info(f"[DEUDA] Verificando facturas para: {student.name} ({student.gr_no})")
+        
+        if not student.partner_id:
+            _logger.info(f"[DEUDA] Sin partner_id - retorna 0")
+            return 0
+        
+        today = fields.Date.context_today(self)
+        _logger.info(f"[DEUDA] Fecha actual: {today}")
+        
+        # Buscar facturas no pagadas
+        invoices = self.env['account.move'].search([
+            ('partner_id', '=', student.partner_id.id),
+            ('move_type', '=', 'out_invoice'),
+            ('state', '=', 'posted'),
+            ('payment_state', 'in', ['not_paid', 'partial'])
+        ])
+        
+        _logger.info(f"[DEUDA] Total facturas no pagadas: {len(invoices)}")
+        
+        # Contar solo las VENCIDAS
+        unpaid_count = 0
+        for invoice in invoices:
+            if invoice.invoice_date_due:
+                if invoice.invoice_date_due < today:
+                    unpaid_count += 1
+                    _logger.info(f"[DEUDA]    VENCIDA: {invoice.name} | Vence: {invoice.invoice_date_due}")
+                else:
+                    _logger.info(f"[DEUDA]    Pendiente: {invoice.name} | Vence: {invoice.invoice_date_due} (no vencida)")
+            else:
+                _logger.info(f"[DEUDA]    Sin fecha vencimiento: {invoice.name}")
+        
+        _logger.info(f"[DEUDA] TOTAL FACTURAS VENCIDAS: {unpaid_count}")
+        return unpaid_count
+    
+    def _should_suspend_by_debt(self, student):
+        """
+        Determina si suspender según deuda
+        REGLAS:
+        - AL CORRIENTE + 0 facturas = ACTIVAR
+        - BAJA TEMPORAL + 1 factura = ACTIVAR
+        - BAJA TEMPORAL + 2+ facturas = SUSPENDER
+        - EGRESADO/BAJA DEFINITIVA = NO MODIFICAR
+        - ADMISIÓN DRAFT = SUSPENDER
+        
+        Retorna: (should_suspend, mensaje)
+        """
+        _logger.info(f"[REGLAS] Evaluando: {student.name}")
+        _logger.info(f"[REGLAS] Estado Odoo: {student.state}")
+        
+        # Ignorar egresados y bajas definitivas
+        if student.state in ['Egresado', 'Baja definitiva']:
+            _logger.info(f"[REGLAS] Resultado: NO MODIFICAR (Egresado/Baja definitiva)")
+            return (False, 'Egresado/Baja definitiva - No modificar')
+        
+        # Verificar admisión draft
+        admission = self.env['op.admission'].search([
+            ('student_id', '=', student.id)
+        ], limit=1)
+        
+        if admission and admission.state == 'draft':
+            _logger.info(f"[REGLAS] Resultado: SUSPENDER (Admisión Draft)")
+            return (True, 'Admisión en Draft - Suspender')
+        
+        # Contar facturas vencidas
+        unpaid_count = self._get_unpaid_invoices_count(student)
+        
+        # APLICAR REGLAS
+        if student.state == 'Al corriente':
+            if unpaid_count == 0:
+                _logger.info(f"[REGLAS] Resultado: ACTIVAR (Al corriente sin deuda)")
+                return (False, 'Al corriente sin deuda - Activar')
+            else:
+                _logger.info(f"[REGLAS] Resultado: SUSPENDER (Al corriente CON {unpaid_count} factura(s) - inconsistencia)")
+                return (True, f'Al corriente con {unpaid_count} factura(s) vencida(s) - Suspender')
+        
+        elif student.state == 'Baja temporal':
+            if unpaid_count >= 2:
+                _logger.info(f"[REGLAS] Resultado: SUSPENDER (Baja temporal + {unpaid_count} facturas)")
+                return (True, f'Baja temporal + {unpaid_count} facturas vencidas - Suspender')
+            elif unpaid_count == 1:
+                _logger.info(f"[REGLAS] Resultado: ACTIVAR (Baja temporal + 1 factura)")
+                return (False, 'Baja temporal + 1 factura vencida - Activar')
+            else:
+                _logger.info(f"[REGLAS] Resultado: ACTIVAR (Baja temporal sin facturas vencidas)")
+                return (False, 'Baja temporal sin facturas vencidas - Activar')
+        
+        else:
+            # Otros estados
+            if unpaid_count >= 2:
+                _logger.info(f"[REGLAS] Resultado: SUSPENDER (Estado {student.state} + {unpaid_count} facturas)")
+                return (True, f'Estado {student.state} + {unpaid_count} facturas - Suspender')
+            else:
+                _logger.info(f"[REGLAS] Resultado: ACTIVAR (Estado {student.state})")
+                return (False, f'Estado {student.state} - Activar')
     
     # ============================================
     # MÉTODOS DE SINCRONIZACIÓN
     # ============================================
     def _sync_student(self, student):
-        """
-        Sincroniza un estudiante individual con Moodle
-        Retorna: (success, message)
-        """
-        if not student.gr_no:
-            return (False, 'Sin matrícula')
+        """Sincroniza un estudiante con Moodle"""
+        _logger.info(f"")
+        _logger.info(f"{'='*70}")
+        _logger.info(f"[SYNC] PROCESANDO: {student.name} ({student.gr_no})")
+        _logger.info(f"{'='*70}")
         
-        # Buscar usuario en Moodle
+        if not student.gr_no:
+            _logger.info(f"[SYNC] ERROR: Sin matrícula")
+            return (False, 'Sin matrícula', None)
+        
+        # Buscar en Moodle
         moodle_user = self._get_moodle_user_by_idnumber(student.gr_no)
         
         if not moodle_user:
-            return (False, 'No encontrado en Moodle')
+            _logger.info(f"[SYNC] ERROR: No encontrado en Moodle")
+            return (False, 'No encontrado en Moodle', None)
         
         moodle_user_id = moodle_user.get('id')
         current_suspended = moodle_user.get('suspended', 0)
         
-        # Determinar acción según configuración
-        if self.moodle_action == 'activate':
-            should_suspend = 0
-        elif self.moodle_action == 'suspend':
-            should_suspend = 1
-        else:  # auto
-            # Activo en Odoo = Activo en Moodle
-            should_suspend = 0 if student.state == 'Al corriente' else 1
+        _logger.info(f"[SYNC] Usuario Moodle ID: {moodle_user_id}")
+        _logger.info(f"[SYNC] Estado actual en Moodle: {'Suspendido' if current_suspended else 'Activo'}")
         
-        # Verificar si necesita actualización
-        if current_suspended == should_suspend:
-            status = 'Activo' if should_suspend == 0 else 'Suspendido'
-            return (True, f'Ya estaba {status}')
+        # Determinar acción
+        debt_category = None
+        
+        if self.moodle_action == 'by_debt':
+            should_suspend, message_detail = self._should_suspend_by_debt(student)
+            
+            # Categorizar
+            if should_suspend:
+                debt_category = 'suspended_debt'
+            else:
+                unpaid = self._get_unpaid_invoices_count(student)
+                debt_category = 'active_debt' if unpaid == 1 else 'active_no_debt'
+        
+        elif self.moodle_action == 'activate':
+            should_suspend = False
+            message_detail = 'Forzar activación'
+        
+        elif self.moodle_action == 'suspend':
+            should_suspend = True
+            message_detail = 'Forzar suspensión'
+        
+        else:  # by_state
+            should_suspend = student.state != 'Al corriente'
+            message_detail = f'Según estado: {student.state}'
+        
+        # Verificar si necesita cambio
+        needs_change = (current_suspended == 1 and not should_suspend) or \
+                       (current_suspended == 0 and should_suspend)
+        
+        if not needs_change:
+            status = 'Activo' if not should_suspend else 'Suspendido'
+            _logger.info(f"[SYNC] Ya estaba {status} - No requiere cambio")
+            return (True, f'Ya estaba {status} - {message_detail}', debt_category)
         
         # Actualizar en Moodle
-        action_text = "Activando" if should_suspend == 0 else "Suspendiendo"
-        _logger.info(f"   {action_text}: {student.name} ({student.gr_no})")
+        action = "ACTIVAR" if not should_suspend else "SUSPENDER"
+        _logger.info(f"[SYNC] Acción a realizar: {action}")
+        _logger.info(f"[SYNC] Razón: {message_detail}")
         
         if self._update_moodle_user_status(moodle_user_id, should_suspend):
-            status = 'Activado' if should_suspend == 0 else 'Suspendido'
-            return (True, status)
+            status = 'Activado' if not should_suspend else 'Suspendido'
+            _logger.info(f"[SYNC] ÉXITO: {status}")
+            return (True, f'{status} - {message_detail}', debt_category)
         else:
-            return (False, 'Error al actualizar')
+            _logger.error(f"[SYNC] ERROR: Fallo al actualizar")
+            return (False, f'Error al actualizar - {message_detail}', None)
     
     def _get_students_to_sync(self):
-        """
-        Obtiene la lista de estudiantes a sincronizar según los filtros
-        """
+        """Obtiene estudiantes a sincronizar según filtros"""
         domain = []
         
         if self.sync_type == 'by_student':
@@ -258,25 +384,13 @@ class WizardMoodleSync(models.TransientModel):
             if not self.academic_year_id:
                 raise UserError(_('Debe seleccionar un año académico'))
             
-            # Buscar estudiantes del año académico
-            Admission = self.env['op.admission.register']
+            admissions = self.env['op.admission'].search([
+                ('register_id.academic_years_id', '=', self.academic_year_id.id)
+            ])
             
-            if 'academic_year_id' in Admission._fields:
-                year_field = 'academic_year_id'
-            elif 'academic_years_id' in Admission._fields:
-                year_field = 'academic_years_id'
-            else:
-                raise UserError(_('No se encontró campo de año académico en op.admission.register'))
-            
-            admissions = Admission.search([(year_field, '=', self.academic_year_id.id)])
             student_ids = set()
-            
             for adm in admissions:
-                if hasattr(adm, 'admission_ids') and adm.admission_ids:
-                    for entrada in adm.admission_ids:
-                        if entrada.student_id:
-                            student_ids.add(entrada.student_id.id)
-                elif hasattr(adm, 'student_id') and adm.student_id:
+                if adm.student_id:
                     student_ids.add(adm.student_id.id)
             
             if not student_ids:
@@ -298,25 +412,18 @@ class WizardMoodleSync(models.TransientModel):
     # ACCIÓN PRINCIPAL
     # ============================================
     def action_sync_students(self):
-        """
-        Ejecuta la sincronización con Moodle (primer lote o inicia proceso)
-        """
+        """Ejecuta la sincronización"""
         self.ensure_one()
         
-        # Si es la primera vez, obtener todos los estudiantes
         if self.processing_state == 'draft':
             return self._start_sync_process()
         else:
-            # Continuar con el siguiente lote
             return self._process_next_batch()
     
     def _start_sync_process(self):
-        """
-        Inicia el proceso de sincronización y procesa el primer lote
-        """
+        """Inicia el proceso"""
         self.ensure_one()
         
-        # Obtener estudiantes
         try:
             students = self._get_students_to_sync()
         except UserError as e:
@@ -329,14 +436,13 @@ class WizardMoodleSync(models.TransientModel):
         total_batches = (total_count + self.batch_size - 1) // self.batch_size
         
         _logger.info(f"{'='*60}")
-        _logger.info(f"🔄 INICIANDO SINCRONIZACIÓN CON MOODLE")
-        _logger.info(f"   Total de estudiantes: {total_count}")
-        _logger.info(f"   Tamaño de lote: {self.batch_size}")
-        _logger.info(f"   Total de lotes: {total_batches}")
-        _logger.info(f"   Acción: {self.moodle_action}")
+        _logger.info(f"[INICIO] SINCRONIZACIÓN CON MOODLE")
+        _logger.info(f"[INICIO] Total estudiantes: {total_count}")
+        _logger.info(f"[INICIO] Tamaño lote: {self.batch_size}")
+        _logger.info(f"[INICIO] Total lotes: {total_batches}")
+        _logger.info(f"[INICIO] Acción: {self.moodle_action}")
         _logger.info(f"{'='*60}")
         
-        # Guardar IDs de estudiantes para procesar
         student_ids = [s.id for s in students]
         
         self.write({
@@ -348,16 +454,12 @@ class WizardMoodleSync(models.TransientModel):
             'student_ids_to_process': ','.join(map(str, student_ids))
         })
         
-        # Procesar primer lote
         return self._process_next_batch()
     
     def _process_next_batch(self):
-        """
-        Procesa el siguiente lote de estudiantes automáticamente
-        """
+        """Procesa siguiente lote"""
         self.ensure_one()
         
-        # Obtener IDs pendientes
         if not self.student_ids_to_process:
             return self._finish_sync_process()
         
@@ -366,7 +468,6 @@ class WizardMoodleSync(models.TransientModel):
         if not pending_ids:
             return self._finish_sync_process()
         
-        # Tomar los primeros batch_size estudiantes
         batch_ids = pending_ids[:self.batch_size]
         remaining_ids = pending_ids[self.batch_size:]
         
@@ -375,20 +476,18 @@ class WizardMoodleSync(models.TransientModel):
         current_batch_num = self.current_batch + 1
         
         _logger.info(f"")
-        _logger.info(f"{'='*60}")
-        _logger.info(f"📦 PROCESANDO LOTE {current_batch_num}/{self.total_batches}")
-        _logger.info(f"   Estudiantes en este lote: {len(students_batch)}")
-        _logger.info(f"   Restantes después: {len(remaining_ids)}")
-        _logger.info(f"{'='*60}")
+        _logger.info(f"[LOTE {current_batch_num}/{self.total_batches}] Procesando {len(students_batch)} estudiantes")
         
-        # Sincronizar cada estudiante del lote
+        # Procesar cada estudiante
         log_vals = []
         success = 0
         failed = 0
         not_found = 0
+        suspended_debt = 0
+        active_debt = 0
         
         for student in students_batch:
-            success_flag, message = self._sync_student(student)
+            success_flag, message, debt_category = self._sync_student(student)
             
             if success_flag:
                 if 'No encontrado' in message:
@@ -397,11 +496,15 @@ class WizardMoodleSync(models.TransientModel):
                 else:
                     success += 1
                     status = 'success'
+                    
+                    if debt_category == 'suspended_debt':
+                        suspended_debt += 1
+                    elif debt_category == 'active_debt':
+                        active_debt += 1
             else:
                 failed += 1
                 status = 'failed'
             
-            # Crear log
             log_vals.append((0, 0, {
                 'student_id': student.id,
                 'student_name': student.name,
@@ -411,35 +514,29 @@ class WizardMoodleSync(models.TransientModel):
                 'message': message
             }))
         
-        # Actualizar contadores
         self.write({
             'log_ids': log_vals,
             'success_count': self.success_count + success,
             'failed_count': self.failed_count + failed,
             'not_found_count': self.not_found_count + not_found,
+            'suspended_by_debt': self.suspended_by_debt + suspended_debt,
+            'active_with_debt': self.active_with_debt + active_debt,
             'current_batch': current_batch_num,
             'remaining_students': len(remaining_ids),
             'student_ids_to_process': ','.join(map(str, remaining_ids)) if remaining_ids else ''
         })
         
-        _logger.info(f"")
-        _logger.info(f"✅ Lote {current_batch_num} completado:")
-        _logger.info(f"   Exitosos: {success}")
-        _logger.info(f"   Fallidos: {failed}")
-        _logger.info(f"   No encontrados: {not_found}")
+        _logger.info(f"[LOTE {current_batch_num}] Completado: {success} éxitos, {failed} fallos, {not_found} no encontrados")
         
-        # 🆕 PROCESAMIENTO AUTOMÁTICO: Si quedan estudiantes, procesar automáticamente
         if remaining_ids:
-            _logger.info(f"🔄 Procesando siguiente lote automáticamente...")
-            self.env.cr.commit()  # Commit para guardar progreso
-            return self._process_next_batch()  # Llamada recursiva
+            _logger.info(f"[LOTE {current_batch_num}] Procesando siguiente lote...")
+            self.env.cr.commit()
+            return self._process_next_batch()
         else:
             return self._finish_sync_process()
     
     def _finish_sync_process(self):
-        """
-        Finaliza el proceso de sincronización
-        """
+        """Finaliza el proceso"""
         self.ensure_one()
         
         self.write({
@@ -449,12 +546,14 @@ class WizardMoodleSync(models.TransientModel):
         
         _logger.info(f"")
         _logger.info(f"{'='*60}")
-        _logger.info(f"🏁 SINCRONIZACIÓN COMPLETADA")
-        _logger.info(f"📊 RESULTADO FINAL:")
-        _logger.info(f"   Total procesados: {self.total_students}")
-        _logger.info(f"   ✅ Exitosos: {self.success_count}")
-        _logger.info(f"   ❌ Fallidos: {self.failed_count}")
-        _logger.info(f"   🔍 No encontrados: {self.not_found_count}")
+        _logger.info(f"[FIN] SINCRONIZACIÓN COMPLETADA")
+        _logger.info(f"[FIN] Total procesados: {self.total_students}")
+        _logger.info(f"[FIN] Exitosos: {self.success_count}")
+        _logger.info(f"[FIN] Fallidos: {self.failed_count}")
+        _logger.info(f"[FIN] No encontrados: {self.not_found_count}")
+        if self.moodle_action == 'by_debt':
+            _logger.info(f"[FIN] Suspendidos por deuda: {self.suspended_by_debt}")
+            _logger.info(f"[FIN] Activos con 1 factura: {self.active_with_debt}")
         _logger.info(f"{'='*60}")
         
         return {
@@ -466,24 +565,42 @@ class WizardMoodleSync(models.TransientModel):
             'context': {'show_results': True}
         }
     
+    def action_new_sync(self):
+        """Crea una nueva sincronización limpia"""
+        self.ensure_one()
+        
+        # Crear nuevo wizard con los mismos valores de configuración
+        new_wizard = self.create({
+            'moodle_url': self.moodle_url,
+            'moodle_token': self.moodle_token,
+            'sync_type': self.sync_type,
+            'academic_year_id': self.academic_year_id.id if self.academic_year_id else False,
+            'student_state': self.student_state,
+            'moodle_action': self.moodle_action,
+        })
+        
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'wizard.moodle.sync',
+            'res_id': new_wizard.id,
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {}
+        }
+    
     @api.onchange('student_gr_no')
     def _onchange_student_gr_no(self):
-        """
-        Buscar estudiante por matrícula
-        """
+        """Buscar estudiante por matrícula"""
         if self.student_gr_no:
             student = self.env['op.student'].search([('gr_no', '=', self.student_gr_no)], limit=1)
             if student:
                 self.student_id = student.id
     
     def action_test_connection(self):
-        """
-        Prueba la conexión con Moodle
-        """
+        """Prueba la conexión con Moodle"""
         self.ensure_one()
         
         try:
-            # Intentar obtener info del sitio
             result = self._moodle_request('core_webservice_get_site_info', {})
             
             site_name = result.get('sitename', 'N/A')
