@@ -20,6 +20,7 @@
 ##############################################################################
 
 from datetime import datetime
+import unicodedata  # Importante para limpiar acentos
 
 from dateutil.relativedelta import relativedelta
 from odoo import models, fields, api, _
@@ -63,9 +64,11 @@ class OpAdmission(models.Model):
         if len(batch) > 0:
             self.batch_id = batch.id
 
-    @api.onchange('birth_state_id')
+    @api.onchange('birth_state_id', 'birth_country_id')
     def _onchange_birth_state_id(self):
-        if self.birth_state_id and self.birth_country_id and self.name and self.last_name and self.birth_date:
+        # Se agrega birth_country_id para recalcular si cambian el pais
+        # NOTA: Se relaja la condicion birth_state_id para permitir extranjeros sin estado
+        if self.birth_country_id and self.name and self.last_name and self.birth_date:
             for record in self:
                 nombres = ''
                 datos = {'nombres': '',
@@ -75,6 +78,8 @@ class OpAdmission(models.Model):
                          'genero': False,
                          'estado': False
                          }
+                
+                # Logica para construir nombres
                 if record.student_id:
                     if record.student_id.middle_name:
                         nombres += record.student_id.first_name + ' ' + record.student_id.middle_name
@@ -83,13 +88,9 @@ class OpAdmission(models.Model):
                     materno = ''
                     if len(record.student_id.last_name.split(' ')) > 1:
                         materno = record.student_id.last_name.split(' ')[1]
-                    datos = {'nombres': nombres,
-                            'paterno': record.student_id.last_name.split(' ')[0],
-                            'materno': materno,
-                            'fecha': fields.Date().to_string(record.birth_date),
-                            'genero': record.gender,
-                            'estado': record.birth_state_id.name
-                            }
+                    
+                    paterno_val = record.student_id.last_name.split(' ')[0]
+                    
                 elif not record.student_id:
                     if record.middle_name:
                         nombres += record.first_name + ' ' + record.middle_name
@@ -98,16 +99,37 @@ class OpAdmission(models.Model):
                     materno = ''
                     if len(record.last_name.split(' ')) > 1:
                         materno = record.last_name.split(' ')[1]
-                    datos = {'nombres': nombres,
-                            'paterno': record.last_name.split(' ')[0],
-                            'materno': materno,
-                            'fecha': fields.Date().to_string(record.birth_date),
-                            'genero': record.gender,
-                            'estado': record.birth_state_id.name
-                            }
+                    
+                    paterno_val = record.last_name.split(' ')[0]
+
+                # --- CORRECCION LOGICA ESTADO ---
+                estado_nombre = ''
+                # Si es Mexico (Code MX o ID 156 por default), intenta sacar el nombre del estado
+                if record.birth_country_id.code == 'MX' or record.birth_country_id.id == 156:
+                    if record.birth_state_id:
+                        estado_nombre = record.birth_state_id.name
+                    else:
+                        # Si es MX pero no hay estado, no calculamos para evitar error
+                        continue 
+                else:
+                    # Si es extranjero, forzamos la cadena para que el diccionario la detecte como NE
+                    estado_nombre = 'NACIDO EXTRANJERO'
+
+                datos = {
+                    'nombres': nombres,
+                    'paterno': paterno_val,
+                    'materno': materno,
+                    'fecha': fields.Date().to_string(record.birth_date),
+                    'genero': record.gender,
+                    'estado': estado_nombre
+                }
+
                 curp = ''
-                if datos['nombres'] != '' and datos['paterno'] and datos['materno'] and datos['fecha'] and datos['genero'] and datos['estado']:
-                    curp = CalculeCURP(**datos).data
+                if datos['nombres'] != '' and datos['paterno'] and datos['fecha'] and datos['genero'] and datos['estado']:
+                    try:
+                        curp = CalculeCURP(**datos).data
+                    except Exception:
+                        curp = ''
 
                 record.curp = curp
 
@@ -178,6 +200,15 @@ class ResStateCity(models.Model):
 
 
 class Utils(object):
+    
+    def remover_acentos(self, texto):
+        """
+        Elimina acentos y caracteres especiales para estandarizar.
+        """
+        if not texto:
+            return ''
+        return ''.join((c for c in unicodedata.normalize('NFD', texto) if unicodedata.category(c) != 'Mn'))
+
     def quita_articulo(self, articulo):
         """
         Quitar articulo.
@@ -333,9 +364,12 @@ class Utils(object):
 
     def upper(self, texto):
         """
-        Convertir palabra de mayusculas.
+        Convertir palabra de mayusculas y quitar acentos.
         """
+        if not texto:
+            return ''
         palabra = texto.upper()
+        palabra = self.remover_acentos(palabra)
         return palabra.strip()
 
     def get_anio(self, fecha):
@@ -354,6 +388,8 @@ class BaseGenerator(object):
         raise NotImplementedError("No implemetado.")
 
     def parse(self, nombres, paterno, materno=None, estado=None):
+        # Al pasar por Utils().upper() se eliminan los acentos
+        # Esto permite que "MÉXICO" entre al diccionario como "MEXICO"
         if estado != None:
             self.estado = Utils().upper(estado)
 
@@ -440,22 +476,65 @@ class BaseGenerator(object):
 
     def entidad_federativa(self, param):
         estado = None
+        # Diccionario actualizado para cubrir nombres completos y variantes
         estados = {
-            '': '', 'AGUASCALIENTES': 'AS', 'BAJA CALIFORNIA': 'BC',
-            'BAJA CALIFORNIA SUR': 'BS', 'CAMPECHE': 'CC', 'CHIAPAS': 'CS',
-            'CHIHUAHUA': 'CH', 'COAHUILA': 'CL', 'COLIMA': 'CM', 'DISTRITO FEDERAL': 'DF',
-            'DURANGO': 'DG', 'GUANAJUATO': 'GT', 'GUERRERO': 'GR', 'HIDALGO': 'HG',
-            'JALISCO': 'JC', 'MEXICO': 'MC', 'MICHOACAN': 'MN', 'MORELOS': 'MS',
-            'NAYARIT': 'NT', 'NUEVO LEON': 'NL', 'OAXACA': 'OC', 'PUEBLA': 'PL',
-            'QUERETARO': 'QT', 'QUINTANA ROO': 'QR', 'SAN LUIS POTOSI': 'SP',
-            'SINALOA': 'SL', 'SONORA': 'SR', 'TABASCO': 'TC', 'TAMAULIPAS': 'TS',
-            'TLAXCALA': 'TL', 'VERACRUZ': 'VZ', 'YUCATÁN': 'YN', 'ZACATECAS': 'ZS',
-            'NACIDO EXTRANJERO': 'NE', 'JUAREZ': '',
+            '': '', 
+            'AGUASCALIENTES': 'AS', 
+            'BAJA CALIFORNIA': 'BC',
+            'BAJA CALIFORNIA SUR': 'BS', 
+            'CAMPECHE': 'CC', 
+            'CHIAPAS': 'CS',
+            'CHIHUAHUA': 'CH', 
+            'COAHUILA': 'CL', 
+            'COAHUILA DE ZARAGOZA': 'CL',
+            'COLIMA': 'CM', 
+            'DISTRITO FEDERAL': 'DF',
+            'CIUDAD DE MEXICO': 'DF',
+            'CDMX': 'DF',
+            'DURANGO': 'DG', 
+            'GUANAJUATO': 'GT', 
+            'GUERRERO': 'GR', 
+            'HIDALGO': 'HG',
+            'JALISCO': 'JC', 
+            'MEXICO': 'MC', 
+            'ESTADO DE MEXICO': 'MC',
+            'MICHOACAN': 'MN', 
+            'MICHOACAN DE OCAMPO': 'MN',
+            'MORELOS': 'MS',
+            'NAYARIT': 'NT', 
+            'NUEVO LEON': 'NL', 
+            'OAXACA': 'OC', 
+            'PUEBLA': 'PL',
+            'QUERETARO': 'QT', 
+            'QUINTANA ROO': 'QR', 
+            'SAN LUIS POTOSI': 'SP',
+            'SINALOA': 'SL', 
+            'SONORA': 'SR', 
+            'TABASCO': 'TC', 
+            'TAMAULIPAS': 'TS',
+            'TLAXCALA': 'TL', 
+            'VERACRUZ': 'VZ', 
+            'VERACRUZ DE IGNACIO DE LA LLAVE': 'VZ',
+            'YUCATAN': 'YN', 
+            'ZACATECAS': 'ZS',
+            'NACIDO EXTRANJERO': 'NE', 
+            'EXTRANJERO': 'NE',
+            'JUAREZ': '',
         }
+
+        # Aseguramos que el parametro no tenga acentos y sea mayusculas para coincidir con las llaves
+        param = Utils().upper(param)
 
         for key, value in estados.items():
             if key == param:
                 estado = value
+        
+        # Fallback por si contiene "MEXICO" pero no coincidió exacto y no es Ciudad de Mexico
+        if not estado and 'MEXICO' in param and 'CIUDAD' not in param and 'DF' not in param:
+             estado = 'MC'
+        
+        if not estado and param == 'NE':
+            estado = 'NE'
 
         return estado
 
@@ -503,6 +582,9 @@ class CalculeCURP(BaseGenerator):
         # curp += self.genero.capitalize()
         # Agregar clave de la entidad
         clave_estado = self.entidad_federativa(self.estado)
+        if not clave_estado:
+            # Fallback simple por si falla el estado
+            clave_estado = 'NE'
         curp += clave_estado
         # Agrgar consonantes
         con_paterno = self.consonante_curp(self.paterno)
@@ -565,7 +647,3 @@ class CalculeCURP(BaseGenerator):
     @property
     def data(self):
         return self.genera()
-
-
-
-
