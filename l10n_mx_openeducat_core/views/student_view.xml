@@ -31,10 +31,42 @@
                     <widget name="web_ribbon" title="Activo"
                                 attrs="{'invisible': [('state', '!=', 'Al corriente')]}"/>
                 </field>
+
+                <!-- Ocultar pestaña original de fees_collection_details -->
                 <xpath expr="//notebook//page[@name='fees_collection_details']" position="attributes">
                     <attribute name="invisible">1</attribute>
-                  </xpath>
+                </xpath>
+
+                <!-- REORDENAR PESTAÑAS: primero Pending Payments, luego Histórico de Pagos -->
                 <xpath expr="//notebook/page[@name='educational']" position="after">
+
+                    <!-- 1) Pending Payments -->
+                    <page name="pending_payments" string="Pending Payments">
+                        <field name="pending_payment_ids">
+                            <tree string="Pending Payments">
+                                <field name="date"/>
+                                <field name="invoice_description"/>
+                                <field name="amount"/>
+                                <field name="discount"/>
+                                <field name="state"/>
+<!--                                <field name="invoice_state"/>-->
+                                <field name="invoice_payment_state"/>
+                                <button string="Create Invoice"
+                                        states="draft" type="object" name="get_invoice"
+                                        groups="openeducat_core.group_op_back_office"/>
+                                <button string="View Invoice"
+                                        groups="openeducat_core.group_op_back_office"
+                                        states="invoice" type="object"
+                                        name="action_get_invoice"/>
+                                <button string="Print"
+                                        groups="openeducat_core.group_op_back_office"
+                                        states="invoice" type="object"
+                                        name="action_invoice_sent"/>
+                            </tree>
+                        </field>
+                    </page>
+
+                    <!-- 2) Histórico de Pagos -->
                     <page name="fees_collection_details" string="Histórico de Pagos">
                         <field name="fees_detail_ids">
                             <tree string="Histórico de Pagos">
@@ -66,30 +98,8 @@
                             </tree>
                         </field>
                     </page>
-                    <page name="pending_payments" string="Pending Payments">
-                        <field name="pending_payment_ids">
-                            <tree string="Pending Payments">
-                                <field name="date"/>
-                                <field name="invoice_description"/>
-                                <field name="amount"/>
-                                <field name="discount"/>
-                                <field name="state"/>
-<!--                                <field name="invoice_state"/>-->
-                                <field name="invoice_payment_state"/>
-                                <button string="Create Invoice"
-                                        states="draft" type="object" name="get_invoice"
-                                        groups="openeducat_core.group_op_back_office"/>
-                                <button string="View Invoice"
-                                        groups="openeducat_core.group_op_back_office"
-                                        states="invoice" type="object"
-                                        name="action_get_invoice"/>
-                                <button string="Print"
-                                        groups="openeducat_core.group_op_back_office"
-                                        states="invoice" type="object"
-                                        name="action_invoice_sent"/>
-                            </tree>
-                        </field>
-                    </page>
+
+                    <!-- 3) Payments -->
                     <page name="payments" string="Payments" attrs="{'invisible': [('view_payments', '=', False)]}">
                         <field name="payments_ids">
                             <tree string="Pending Payments">
@@ -110,6 +120,7 @@
                         </field>
                     </page>
                 </xpath>
+
                 <xpath expr="//notebook/page[@name='educational']" position="inside">
                     <group string="Documentación Entregada">
                         <group string="Común">
@@ -125,6 +136,8 @@
                         </group>
                     </group>
                 </xpath>
+
+                <!-- Botón de deuda personalizado -->
                 <xpath expr="//div[@name='smart_button']" position="inside">
                     <button class="btn oe_stat_button" type="object"
                                 name="get_debt"
@@ -133,6 +146,12 @@
                             <field string="Debt" name="debt" widget="statinfo"/>
                         </button>
                 </xpath>
+
+                <!-- Ocultar smart button de Invoiced (total_invoiced) -->
+                <xpath expr="//button[./field[@name='total_invoiced']]" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
                 <xpath expr="//notebook" position="after">
                     <group>
                         <field name="curp"/>
@@ -439,7 +458,5 @@
 <!--                </xpath>-->
             </field>
         </record>
-
-
     </data>
 </odoo>
