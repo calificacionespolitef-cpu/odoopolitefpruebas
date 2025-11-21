@@ -159,14 +159,6 @@
             </field>
         </record>
 
-        <record model="ir.actions.act_window" id="act_open_op_learning_levels_view">
-            <field name="name">Learning Levels</field>
-            <field name="type">ir.actions.act_window</field>
-            <field name="res_model">op.learning.levels</field>
-            <field name="view_mode">tree,form</field>
-            <field name="view_id" ref="view_op_learning_levels_tree"/>
-        </record>
-
         <record id="view_op_admission_form_inherit" model="ir.ui.view">
             <field name="name">op.admission.form.inherit</field>
             <field name="model">op.admission</field>
@@ -177,7 +169,8 @@
                     <field name="birth_state_id" domain="[('country_id', '=', birth_country_id)]"/>
                 </xpath>
                 <xpath expr="//form/sheet/notebook/page[@name='personal_detail']/group/field[@name='email']" position="after">
-                    <field name="curp"/>
+                    <!-- CAMBIO AQUI: readonly y force_save -->
+                    <field name="curp" readonly="1" force_save="1"/>
                 </xpath>
                 <xpath expr="//form/sheet/notebook/page[last()]" position="after">
                     <page name="documentation" string="Documentacion Entregada">
@@ -196,21 +189,21 @@
                 </xpath>
                 <xpath expr="//form/sheet/div/h1/table" position="replace">
                     <table>
-                                    <tr>
-                                        <td>
-                                            <field name="last_name" placeholder="Last Name" required="1"
-                                                   style="padding-right:10px"
-                                                   attrs="{'readonly': [('state', '=', 'done')]}"/>
-                                        </td>
-                                        <td>
-                                            <field name="first_name" placeholder="Names"
-                                                   style="padding-right:10px"/>
-                                        </td>
-<!--                                        <td>-->
-<!--                                            <field name="middle_name" placeholder="Middle Name" required="1"-->
-<!--                                                   style="padding-right:10px"/>-->
-<!--                                        </td>-->
-                                    </tr>
+                                        <tr>
+                                            <td>
+                                                <field name="last_name" placeholder="Last Name" required="1"
+                                                       style="padding-right:10px"
+                                                       attrs="{'readonly': [('state', '=', 'done')]}"/>
+                                            </td>
+                                            <td>
+                                                <field name="first_name" placeholder="Names"
+                                                       style="padding-right:10px"/>
+                                            </td>
+<!--                                            <td>-->
+<!--                                                <field name="middle_name" placeholder="Middle Name" required="1"-->
+<!--                                                       style="padding-right:10px"/>-->
+<!--                                            </td>-->
+                                        </tr>
                                 </table>
                 </xpath>
                 <field name="batch_id" position="attributes">
