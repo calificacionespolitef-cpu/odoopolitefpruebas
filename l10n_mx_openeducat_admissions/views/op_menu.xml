@@ -37,6 +37,14 @@
                   sequence="80"
                   parent="openeducat_admission.menu_op_admission_root"/>
 
+        <!-- SE AGREGA ESTA ACCIÓN FALTANTE -->
+        <record id="act_open_op_learning_levels_view" model="ir.actions.act_window">
+            <field name="name">Learning Levels</field>
+            <field name="res_model">op.learning.levels</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+        <!-- FIN DEL FIX -->
+
         <menuitem id="menu_learning_levels_list" name="Learning Levels"
                   groups="openeducat_core.group_op_back_office,openeducat_core.group_op_back_office_admin"
                   sequence="5"
