@@ -47,11 +47,69 @@ class OpAdmission(models.Model):
     certified_prepa_paper = fields.Boolean(string='Certificado Preparatoria')
     letter_valida_certified = fields.Boolean(string='Carta Validacion Certif.')
 
-    @api.constrains('register_id', 'admission_date', 'name')
+    @api.constrains('register_id', 'name')
     def _check_unique_register_per_name(self):
-            elements = self.filtered(lambda adm: adm.register_id and adm.admission_date and adm.name)
-            if not elements:
-                raise ValidationError(_('No puede inscribirse dos veces en el mismo grupo'))
+        """
+        Validación: Un estudiante NO puede inscribirse dos veces en el MISMO registro de admisión.
+        PERO SÍ puede inscribirse en registros de admisión DIFERENTES (otros grupos/diplomados).
+        """
+        for record in self:
+            if record.register_id and record.name:
+                # Buscar si ya existe otra admisión con el mismo estudiante en el mismo registro
+                domain = [
+                    ('register_id', '=', record.register_id.id),
+                    ('name', '=', record.name),
+                    ('id', '!=', record.id),  # Excluir el registro actual
+                ]
+                existing = self.search(domain, limit=1)
+                if existing:
+                    raise ValidationError(
+                        _('El estudiante "%s" ya está inscrito en este registro de admisión (%s). '
+                          'No puede inscribirse dos veces en el mismo grupo.') 
+                        % (record.name, record.register_id.name)
+                    )
+
+    @api.onchange('register_id', 'name', 'student_id')
+    def _onchange_check_other_admissions(self):
+        """
+        Advertencia informativa: Muestra un mensaje si el estudiante ya tiene otras admisiones
+        en OTROS registros de admisión. Permite continuar pero informa al usuario.
+        """
+        if self.name and self.register_id:
+            # Buscar otras admisiones del mismo estudiante en OTROS registros
+            domain = [
+                ('name', '=', self.name),
+                ('register_id', '!=', self.register_id.id),
+                ('state', 'not in', ['cancel', 'reject']),  # Excluir canceladas/rechazadas
+            ]
+            
+            # Si es un registro existente, excluirlo
+            if self._origin.id:
+                domain.append(('id', '!=', self._origin.id))
+            
+            other_admissions = self.env['op.admission'].search(domain)
+            
+            if other_admissions:
+                # Construir lista de registros donde ya está inscrito
+                registros_lista = []
+                for adm in other_admissions:
+                    registro_nombre = adm.register_id.name if adm.register_id else 'Sin registro'
+                    estado = dict(adm._fields['state'].selection).get(adm.state, adm.state)
+                    registros_lista.append(f"• {registro_nombre} (Estado: {estado})")
+                
+                registros_texto = '\n'.join(registros_lista)
+                
+                return {
+                    'warning': {
+                        'title': _('⚠️ Estudiante con inscripciones existentes'),
+                        'message': _(
+                            'El estudiante "%s" ya cuenta con inscripción(es) en otro(s) registro(s) de admisión:\n\n'
+                            '%s\n\n'
+                            'Si desea continuar con esta nueva inscripción, haga clic fuera del mensaje. '
+                            'Si desea cancelar, haga clic en "Descartar".'
+                        ) % (self.name, registros_texto)
+                    }
+                }
 
     @api.onchange('course_id')
     def onchange_course(self):
@@ -356,11 +414,7 @@ class Utils(object):
             'Ú'
         )
 
-        for item in vocales:
-            item = vocal
-            return True
-            break
-        return False
+        return vocal in vocales
 
     def upper(self, texto):
         """
