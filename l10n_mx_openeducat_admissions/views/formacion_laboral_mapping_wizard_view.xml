@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista Form del Wizard de Mapeo -->
+    <record id="view_formacion_laboral_mapping_wizard_form" model="ir.ui.view">
+        <field name="name">formacion.laboral.mapping.wizard.form</field>
+        <field name="model">formacion.laboral.mapping.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Mapear Formaciones Laborales">
+                <group>
+                    <group>
+                        <field name="admission_id" readonly="1"/>
+                        <field name="old_register_id" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="new_register_id" readonly="1"/>
+                        <field name="is_from_merge" invisible="1"/>
+                        <field name="merge_wizard_id" invisible="1"/>
+                    </group>
+                </group>
+                
+                <separator string="Mapeo de Formaciones Laborales"/>
+                <p class="text-muted">
+                    El alumno tiene calificaciones en formaciones laborales. 
+                    Por favor selecciona a qué formación laboral del nuevo grupo se deben mover las calificaciones.
+                </p>
+                
+                <field name="mapping_line_ids">
+                    <tree editable="bottom">
+                        <field name="schedule_name" readonly="1"/>
+                        <field name="old_subject_id" readonly="1"/>
+                        <field name="available_subject_ids" invisible="1"/>
+                        <field name="new_subject_id" 
+                               domain="[('id', 'in', available_subject_ids)]"
+                               required="1"/>
+                    </tree>
+                </field>
+                
+                <footer>
+                    <button string="Confirmar y Mover Calificaciones" 
+                            name="action_confirm_mapping" 
+                            type="object" 
+                            class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Acción del Wizard -->
+    <record id="action_formacion_laboral_mapping_wizard" model="ir.actions.act_window">
+        <field name="name">Mapear Formaciones Laborales</field>
+        <field name="res_model">formacion.laboral.mapping.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
