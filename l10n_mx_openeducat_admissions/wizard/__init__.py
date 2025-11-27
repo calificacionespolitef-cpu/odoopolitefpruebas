@@ -24,3 +24,4 @@ from . import adding_faculties_asignaturas_wizard
 from . import change_close_admissions_dates_wizard
 from . import masive_change_discount_type_wizard
 from . import merge_admission_wizard
+from . import formacion_laboral_mapping_wizard
