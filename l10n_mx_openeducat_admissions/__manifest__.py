@@ -42,6 +42,7 @@
         'security/ir.model.access.csv',
         'report/report_menu.xml',
         'report/report_student_inscription_card.xml',
+        'views/formacion_laboral_mapping_wizard_view.xml',
 
     ],
     'demo': [],
