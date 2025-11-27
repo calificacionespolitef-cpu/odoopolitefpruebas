@@ -78,6 +78,16 @@ class OpeneducatEvaluation(models.Model):
     op_subject_evaluation_ids = fields.One2many('op.subject.evaluation', 'op_evaluation_id',
                                                 string='Subjects evaluation')
     student_id = fields.Many2one('op.student')
+    
+    # ============================================================================
+    # ⭐ CAMPO AGREGADO: Para rastrear la admisión cuando se creó la evaluación
+    # ============================================================================
+    admission_register_id = fields.Many2one(
+        'op.admission.register',
+        string='Admission Register',
+        help='Admission register when this evaluation was created'
+    )
+    # ============================================================================
 
     @api.model_create_single
     def create(self, vals_list):
@@ -274,14 +284,21 @@ class OpEvaluationToFaculties(models.Model):
                                               'extra': False,
                                               'evaluation_type_id': value.evaluation_schedule_id.evaluation_type_id.id}
                 object_op_subject_evaluation = self.env['op.subject.evaluation'].create(dict_op_subject_evaluation)
+                
+                # ============================================================================
+                # ⭐ MODIFICACIÓN: Agregar admission_register_id al crear la evaluación
+                # ============================================================================
                 dict_create = {'name': eval_name,
                                'student_id': student.student_id.id,
                                'course_id': value.evaluation_schedule_id.course_id.id,
                                'academic_year_id': value.evaluation_schedule_id.academic_year_id.id,
                                'faculty_id': value.faculty_id.id,
                                'admission_register_ids': [(6, False, [value.admission_register_id.id])],
+                               'admission_register_id': value.admission_register_id.id,  # ← NUEVO CAMPO
                                'op_subject_evaluation_ids': [(6, False, object_op_subject_evaluation.id)],
                                'description': 'Autogenerada'}
+                # ============================================================================
+                
                 self.env['op.evaluation'].create(dict_create)
 
         return value
@@ -438,5 +455,3 @@ class OpAdmissionRegister(models.Model):
     _inherit = 'op.admission.register'
 
     evaluation_to_faculties_id = fields.Many2one('op.evaluation.to.faculties')
-
-
