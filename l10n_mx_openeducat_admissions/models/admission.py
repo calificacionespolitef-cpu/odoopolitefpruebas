@@ -247,6 +247,59 @@ class OpAdmission(models.Model):
     def _onchange_certified_prepa_paper(self):
         if self.student_id:
             self.student_id.write({'certified_prepa_paper': self.certified_prepa_paper})
+    
+    def confirm_cancel(self):
+        """
+        SOBRESCRITO: Cancela solo las facturas NO pagadas al cancelar la admisión
+        
+        - Cancela y elimina facturas NO pagadas del estudiante
+        - Preserva facturas pagadas
+        - Esto permite recrear solo las facturas pendientes al re-inscribir
+        """
+        import logging
+        _logger = logging.getLogger(__name__)
+        
+        for record in self:
+            # Verificar que exista estudiante y tenga fees
+            if record.student_id and record.student_id.fees_detail_ids:
+                # Separar facturas pagadas y no pagadas
+                facturas_no_pagadas = record.student_id.fees_detail_ids.filtered(
+                    lambda f: f.invoice_id and f.invoice_id.payment_state in ['not_paid', 'partial']
+                )
+                facturas_pagadas = record.student_id.fees_detail_ids.filtered(
+                    lambda f: f.invoice_id and f.invoice_id.payment_state == 'paid'
+                )
+                
+                _logger.info("[CANCELAR ADMISION] ID: %s | Student: %s | NO pagadas: %s | PAGADAS: %s", 
+                            record.id, record.student_id.name, 
+                            len(facturas_no_pagadas), len(facturas_pagadas))
+                
+                # Cancelar y eliminar solo las facturas NO pagadas
+                for fee_detail in facturas_no_pagadas:
+                    invoice_name = fee_detail.invoice_id.name if fee_detail.invoice_id else "Sin factura"
+                    try:
+                        if fee_detail.invoice_id:
+                            fee_detail.invoice_id.button_draft()
+                            fee_detail.invoice_id.button_cancel()
+                        
+                        # CRÍTICO: Eliminar el fee_detail para que se pueda recrear
+                        fee_detail.unlink()
+                        _logger.info("[CANCELAR ADMISION] ✓ Factura cancelada y fee eliminado: %s", invoice_name)
+                    except Exception as e:
+                        _logger.warning("[CANCELAR ADMISION] ✗ Error al cancelar %s: %s", invoice_name, str(e))
+                
+                if facturas_pagadas:
+                    facturas_preservadas = [f.invoice_id.name for f in facturas_pagadas if f.invoice_id]
+                    _logger.info("[CANCELAR ADMISION] ✓ Facturas PRESERVADAS (pagadas): %s", facturas_preservadas)
+                else:
+                    _logger.info("[CANCELAR ADMISION] No hay facturas pagadas para preservar")
+            else:
+                _logger.info("[CANCELAR ADMISION] ID: %s | No tiene estudiante o fees asociados", record.id)
+            
+            # Cambiar estado de la admisión
+            record.state = 'cancel'
+        
+        return True
 
 
 class ResStateCity(models.Model):
