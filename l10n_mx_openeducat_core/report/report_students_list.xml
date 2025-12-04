@@ -3,53 +3,85 @@
     <template id="report_studentslist">
         <t t-call="web.html_container">
             <t t-call="web.external_layout">
-                <div class="page">
-                    <t t-foreach="docs" t-as="o">
-                        <div class="row">
-                            <h2>LISTA GRUPO <span t-esc="o['name']"/></h2>
+                <t t-foreach="docs" t-as="o">
+                    <div class="page" style="position: relative; page-break-after: always;">
+                        
+                        <!-- Subtítulo en esquina superior derecha (para cada grupo) -->
+                        <div style="position: absolute; top: 0px; right: 0px; font-size: 11px; font-weight: bold; z-index: 100;">
+                            <t t-if="status_filter == 'all'">(TODOS LOS ALUMNOS)</t>
+                            <t t-elif="status_filter == 'Al corriente'">(ALUMNOS ACTIVOS)</t>
+                            <t t-elif="status_filter == 'Baja temporal'">(ALUMNOS BAJA TEMPORAL)</t>
+                            <t t-elif="status_filter == 'Baja definitiva'">(ALUMNOS BAJA DEFINITIVA)</t>
+                            <t t-elif="status_filter == 'Egresado'">(ALUMNOS EGRESADOS)</t>
+                        </div>
+                        
+                        <!-- Título centrado -->
+                        <div style="margin-bottom: 20px; margin-top: 5px;">
+                            <h2 style="text-align: center; margin: 0; font-size: 22px; font-weight: bold;">LISTA DE ASISTENCIA</h2>
                         </div>
 
+                        <!-- Información del grupo en 2 líneas sin tabla -->
+                        <div style="margin-bottom: 15px; padding: 10px; border: 2px solid black;">
+                            <!-- Primera línea: GRUPO y NIVEL EDUCATIVO -->
+                            <div style="margin-bottom: 8px;">
+                                <span style="display: inline-block; width: 15%; font-weight: bold;">GRUPO:</span>
+                                <span style="display: inline-block; width: 33%;" t-esc="o.get('group_name', o['name'])"/>
+                                <span style="display: inline-block; width: 20%; font-weight: bold; margin-left: 2%;">NIVEL EDUCATIVO:</span>
+                                <span style="display: inline-block; width: 28%;" t-esc="o.get('level_name', '')"/>
+                            </div>
+                            
+                            <!-- Segunda línea: PERÍODO, FECHA y TOTAL ALUMNOS -->
+                            <div>
+                                <span style="display: inline-block; width: 15%; font-weight: bold;">PERÍODO:</span>
+                                <span style="display: inline-block; width: 33%;" t-esc="o.get('year_name', '')"/>
+                                <span style="display: inline-block; width: 10%; font-weight: bold; margin-left: 2%;">FECHA:</span>
+                                <span style="display: inline-block; width: 15%;" t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/>
+                                <span style="display: inline-block; width: 13%; font-weight: bold; margin-left: 2%;">TOTAL ALUMNOS:</span>
+                                <span style="display: inline-block; width: 8%; text-align: center;" t-esc="len(o['students'])"/>
+                            </div>
+                        </div>
+
+                        <!-- Tabla de estudiantes -->
                         <table width="100%" style="border: 1px solid black;">
-                                    <thead>
-                                        <tr style="border: 1px solid black;">
-                                            <td width="10%" align="center" style="border: 1px solid black;"><strong>Número</strong></td>
-                                            <td width="10%" align="center" style="border: 1px solid black;"><strong>Matrícula</strong></td>
-                                            <td width="30%" align="center" style="border: 1px solid black;"><strong>Nombre y Apellidos</strong></td>
-                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                            <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                            <t t-foreach="o['students']" t-as="h">
-                                                    <tr style="border: 1px solid black;">
-                                                        <td width="10%" style="border: 1px solid black;" align="center"><span t-esc="h['numero']"/></td>
-                                                        <td width="10%" style="border: 1px solid black;" align="center"><span t-esc="h['matricula']"/></td>
-                                                        <td width="30%" style="border: 1px solid black;" align="left"><span t-esc="h['nombre_estudiante']"/></td>
-                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
-                                                    </tr>
-                                            </t>
-                                    </tbody>
-                                </table>
-                        <p style="page-break-after:always;"> </p>
-                    </t>
-                </div>
+                            <thead>
+                                <tr style="border: 1px solid black;">
+                                    <td width="10%" align="center" style="border: 1px solid black;"><strong>Número</strong></td>
+                                    <td width="10%" align="center" style="border: 1px solid black;"><strong>Matrícula</strong></td>
+                                    <td width="30%" align="center" style="border: 1px solid black;"><strong>Nombre y Apellidos</strong></td>
+                                    <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                    <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                    <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                    <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                    <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                    <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                    <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                    <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                    <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                    <td width="5%" align="center" style="border: 1px solid black;"><strong> </strong></td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="o['students']" t-as="h">
+                                    <tr style="border: 1px solid black;">
+                                        <td width="10%" style="border: 1px solid black;" align="center"><span t-esc="h['numero']"/></td>
+                                        <td width="10%" style="border: 1px solid black;" align="center"><span t-esc="h['matricula']"/></td>
+                                        <td width="30%" style="border: 1px solid black;" align="left"><span t-esc="h['nombre_estudiante']"/></td>
+                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                        <td width="5%" style="border: 1px solid black;" align="center"><span> </span></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
             </t>
         </t>
     </template>
