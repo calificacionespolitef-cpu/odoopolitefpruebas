@@ -26,30 +26,78 @@ class WizardOpStudentsList(models.TransientModel):
     _name = 'wizard.op.students.list'
     _description = "Generate Students List"
 
-    # admission_id = fields.Many2one('op.admission', string='Course/Admission')
-    admission_register_id = fields.Many2one('op.admission.register', string='Course/Admission')
-    academic_year_id = fields.Many2one('op.academic.year', string='Año Acádemico')
-    learning_level_id = fields.Many2one('op.learning.levels', string='Nivel de enseñanza')
-    tipo_seleccion = fields.Selection([('admission', 'admission'), ('academic_year', 'academic_year'), ('learning_level', 'learning_level')], string='Tipo Seleccion')
+    # Tipo de selección principal
+    tipo_seleccion = fields.Selection([
+        ('admission', 'Admission'), 
+        ('academic_year', 'Academic Year'), 
+        ('learning_level', 'Learning Level')
+    ], string='Tipo Selección', required=True, default='academic_year')
+    
+    # Campos que se usan según el tipo de selección
+    admission_register_id = fields.Many2one(
+        'op.admission.register', 
+        string='Course/Admission'
+    )
+    academic_year_id = fields.Many2one(
+        'op.academic.year', 
+        string='Año Académico'
+    )
+    learning_level_ids = fields.Many2many(
+        'op.learning.levels', 
+        string='Niveles de Enseñanza',
+        help='Selecciona uno o varios niveles de enseñanza'
+    )
+    
+    # Filtro de estatus de estudiante
+    student_status_filter = fields.Selection([
+        ('all', 'Todos los Alumnos'),
+        ('Al corriente', 'Alumnos Activos (Al corriente)'),
+        ('Baja temporal', 'Alumnos Baja Temporal'),
+        ('Baja definitiva', 'Alumnos Baja Definitiva'),
+        ('Egresado', 'Alumnos Egresados')
+    ], string='Filtrar por Estatus', required=True, default='all')
+
+    @api.onchange('tipo_seleccion')
+    def _onchange_tipo_seleccion(self):
+        """Limpiar todos los campos cuando cambia el tipo de selección"""
+        self.admission_register_id = False
+        self.academic_year_id = False
+        self.learning_level_ids = [(5, 0, 0)]  # Limpiar Many2many
 
     def generate_pdf(self):
-        data = {'form': False,
-                'tipo_seleccion': self.tipo_seleccion}
+        """Generar reporte PDF - Método compatible con código original"""
+        
+        # Preparar datos igual que el código original
+        data = {
+            'form': False,
+            'tipo_seleccion': self.tipo_seleccion,
+            'student_status_filter': self.student_status_filter
+        }
+        
+        # Pasar datos según el tipo de selección
         if self.tipo_seleccion == 'admission':
             data['form'] = self.read(['admission_register_id'])[0]
         elif self.tipo_seleccion == 'academic_year':
-            data['form'] = self.read(['academic_year_id'])[0]
+            # Pasar año académico y niveles seleccionados
+            data['form'] = self.read(['academic_year_id', 'learning_level_ids'])[0]
         elif self.tipo_seleccion == 'learning_level':
-            data['form'] = self.read(['learning_level_id'])[0]
-
-        return self.env.ref('l10n_mx_openeducat_core.action_report_students_list').with_context(
-                landscape=True).report_action(self, data=data)
+            # Pasar niveles seleccionados
+            data['form'] = self.read(['learning_level_ids'])[0]
+        
+        # Llamar al reporte igual que el original
+        return self.env.ref(
+            'l10n_mx_openeducat_core.action_report_students_list'
+        ).with_context(landscape=True).report_action(self, data=data)
 
     def generate_excel(self):
+        """Generar reporte Excel"""
         data = {
             'admission_register_id': self.admission_register_id.id,
             'academic_year_id': self.academic_year_id.id,
-            'learning_level_id': self.learning_level_id.id
+            'learning_level_ids': self.learning_level_ids.ids,  # Lista de IDs
+            'tipo_seleccion': self.tipo_seleccion,
+            'student_status_filter': self.student_status_filter
         }
-
-        return self.env.ref('l10n_mx_openeducat_core.report_students_list_xls').report_action(self, data=data)
+        return self.env.ref(
+            'l10n_mx_openeducat_core.report_students_list_xls'
+        ).report_action(self, data=data)

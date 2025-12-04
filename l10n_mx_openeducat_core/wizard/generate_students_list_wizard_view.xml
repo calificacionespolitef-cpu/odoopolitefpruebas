@@ -5,18 +5,37 @@
             <field name="model">wizard.op.students.list</field>
             <field name="arch" type="xml">
                 <form string="Generate Students List">
-                    <p class="oe_grey">Please select the Course/Admission to generate the students list</p>
+                    <p class="oe_grey">Selecciona los parámetros para generar la lista de estudiantes</p>
                     <group>
                         <field name="tipo_seleccion"/>
-                        <field name="learning_level_id" attrs="{'invisible': [('tipo_seleccion', 'not in', ['learning_level'])]}"/>
-                        <field name="academic_year_id" attrs="{'invisible': [('tipo_seleccion', 'not in', ['academic_year'])]}"/>
-                        <field name="admission_register_id" attrs="{'invisible': [('tipo_seleccion', 'not in', ['admission'])]}"/>
+                        
+                        <!-- Opción 1: Por Admission Register -->
+                        <field name="admission_register_id" 
+                               attrs="{'invisible': [('tipo_seleccion', '!=', 'admission')],
+                                       'required': [('tipo_seleccion', '=', 'admission')]}"/>
+                        
+                        <!-- Opción 2: Por Año Académico + Niveles (MÚLTIPLES) -->
+                        <field name="academic_year_id" 
+                               attrs="{'invisible': [('tipo_seleccion', '!=', 'academic_year')],
+                                       'required': [('tipo_seleccion', '=', 'academic_year')]}"/>
+                        <field name="learning_level_ids" 
+                               widget="many2many_tags"
+                               placeholder="Selecciona uno o varios niveles..."
+                               attrs="{'invisible': [('tipo_seleccion', '!=', 'academic_year')]}"/>
+                        
+                        <!-- Opción 3: Por Niveles de Enseñanza (MÚLTIPLES) -->
+                        <field name="learning_level_ids" 
+                               widget="many2many_tags"
+                               placeholder="Selecciona uno o varios niveles..."
+                               attrs="{'invisible': [('tipo_seleccion', '!=', 'learning_level')],
+                                       'required': [('tipo_seleccion', '=', 'learning_level')]}"/>
+                        
+                        <!-- Filtro de estado de estudiante (siempre visible) -->
+                        <field name="student_status_filter"/>
                     </group>
                     <footer>
                         <button string="Generate PDF" name="generate_pdf" type="object" default_focus="1"
                                 class="oe_highlight"/>
-<!--                        or-->
-<!--                        <button string="Generate EXCEL" name="generate_excel" type="object"/>-->
                         or
                         <button string="Cancel" class="oe_link" special="cancel"/>
                     </footer>
@@ -32,8 +51,11 @@
             <field name="target">new</field>
         </record>
 
-        <menuitem id="l10n_mx_openeducat_core_reports_students_list_menu" name="Generate Students List" action="students_list_view_act" parent="openeducat_core.menu_op_report_main" sequence="20"/>
-
+        <menuitem id="l10n_mx_openeducat_core_reports_students_list_menu" 
+                  name="Generate Students List" 
+                  action="students_list_view_act" 
+                  parent="openeducat_core.menu_op_report_main" 
+                  sequence="20"/>
 
     </data>
 </odoo>
