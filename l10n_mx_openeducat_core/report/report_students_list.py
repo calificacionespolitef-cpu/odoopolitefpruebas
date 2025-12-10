@@ -28,11 +28,13 @@ class ReportStudentsList(models.AbstractModel):
         tipo_seleccion = data.get('tipo_seleccion')
         
         if tipo_seleccion == 'admission':
-            # OPCIÓN 1: Por Admission Register (método original)
-            admission_register = self.env['op.admission.register'].search([
-                ('id', '=', data['form']['admission_register_id'][0])
-            ])
-            students_list = self._get_students_from_admission(admission_register, status_filter)
+            # OPCIÓN 1: Por múltiples Admission Registers
+            admission_register_ids = data['form'].get('admission_register_ids', [])
+            
+            if admission_register_ids:
+                # Buscar todas las admisiones seleccionadas
+                admission_registers = self.env['op.admission.register'].browse(admission_register_ids)
+                students_list = self._get_students_from_admission(admission_registers, status_filter)
             
         elif tipo_seleccion == 'academic_year':
             # OPCIÓN 2: Por Año académico y múltiples niveles

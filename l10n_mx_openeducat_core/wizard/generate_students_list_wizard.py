@@ -34,9 +34,10 @@ class WizardOpStudentsList(models.TransientModel):
     ], string='Tipo Selección', required=True, default='academic_year')
     
     # Campos que se usan según el tipo de selección
-    admission_register_id = fields.Many2one(
-        'op.admission.register', 
-        string='Course/Admission'
+    admission_register_ids = fields.Many2many(
+        'op.admission.register',
+        string='Admisiones',
+        help='Selecciona una o varias admisiones'
     )
     academic_year_id = fields.Many2one(
         'op.academic.year', 
@@ -60,7 +61,7 @@ class WizardOpStudentsList(models.TransientModel):
     @api.onchange('tipo_seleccion')
     def _onchange_tipo_seleccion(self):
         """Limpiar todos los campos cuando cambia el tipo de selección"""
-        self.admission_register_id = False
+        self.admission_register_ids = [(5, 0, 0)]  # Limpiar Many2many
         self.academic_year_id = False
         self.learning_level_ids = [(5, 0, 0)]  # Limpiar Many2many
 
@@ -76,7 +77,8 @@ class WizardOpStudentsList(models.TransientModel):
         
         # Pasar datos según el tipo de selección
         if self.tipo_seleccion == 'admission':
-            data['form'] = self.read(['admission_register_id'])[0]
+            # Pasar admisiones seleccionadas
+            data['form'] = self.read(['admission_register_ids'])[0]
         elif self.tipo_seleccion == 'academic_year':
             # Pasar año académico y niveles seleccionados
             data['form'] = self.read(['academic_year_id', 'learning_level_ids'])[0]
@@ -92,7 +94,7 @@ class WizardOpStudentsList(models.TransientModel):
     def generate_excel(self):
         """Generar reporte Excel"""
         data = {
-            'admission_register_id': self.admission_register_id.id,
+            'admission_register_ids': self.admission_register_ids.ids,  # Lista de IDs
             'academic_year_id': self.academic_year_id.id,
             'learning_level_ids': self.learning_level_ids.ids,  # Lista de IDs
             'tipo_seleccion': self.tipo_seleccion,

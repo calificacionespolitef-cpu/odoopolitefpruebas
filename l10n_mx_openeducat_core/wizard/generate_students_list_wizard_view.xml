@@ -9,12 +9,14 @@
                     <group>
                         <field name="tipo_seleccion"/>
                         
-                        <!-- Opción 1: Por Admission Register -->
-                        <field name="admission_register_id" 
+                        <!-- Opción 1: Por múltiples Admission Registers -->
+                        <field name="admission_register_ids" 
+                               widget="many2many_tags"
+                               placeholder="Selecciona una o varias admisiones..."
                                attrs="{'invisible': [('tipo_seleccion', '!=', 'admission')],
                                        'required': [('tipo_seleccion', '=', 'admission')]}"/>
                         
-                        <!-- Opción 2: Por Año Académico + Niveles (MÚLTIPLES) -->
+                        <!-- Opción 2: Por Año Académico + Niveles -->
                         <field name="academic_year_id" 
                                attrs="{'invisible': [('tipo_seleccion', '!=', 'academic_year')],
                                        'required': [('tipo_seleccion', '=', 'academic_year')]}"/>
@@ -23,7 +25,7 @@
                                placeholder="Selecciona uno o varios niveles..."
                                attrs="{'invisible': [('tipo_seleccion', '!=', 'academic_year')]}"/>
                         
-                        <!-- Opción 3: Por Niveles de Enseñanza (MÚLTIPLES) -->
+                        <!-- Opción 3: Por Niveles de Enseñanza -->
                         <field name="learning_level_ids" 
                                widget="many2many_tags"
                                placeholder="Selecciona uno o varios niveles..."
